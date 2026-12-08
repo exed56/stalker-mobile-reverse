@@ -1,0 +1,28 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: метка коллиматора — перенос models_lfo_light_dot_weapons.ps мода (DX11) на GL.
+// Текстура метки 512×512 накладывается на центр экрана с размером по углу худа; видна при вскидке.
+uniform float4 m_hud_params;	// x — доля вскидки, z — угол худа
+uniform float4 screen_res;
+
+float lfo_resize(float v, float factor) { return (v - 0.5) / factor + 0.5; }
+
+float4 _main(v2p I)
+{
+	float factor = screen_res.y / 2160.0;
+	factor = factor * (1.0 / (max(m_hud_params.z, 0.01) / 0.45)) * 0.75;
+	float size = 512.0 * factor;
+
+	// как SV_Position у DX: начало в левом верхнем углу
+	float2 p = float2(gl_FragCoord.x, screen_res.y - gl_FragCoord.y);
+	p.x = lfo_resize(p.x - (screen_res.x - size) / 2.0, factor);
+	p.y = lfo_resize(p.y - (screen_res.y - size) / 2.0, factor);
+
+	int2 tsz = textureSize(s_base, 0);
+	if (p.x < 0.0 || p.y < 0.0 || p.x >= float(tsz.x) || p.y >= float(tsz.y))
+		return float4(0.0, 0.0, 0.0, 0.0);
+
+	float4 mark = texelFetch(s_base, int2(p), 0) * m_hud_params.x;
+	return mark;
+}

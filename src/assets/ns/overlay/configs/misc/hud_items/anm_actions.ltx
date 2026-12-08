@@ -1,0 +1,152 @@
+[anim_mask_clean]
+hands_position                           = 0.0,0.0,-0.1
+hands_orientation                        = 0.0,0.0,0.0
+hands_position_16x9                      = -0.05,-0.03,-0.1
+hands_orientation_16x9                   = 2.35,2.75,2.85
+
+hud_fov                                  = 0.45
+
+anm_wipe                                 = gasmask_swipe
+anm_hide_hand                            = left_hand_hide
+
+
+[anim_headlamp]
+hands_position                           = 0.0,-0.13,0.03
+hands_orientation                        = 0.0,0.0,0.0
+hands_position_16x9                      = 0.0,-0.13,0.03
+hands_orientation_16x9                   = 0.0,0.0,0.0
+
+anm_headflash                            = headflash
+
+[anim_headlamp_detector]
+hands_position                           = 0.0,-0.13,0.03
+hands_orientation                        = 0.0,0.0,0.0
+hands_position_16x9                      = 0.0,-0.13,0.03
+hands_orientation_16x9                   = 0.0,0.0,0.0
+
+anm_interactive_detector_simple          = dev_detector_1_headflash
+anm_interactive_detector_advanced        = dev_detector_2_headflash
+anm_interactive_detector_elite           = veles_headflash
+
+[anim_pickup]
+hands_position                           = 0, 0.00, -0.4
+hands_position_16x9                      = 0, 0.00, -0.4
+
+hud_fov                                  = 0.45
+
+anm_take                                 = take_anim_enhanced_gun
+anm_hide_hand2                           = tactical_torch_throw_gun
+anm_show_hand2                           = tactical_torch_throw_gun
+
+[anm_mob_harvest]:anm_hud_base
+hands_position                           = -0.0055,-0.07, 0.36
+hands_position_16x9                      = -0.0055,-0.07, 0.36
+
+snd_harvest                              = interface\item_usage\harvest_use
+anm_harvest                              = harvest
+
+[anm_mob_loot]:anm_hud_base
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_1_hud.ogf
+
+hands_position                           = -0.0055,-0.085, 0.32
+hands_position_16x9                      = -0.0055,-0.085, 0.32
+
+snd_loot                                 = interface\item_usage\harvest_use_success
+anm_loot                                 = harvest_loot, wpn_harvest_loot
+
+[anm_mob_loot_boar]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_boar_hud.ogf
+
+[anm_mob_loot_dog]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_dog_hud.ogf
+
+[anm_mob_loot_eye]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_eye_hud.ogf
+
+[anm_mob_loot_flesh]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_flesh_hud.ogf
+
+[anm_mob_loot_chimera]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_himera_hud.ogf
+
+[anm_mob_loot_bloodsucker]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_krovosos_hud.ogf
+
+[anm_mob_loot_nose]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_nose_hud.ogf
+
+[anm_mob_loot_polter]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_polter_hud.ogf
+
+[anm_mob_loot_pseudodog]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_pseudodog_hud.ogf
+
+[anm_mob_loot_snork]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_snork_hud.ogf
+
+[anm_mob_loot_tushkan]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_tushkan_tail_hud.ogf
+
+[anm_mob_loot_zombie]:anm_mob_loot
+item_visual                              = dynamics\weapons\wpn_eat\harvest\meat_1\wpn_harvest_meat_zombie_hud.ogf
+
+[anim_sprint_no_hand]
+item_position                            = 90, 90, 90
+item_orientation                         = 0, 0, 0
+
+item_visual                              = dynamics\devices\dev_bolt\dev_bolt_hud
+
+; Андроид-порт: руки при беге без оружия выше и угол худа шире — при 0,45 кисти были ниже края экрана
+hud_fov                                  = 0.6
+hands_position                           = 0.034000, -0.040000, 0.078499
+hands_position_16x9                      = 0.034000, -0.040000, 0.078499
+hands_orientation                        = 0, 0, 0
+hands_orientation_16x9                   = 0, 0, 0
+
+;anm_start                               = bolt_sprint_start
+;anm_end                                 = bolt_sprint_end
+anm_sprint                               = bolt_sprint
+
+[item_guitar_hud]
+
+hands_position                           = 0.0, 0.0, 0.0
+hands_orientation                        = 0.0, 0.0, 0.0
+hands_position_16x9                      = -0.018000,0.108000,0.000000
+hands_orientation_16x9                   = 4.899998,5.299996,-3.499999
+
+item_position                            = -0.000738,-0.032118,0.702815
+item_orientation                         = -179.100937,2.787967,-0.082982
+
+item_visual                              = dynamics\devices\dev_guitar\dev_guitar_hud.ogf
+
+anm_guitar_draw                          = dev_guitar_draw
+anm_guitar_show                          = dev_guitar_strum_up
+anm_guitar_holster                       = dev_guitar_hide
+
+[anim_rozhig_hud]
+
+hands_position                           = -0.084,-0.0196,0.03
+hands_orientation                        = 0.0,0.0,0.0
+
+hands_position_16x9                      = -0.084,-0.0196,0.03
+hands_orientation_16x9                   = 0.0,0.0,0.0
+
+item_position                            = 0, 0, 0
+item_orientation                         = 0, 0, 0
+
+item_visual                              = dynamics\weapons\wpn_eat\harvest\rozhig.ogf
+
+anm_rozhig                               = eat_rozhig, wpn_eat_rozhig
+
+[anm_detonator_hud]:anm_hud_base
+hands_position                           = 0.0102, 0.0440001, 0.1112
+hands_orientation                        = -9.06011, -0.16, 0
+hands_position_16x9                      = 0.0102, 0.0440001, 0.1112
+hands_orientation_16x9                   = -9.06011, -0.16, 0
+
+item_visual                              = dynamics\devices\dev_detonator\wpn_detonator_m57_hud.ogf
+anm_show                                 = eat_detonator, wpn_eat_detonator
+
+item_used_timing                         = 1900
+
+snd_holster                              = items_sounds\anm_sounds\detonator

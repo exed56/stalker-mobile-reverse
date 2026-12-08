@@ -1,0 +1,8 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	SV_Target	= r1_out(float4(t_base.rgb, t_base.a*v_c0.a));
+}

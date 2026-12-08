@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anomaly__app_name">Аномалия</string>
+    <string name="app_name">S.T.A.L.K.E.R.</string>
+    <string name="cop__app_name">Зов Припяти</string>
+    <string name="cs__app_name">Чистое небо</string>
+    <string name="ns__app_name">S.T.A.L.K.E.R.</string>
+    <string name="soc__app_name">S.T.A.L.K.E.R.</string>
+    <string name="ts__app_name">Зов Припяти</string>
+</resources>

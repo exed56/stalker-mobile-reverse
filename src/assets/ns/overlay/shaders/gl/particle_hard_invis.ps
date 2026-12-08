@@ -1,0 +1,6 @@
+#include "common.h"
+#include "iostructs\p_particle.h"
+
+// «Народная солянка»: particle_hard_invis.ps мода (DX11) на GL — полностью невидимая модель (models\xinvis,
+// видна только в тепловизоре, который у нас свой). Цвет и прозрачность — ноль
+float4 _main(v2p I) { return float4(0.0, 0.0, 0.0, 0.0); }

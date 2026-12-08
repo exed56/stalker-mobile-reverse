@@ -1,0 +1,463 @@
+--   ***ДИКТОФОНЫ***
+local dictofon_snd
+local dictofon_playing = false
+local dictofon_timers = {}
+local dictofon_cam_effector_draw = 997
+local dictofon_cam_effector_holster = 996
+local dictofon_interrupting = false
+local dictofon_pending_dik = nil
+local dictofon_switch_slot = nil
+
+function attach(sm)
+    sm:subscribe({ signal = "on_drop", fun = this.on_item_drop })
+    sm:subscribe({ signal = "on_take", fun = this.item_take })
+    sm:subscribe({ signal = "on_use", fun = this.on_use })
+
+    engine_callbacks.register_before_key("dictofon", function(dik)
+        if not dictofon_playing then return nil end
+        local bind = dik_to_bind(dik)
+        if bind == key_bindings.kQUIT then stop_dictofon(); return nil end
+        if engine_callbacks.is_passthrough_bind(bind) then return nil end
+        if dictofon_interrupting then return true end
+        if bind == key_bindings.kWPN_FIRE or bind == key_bindings.kWPN_ZOOM then
+            interrupt_dictofon()
+            return true
+        end
+        local slot = engine_callbacks.get_weapon_slot_for_key(dik)
+        if slot then
+            interrupt_dictofon(slot)
+            return true
+        end
+        if bind >= key_bindings.kWPN_1 and bind <= key_bindings.kWPN_6 then
+            return true
+        end
+        if bind == key_bindings.kWPN_13 or bind == key_bindings.kWPN_NEXT
+            or bind == key_bindings.kNEXT_SLOT or bind == key_bindings.kPREV_SLOT then
+            return true
+        end
+        if bind == key_bindings.kUSE then
+            stop_dictofon()
+            return nil
+        end
+        if engine_callbacks.should_replay(dik, bind) then
+            interrupt_dictofon(nil, dik)
+            return true
+        end
+        return nil
+    end)
+end
+
+function on_item_drop(obj)
+    if obj:section() == "chess_bomb" then
+        set_bomb(obj)
+    end
+end
+
+function on_use(obj)
+    if obj:section() == "chess_detonator" then
+        detonate()
+    end
+    if obj:section() == "disconnecting_device" then
+        detonate_2()
+    end
+    if obj:section() == "sumka_inzenera" then
+        detonate_3()
+    end
+    if string.find(obj:section(), "dictofon_") then
+        return use_dictofon(obj)
+    end
+end
+
+function update()
+end
+
+function item_take(obj)
+    if obj:section():sub(1, 9) == "note_zone" then
+        chess_spawn.check_notes(tonumber(obj:section():sub(11, -1)))
+    elseif obj:section():sub(1, 12) == "сhess_course" then
+        sms_obmen(tonumber(obj:section():sub(14, -1)))
+    elseif obj:section():sub(1, 14) == "endgame_course" then
+        sms_obmen2(tonumber(obj:section():sub(16, -1)))
+    elseif obj:section() == "death_kogot" then
+        kogot_hit()
+    elseif obj:section() == "prevention_lawyer" then
+        db.actor:give_info_portion("info_family_undersight")
+    elseif obj:section() == "af_flower_spawn" then
+        remove_flower_spot(obj:id())
+    end
+end
+
+function sms_obmen(n)
+    if db.actor:dont_has_info("info_chess_course_" .. n) then
+        amk.send_tip("%c[255,0,255,0]" .. game.translate_string("sms_strelok_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("gg_hod_" .. n), nil, nil, 30000)
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_esc_kostya_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("kostya_hod_" .. n), 10, nil, 30000)
+        db.actor:give_info_portion("info_chess_course_" .. n)
+    end
+end
+
+function use_dictofon(obj)
+    if dictofon_playing then
+        return true
+    end
+
+    if db.actor:dont_has_info("info_voices_from_hell_start") or db.actor:has_info("stop_dictofon_done") then
+        return
+    end
+
+    engine_callbacks.suppress_hud_devices()
+
+    if db.actor:has_info("ui_inventory") then
+        level.start_stop_menu(level.main_input_receiver(), true)
+    end
+
+    local n = string.sub(obj:section(), 10, -1)
+    dictofon_playing = true
+    engine_callbacks.set_hud_item_active(true)
+
+    db.actor:hide_weapon()
+    level.set_actor_allow_sprint(false)
+    level.set_actor_allow_ladder(false)
+
+    dictofon_timers[#dictofon_timers + 1] = dsh.timeout(300, function()
+        draw_dictofon(n)
+    end)
+
+    return true
+end
+
+-- порт: функции не было (сведения start_record). Эти сведения в моде никто не выдаёт, текста смс тоже нет —
+-- пустая заглушка, чтобы не было ошибки в журнале.
+function sms_record()
+end
+
+function draw_dictofon(n)
+    if not dictofon_playing then return end
+    game.play_hud_motion(2, "dictofon_hud", "anm_show", false, 1.0)
+    level.add_cam_effector("camera_effects\\weapon\\ak74_draw.anm", dictofon_cam_effector_draw, false, "")
+
+    dictofon_timers[#dictofon_timers + 1] = dsh.timeout(1500, function()
+        sound_play_dictofon(n)
+    end)
+end
+
+function sound_play_dictofon(n)
+    if not dictofon_playing then return end
+    db.actor:give_info_portion("info_dictofon_" .. n)
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_voice_recorder_recording_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("record_" .. n), nil, nil, "dictofon_recording", 30000)
+    dictofon_snd = sound_object("chess_voice\\dicto_" .. n)
+    local length = dictofon_snd:length()
+    dictofon_snd:play(db.actor, 0, sound_object.s2d)
+
+    game.play_hud_motion(2, "dictofon_hud", "anm_idle", true, 1.0)
+
+    dictofon_timers[#dictofon_timers + 1] = dsh.timeout(length, function()
+        holster_dictofon()
+    end)
+end
+
+function holster_dictofon()
+    if not dictofon_playing then return end
+    game.play_hud_motion(2, "dictofon_hud", "anm_hide", false, 1.0)
+    level.add_cam_effector("camera_effects\\weapon\\ak74_draw.anm", dictofon_cam_effector_holster, false, "")
+    dictofon_timers[#dictofon_timers + 1] = dsh.timeout(1100, function()
+        finish_dictofon()
+    end)
+end
+
+function finish_dictofon()
+    local slot = dictofon_switch_slot
+    local dik = dictofon_pending_dik
+    dictofon_playing = false
+    dictofon_interrupting = false
+    dictofon_timers = {}
+    dictofon_switch_slot = nil
+    dictofon_pending_dik = nil
+    engine_callbacks.finish_hud_item(slot, dik)
+end
+
+function stop_dictofon()
+    if not dictofon_playing and #dictofon_timers == 0 then return end
+    for _, timer in ipairs(dictofon_timers) do
+        if timer and timer.slot_desc then
+            timer:stop()
+        end
+    end
+    dictofon_timers = {}
+    if dictofon_snd and dictofon_snd:playing() then
+        dictofon_snd:stop()
+    end
+    dictofon_playing = false
+    dictofon_interrupting = false
+    dictofon_switch_slot = nil
+    dictofon_pending_dik = nil
+    engine_callbacks.finish_hud_item(nil, nil)
+end
+
+function interrupt_dictofon(slot, pending_dik)
+    for _, timer in ipairs(dictofon_timers) do
+        if timer and timer.slot_desc then timer:stop() end
+    end
+    dictofon_timers = {}
+    if dictofon_snd and dictofon_snd:playing() then dictofon_snd:stop() end
+    dictofon_interrupting = true
+    dictofon_switch_slot = slot
+    dictofon_pending_dik = pending_dik
+    game.play_hud_motion(2, "dictofon_hud", "anm_hide", false, 1.0)
+    level.add_cam_effector("camera_effects\\weapon\\ak74_draw.anm", dictofon_cam_effector_holster, false, "")
+    dictofon_timers[#dictofon_timers + 1] = dsh.timeout(1100, function()
+        finish_dictofon()
+    end)
+end
+
+--   ***ЗАПИСКИ***
+
+function chessplayer_docs()
+end
+
+-- забираем записку1 у Кости
+function give_doc_2(first_speaker, second_speaker)
+    dialogs.relocate_item_section(second_speaker, "note_1", "in")
+end
+
+local tbl_wake_places = {
+    vector():set(-177.967, -29.791, -355.39),
+    vector():set(-260.204, 0.343, 20.427),
+    vector():set(15.074, -7.212, 12.761)
+}
+
+function sleeping()
+    local wp
+    if db.actor:has_info("info_sleep_place_military") then
+        wp = tbl_wake_places[3]
+        db.actor:give_info_portion("info_sleep_place_military_done")
+    elseif db.actor:has_info("info_sleep_place_garbage") then
+        wp = tbl_wake_places[2]
+        db.actor:give_info_portion("info_sleep_place_garbage_done")
+    elseif db.actor:has_info("info_sleep_place_escape") then
+        wp = tbl_wake_places[1]
+        db.actor:give_info_portion("info_sleep_place_escape_done")
+    end
+    sleep_manager.sleep_one_hour()
+    local rest_id = xr_logic.pstor_retrieve(db.actor, "sleep_place", -1)
+    level.map_remove_object_spot(rest_id, "sleep_place")
+    db.storage[db.actor:id()].pstor["sleep_place"] = nil
+    db.actor:set_actor_position(wp)
+end
+
+function sms_obmen2(n)
+    if db.actor:dont_has_info("info_endgame_course_" .. n) then
+        amk.send_tip("%c[255,0,255,0]" .. game.translate_string("sms_strelok_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("gg_endgame_hod_" .. n), nil, nil, 30000)
+        local snd = sound_object([[chess_voice\pda_sms]])
+        snd:play_no_feedback(db.actor, sound_object.s2d, 1, vector():set(0, 0, 0), 2.0)
+        local snd = sound_object([[chess_voice\sos_file_fone]])
+        snd:play_no_feedback(db.actor, sound_object.s2d, 2, vector():set(0, 0, 0), 2.0)
+        local snd = sound_object([[chess_voice\flashes_lightning]])
+        snd:play_no_feedback(db.actor, sound_object.s2d, 3, vector():set(0, 0, 0), 2.0)
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_kalancha_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("kalancha_endgame_hod_" .. n), 15, nil, 30000)
+        local snd = sound_object([[chess_voice\pda_sms]])
+        snd:play_no_feedback(db.actor, sound_object.s2d, 15, vector():set(0, 0, 0), 3.0)
+        db.actor:give_info_portion("info_endgame_course_" .. n)
+    end
+end
+
+--======================= Хватит Хватать =======================--
+local bomb_place_pending = false
+
+function on_bomb_zone_enter()
+    bomb_place_pending = false
+end
+
+function on_bomb_zone_exit()
+    bomb_place_pending = false
+end
+
+function on_bomb_placed()
+    bomb_place_pending = false
+end
+
+function set_bomb(obj)
+    if bomb_place_pending or db.actor:dont_has_info("info_can_set_bomb") then
+        return
+    end
+    bomb_place_pending = true
+    db.actor:disable_info_portion("info_can_set_bomb")
+    db.actor:give_info_portion("info_set_bomb_done")
+    amk.remove_item(obj)
+    for i = 1, 10 do
+        if db.actor:dont_has_info("info_set_bomb_" .. i) then
+            db.actor:give_info_portion("info_set_bomb_" .. i)
+            break
+        end
+    end
+end
+
+function detonate()
+    if db.actor:has_info("info_set_bomb_10") and db.actor:has_info("info_can_detonate") then
+        db.actor:give_info_portion("info_bomb_detonate")
+    elseif db.actor:dont_has_info("info_set_bomb_10") then
+        amk.spawn_item_in_inv("chess_detonator")
+        news_manager.send_tip(game.translate_string("sms_detonate"), nil, nil, "system_message", 10000)
+    elseif db.actor:dont_has_info("info_set_bomb_10") then
+        amk.spawn_item_in_inv("chess_detonator")
+        news_manager.send_tip(game.translate_string("sms_detonate_2"), nil, nil, "system_message", 10000)
+    else
+        amk.spawn_item_in_inv("chess_detonator")
+        news_manager.send_tip(game.translate_string("sms_detonate_3"), nil, nil, "system_message", 10000)
+    end
+end
+
+--======================= Охрана Клёнова =======================--
+function detonate_2()
+    if level.name() ~= "warlab" then
+        amk.spawn_item_in_inv("disconnecting_device")
+        news_manager.send_tip("Вы не в варлабе!", nil, nil, "system_message", 10000)
+        return
+    elseif db.actor:dont_has_info("info_ally_black_doctor_device_can_use") then
+        amk.spawn_item_in_inv("disconnecting_device")
+        news_manager.send_tip(game.translate_string("sms_detonate_2_2"), nil, nil, "system_message", 10000)
+        return
+    else
+        db.actor:give_info_portion("info_ally_black_doctor_device_use")
+    end
+end
+
+--======================= Сумка инженера =======================--
+function detonate_3()
+    amk.spawn_item_in_inv("sumka_inzenera_2")
+    db.actor:give_info_portion("info_look_engineer_bag")
+    news_manager.send_tip("Получаем ворох бумаг, записку и карту-пропуск на Юпитер.", nil, nil, "note", 15000)
+end
+
+function spawn_grabber()
+    se_zones.spawn_zone("zone_tik_tak", vector():set(-33.092067718506, 2.2393877983093, 14.61455821991), "mine")
+
+    local ids = {}
+    local obj
+
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-92.531967163086, -22.161609649658, 109.15390777588), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-100.11860656738, -22.046310424805, 112.14559173584), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-99.382148742676, -21.151149749756, 118.12840270996), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-109.32051086426, -22.084697723389, 114.12602233887), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-117.05864715576, -21.699401855469, 117.80623626709), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-102.75461578369, -22.15997505188, 124.72117614746), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-107.46803283691, -22.107717514038, 121.71044921875), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-117.1396484375, -21.284606933594, 126.12326049805), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-116.79719543457, -21.953086853027, 111.12303161621), "mine")
+    table.insert(ids, obj.id)
+    obj = se_zones.spawn_zone("zone_ameba2", vector():set(-105.48095703125, -22.23264503479, 112.97777557373), "mine")
+    table.insert(ids, obj.id)
+
+    ogse.save_var("some_key_for_removal", ids)
+end
+
+function delete_grabber()
+    local ids = ogse.load_var_safe("some_key_for_removal") or {}
+    for i, v in ipairs(ids) do
+        local sobj = g_alife:object(v)
+        if sobj then
+            g_alife:release(sobj)
+        end
+    end
+end
+
+local tbl_of_vars = {
+    [1] =  { "marsh", vector():set(165.11201477051, 0.64092242717743, -135.94371032715) },
+    [2] =  { "marsh", vector():set(-93.481895446777, 0.37725827097893, 286.47619628906) },
+    [3] =  { "l01_escape", vector():set(-238.80825805664, -18.79821395874, -106.73553466797) },
+    [4] =  { "l02_garbage", vector():set(205.22790527344, -1.2990076541901, -162.35440063477) },
+    [5] =  { "l07_military", vector():set(-134.42390441895, -18.187118530273, 159.27645874023) },
+    [6] =  { "l10_radar", vector():set(351.55661010742, -45.834762573242, -218.39276123047) },
+    [7] =  { "pripyat", vector():set(119.0320892334, -2.6821432113647, 216.4080657959) },
+    [8] =  { "l03_agroprom", vector():set(125.90654754639, 0.31257286667824, -45.592861175537) },
+    [9] =  { "l04_darkvalley", vector():set(91.053352355957, -0.074933797121048, 4.2205853462219) },
+    [10] = { "l08_yantar", vector():set(48.345165252686, 1.0447950363159, -138.82171630859) }
+}
+
+local flower_spot_id = nil
+
+function remove_flower_spot(obj_id)
+    if flower_spot_id then
+        amk.remove_spot_from_map(flower_spot_id, "crlc_over")
+        flower_spot_id = nil
+    end
+    if obj_id then
+        amk.remove_spot_from_map(obj_id, "crlc_over")
+    end
+    amk.remove_spot_from_map(db.actor:id(), "crlc_over")
+end
+
+function random_flower_spawn()
+    local index
+    index = math.random(10)
+    local obj = amk.alife_create("af_flower_spawn", tbl_of_vars[index][1], tbl_of_vars[index][2])
+    flower_spot_id = obj.id
+    level.map_add_object_spot_ser(obj.id, "crlc_over", game.translate_string("af_flower_spawn"))
+end
+-- Создаем таблицу с названиями инфопоршней
+--[[local monster_pieces = {
+    "museum_mob_flesh_strong",
+    "museum_mob_bloodsucker_assasin",
+    "museum_mob_boar_devil",
+    "museum_mob_dog_devil",
+    "museum_mob_bibliotekar",
+    "museum_mob_medwed_strong",
+    "museum_mob_burer_red",
+    "museum_mob_chimera_strong",
+    "museum_mob_cat_devil",
+    "museum_mob_pseudodog_strong",
+    "museum_mob_tushkano_big_strong",
+    "museum_mob_swamp_strong",
+    "museum_mob_spider_strong",
+    "museum_mob_controller_strong",
+    "museum_mob_gigant_strong",
+    "museum_mob_snork_strong",
+    "museum_mob_poltergeist_strong"
+}
+
+function museum_have()
+
+    local all_pieces_present = true
+
+    for _, piece in ipairs(monster_pieces) do
+        if not db.actor:has_info(piece) then
+            --log3("all_pieces_present FALSE")
+            all_pieces_present = false
+            break
+        end
+    end
+
+    if all_pieces_present then
+        --log3("all_pieces_present TRUE")
+        db.actor:give_info_portion("base_museum_done")
+    end
+
+end]]
+
+function museum_have()
+    return has_all_infos( 
+    "museum_mob_flesh_strong",
+    "museum_mob_bloodsucker_assasin",
+    "museum_mob_boar_devil",
+    "museum_mob_dog_devil",
+    "museum_mob_bibliotekar",
+    "museum_mob_medwed_strong",
+    "museum_mob_burer_red",
+    "museum_mob_chimera_strong",
+    "museum_mob_cat_devil",
+    "museum_mob_pseudodog_strong",
+    "museum_mob_tushkano_big_strong",
+    "museum_mob_swamp_strong",
+    "museum_mob_spider_strong",
+    "museum_mob_controller_strong",
+    "museum_mob_gigant_strong",
+    "museum_mob_snork_strong",
+    "museum_mob_poltergeist_strong")
+end

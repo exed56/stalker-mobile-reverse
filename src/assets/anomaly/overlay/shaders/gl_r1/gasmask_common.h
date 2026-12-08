@@ -1,0 +1,7 @@
+#ifndef GASMASK_COMMON_H
+#define GASMASK_COMMON_H
+
+#define DUDV_INTENSITY	2.0
+#define DUDV_DISTORT	0.025
+
+#endif

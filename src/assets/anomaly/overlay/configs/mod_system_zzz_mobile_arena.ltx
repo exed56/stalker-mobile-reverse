@@ -1,0 +1,133 @@
+; Ѕитва кланов на арене одиночной карты (сетева€ игра в Anomaly, 21.11.2026). «аплатка лаунчера, не мод.
+; ‘ормы команд Ч родные модели Anomaly вместо stalker_mp Ђ«оваї: команда 1 Ч —вобода, 2 Ч ЌаЄмники, бой насмерть Ч одиночки.
+; ѕредзагрузка сетевых предметов (у Ђ«оваї Ч prefetch_mp.ltx; без неЄ остановка в IGame_ObjectPool::prefetch).
+
+![mp_skins_path]
+skin_path = actors\
+
+![deathmatch_team0]
+skins = stalker_neutral\stalker_neutral1a, stalker_neutral\stalker_neutral1b, stalker_neutral\stalker_neutral1c, stalker_neutral\stalker_neutral1d, stalker_neutral\stalker_neutral0a, stalker_neutral\stalker_neutral0b
+mp_exo_outfit = stalker_neutral\stalker_exo_proto
+mp_scientific_outfit = stalker_neutral\stalker_neutral1a_mask
+mp_military_stalker_outfit = stalker_neutral\stalker_bulat
+
+![teamdeathmatch_team1]
+skins = stalker_freedom\stalker_freedom_1, stalker_freedom\stalker_freedom_2, stalker_freedom\stalker_freedom2a, stalker_freedom\stalker_freedom2b, stalker_freedom\stalker_freedom1a, stalker_freedom\stalker_free_0
+mp_exo_outfit = stalker_freedom\stalker_freedom4a
+mp_scientific_outfit = stalker_freedom\stalker_freedom3a
+mp_military_stalker_outfit = stalker_freedom\stalker_freedom_1_helm_battle
+
+![teamdeathmatch_team2]
+skins = stalker_merc\stalker_merc_2, stalker_merc\stalker_merc2a, stalker_merc\stalker_merc2b, stalker_merc\stalker_merc2c, stalker_merc\stalker_mercenary3, stalker_merc\stalker_mercenary4
+mp_exo_outfit = stalker_merc\stalker_merc4a
+mp_scientific_outfit = stalker_merc\stalker_merc_berill_antigaz
+mp_military_stalker_outfit = stalker_merc\stalker_merc_1_helm_battle
+
+[prefetch_visuals_mp]
+actors\stalker_freedom\stalker_free_0
+actors\stalker_freedom\stalker_freedom1a
+actors\stalker_freedom\stalker_freedom2a
+actors\stalker_freedom\stalker_freedom2b
+actors\stalker_freedom\stalker_freedom3a
+actors\stalker_freedom\stalker_freedom4a
+actors\stalker_freedom\stalker_freedom_1
+actors\stalker_freedom\stalker_freedom_1_helm_battle
+actors\stalker_freedom\stalker_freedom_2
+actors\stalker_merc\stalker_merc2a
+actors\stalker_merc\stalker_merc2b
+actors\stalker_merc\stalker_merc2c
+actors\stalker_merc\stalker_merc4a
+actors\stalker_merc\stalker_merc_1_helm_battle
+actors\stalker_merc\stalker_merc_2
+actors\stalker_merc\stalker_merc_berill_antigaz
+actors\stalker_merc\stalker_mercenary3
+actors\stalker_merc\stalker_mercenary4
+actors\stalker_neutral\stalker_bulat
+actors\stalker_neutral\stalker_exo_proto
+actors\stalker_neutral\stalker_neutral0a
+actors\stalker_neutral\stalker_neutral0b
+actors\stalker_neutral\stalker_neutral1a
+actors\stalker_neutral\stalker_neutral1a_mask
+actors\stalker_neutral\stalker_neutral1b
+actors\stalker_neutral\stalker_neutral1c
+actors\stalker_neutral\stalker_neutral1d
+
+[prefetch_objects_mp]
+mp_wpn_knife
+mp_wpn_pm
+mp_wpn_pb
+mp_wpn_fort
+mp_wpn_hpsa
+mp_wpn_beretta
+mp_wpn_walther
+mp_wpn_sig220
+mp_wpn_colt1911
+mp_wpn_usp
+mp_wpn_desert_eagle
+mp_wpn_bm16
+mp_wpn_spas12
+mp_wpn_wincheaster1300
+mp_wpn_ak74u
+mp_wpn_mp5
+mp_wpn_ak74
+mp_wpn_l85
+mp_wpn_val
+mp_wpn_lr300
+mp_wpn_groza
+mp_wpn_sig550
+mp_wpn_fn2000
+mp_wpn_abakan
+mp_wpn_pkm
+mp_wpn_g36
+mp_wpn_vintorez
+mp_wpn_svd
+mp_wpn_svu
+mp_wpn_gauss
+mp_wpn_rpg7
+mp_wpn_rg-6
+mp_grenade_f1
+mp_grenade_rgd5
+mp_grenade_gd-05
+mp_exo_outfit
+mp_scientific_outfit
+mp_military_stalker_outfit
+mp_medkit
+mp_antirad
+mp_wpn_addon_scope
+mp_wpn_addon_silencer
+mp_wpn_addon_grenade_launcher
+mp_wpn_addon_grenade_launcher_m203
+mp_players_rukzak
+mp_ammo_9x18_fmj
+mp_ammo_9x18_pmm
+mp_ammo_9x19_fmj
+mp_ammo_9x19_pbp
+mp_ammo_5.45x39_fmj
+mp_ammo_5.45x39_ap
+mp_ammo_5.56x45_ss190
+mp_ammo_5.56x45_ap
+mp_ammo_7.62x54_7h1
+mp_ammo_7.62x54_ap
+mp_ammo_9x39_ap
+mp_ammo_9x39_pab9
+mp_ammo_gauss
+mp_ammo_m209
+mp_ammo_og-7b
+mp_ammo_pkm_100
+mp_ammo_vog-25
+mp_ammo_11.43x23_fmj
+mp_ammo_11.43x23_hydro
+mp_ammo_12x70_buck
+mp_ammo_12x76_zhekan
+
+[prefetch_visuals_dm]:prefetch_visuals_mp
+[prefetch_objects_dm]:prefetch_objects_mp
+
+[prefetch_visuals_tdm]:prefetch_visuals_dm
+[prefetch_objects_tdm]:prefetch_objects_dm
+
+[prefetch_visuals_deathmatch]:prefetch_visuals_dm
+[prefetch_objects_deathmatch]:prefetch_objects_dm
+
+[prefetch_visuals_teamdeathmatch]:prefetch_visuals_tdm
+[prefetch_objects_teamdeathmatch]:prefetch_objects_tdm

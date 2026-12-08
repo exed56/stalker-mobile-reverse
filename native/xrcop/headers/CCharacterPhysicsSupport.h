@@ -1,0 +1,62 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CCharacterPhysicsSupport {
+public:
+    auto ActivateShell(IGameObject*);
+    auto AddActiveWeaponCollision();
+    CCharacterPhysicsSupport(CCharacterPhysicsSupport::EType, CEntityAlive*);
+    auto CanRemoveObject();
+    auto CollisionCorrectObjPos();
+    auto CollisionCorrectObjPos(_vector3<float> const&, bool);
+    auto CreateCharacter();
+    auto CreateCharacterSafe();
+    auto CreateIKController();
+    auto CreateShell(IGameObject*, _vector3<float>&, _vector3<float>&);
+    auto CreateSkeleton(CPhysicsShell*&);
+    auto DestroyIKController();
+    auto EndActivateFreeShell(IGameObject*, _vector3<float> const&, _vector3<float> const&, _vector3<float> const&);
+    auto FlyTo(_vector3<float> const&);
+    auto ForceTransform(Fmatrix const&);
+    auto KillHit(SHit&);
+    auto PHGetLinearVell(_vector3<float>&);
+    auto PHGetSyncItem(unsigned short);
+    auto PHGetSyncItemsNumber();
+    auto RemoveActiveWeaponCollision();
+    auto SetRemoved();
+    auto SpawnCharacterCreate();
+    auto SpawnInitPhysics(CSE_Abstract*);
+    auto UpdateCollisionActivatingDellay();
+    auto bone_chain_disable(unsigned short, unsigned short, IKinematics&);
+    auto bone_fix_clear();
+    auto can_drop_active_weapon();
+    auto create_animation_collision();
+    auto destroy_animation_collision();
+    auto destroy_imotion();
+    auto get_collision_hit_callback();
+    auto guard_slow_parts();
+    auto has_shell_collision_place(CPhysicsShellHolder const*) const;
+    auto in_ChangeVisual();
+    auto in_Die();
+    auto in_Hit(SHit&, bool);
+    auto in_Init();
+    auto in_Load(char const*);
+    auto in_NetDestroy();
+    auto in_NetRelcase(IGameObject*);
+    auto in_NetSave(NET_Packet&);
+    auto in_NetSpawn(CSE_Abstract*);
+    auto in_UpdateCL();
+    auto in_shedule_Update(unsigned int);
+    auto is_interactive_motion();
+    auto on_child_shell_activate(CPhysicsShellHolder*);
+    auto on_create_anim_mov_ctrl();
+    auto on_destroy_anim_mov_ctrl();
+    auto run_interactive(CBlend*);
+    auto set_collision_hit_callback(ICollisionHitCallback*);
+    auto set_movement_position(_vector3<float> const&);
+    auto slow_parts_known() const;
+    auto switch_off_slow_parts(char const*, float);
+    auto update_animation_collision();
+    auto update_interactive_anims();
+    ~CCharacterPhysicsSupport();
+};

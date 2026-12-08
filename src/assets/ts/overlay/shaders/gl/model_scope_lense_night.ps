@@ -1,0 +1,19 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+Texture2D	s_vp2;
+
+float4 _main(v2p I)
+{
+	if (m_hud_params.y*m_hud_params.w < 0.0001)
+		return float4(0.0);
+	float4	t_base	= tex2D(s_base, I.tc0);
+	float2	tc	= gs_lens_tc(I.tc0);
+	float3	view	= tex2D(s_vp2, tc).rgb;
+	float	lum	= dot(view, float3(3.0, 3.8, 2.2));
+	float3	nv	= m_zoom_deviation.z*float3(1.0, 2.0, 1.0)*lum;
+	nv	+= 0.015*sin(I.tc0.y*1600.0);
+	nv	+= frac(sin(dot(tc, float2(12.0, 78.0)) + timers.x*1.17)*43758.0)*0.13;
+	nv	+= 0.003*sin(timers.x*60.0);
+	return	float4(lerp(nv, t_base.rgb, t_base.a), gs_lens_alpha());
+}

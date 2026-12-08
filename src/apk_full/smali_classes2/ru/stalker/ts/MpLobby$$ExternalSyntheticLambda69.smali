@@ -1,0 +1,54 @@
+.class public final synthetic Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lru/stalker/ts/MpLobby;
+
+.field public final synthetic f$1:Ljava/lang/String;
+
+.field public final synthetic f$2:Landroid/widget/FrameLayout;
+
+.field public final synthetic f$3:Lru/stalker/ts/MpLobby$Panel;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lru/stalker/ts/MpLobby;Ljava/lang/String;Landroid/widget/FrameLayout;Lru/stalker/ts/MpLobby$Panel;)V
+    .locals 0
+
+    .line 0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$0:Lru/stalker/ts/MpLobby;
+
+    iput-object p2, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$1:Ljava/lang/String;
+
+    iput-object p3, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$2:Landroid/widget/FrameLayout;
+
+    iput-object p4, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$3:Lru/stalker/ts/MpLobby$Panel;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .locals 4
+
+    .line 0
+    iget-object v0, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$0:Lru/stalker/ts/MpLobby;
+
+    iget-object v1, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$1:Ljava/lang/String;
+
+    iget-object v2, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$2:Landroid/widget/FrameLayout;
+
+    iget-object v3, p0, Lru/stalker/ts/MpLobby$$ExternalSyntheticLambda69;->f$3:Lru/stalker/ts/MpLobby$Panel;
+
+    invoke-virtual {v0, v1, v2, v3}, Lru/stalker/ts/MpLobby;->lambda$showCard$75$ru-stalker-ts-MpLobby(Ljava/lang/String;Landroid/widget/FrameLayout;Lru/stalker/ts/MpLobby$Panel;)V
+
+    return-void
+.end method

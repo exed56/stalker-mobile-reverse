@@ -1,0 +1,23 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_base0;
+uniform sampler2D s_base1;
+uniform sampler2D s_noise;
+uniform float4 c_brightness;
+uniform sampler2D s_distort;
+
+void main()
+{
+	float4	distort	= tex2D(s_distort,v_t0.xy);
+	float2	offset	= (distort.xy-0.5)*0.05;
+	float3	t_0	= tex2D(s_base0,v_t0.xy+offset).rgb;
+	float3	t_1	= tex2D(s_base1,v_t1.xy+offset).rgb;
+	float3	image	= (t_0+t_1)*0.5;
+	float	gray	= dot(image,v_c1.rgb);
+	image	= lerp(float3(gray),image,v_c1.w);
+	float4	t_noise	= tex2D(s_noise,v_t2.xy);
+	float3	noised	= image*t_noise.rgb*2.0;
+	image	= lerp(noised,image,v_c0.w);
+	image	= (image * v_c0.rgb + c_brightness.rgb)*2.0;
+	SV_Target	= float4(image,1.0);
+}

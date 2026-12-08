@@ -1,0 +1,17 @@
+--  нопка Ђ‘онарьї без налобного фонар€: достаЄт или убирает ручной фонарь из слота детектора.
+
+local function on_key_release(key)
+	if dik_to_bind(key) ~= key_bindings.kTORCH then return end
+	if db.actor:item_in_slot(10) then return end
+	local det = db.actor:item_in_slot(9)
+	if not (det and string.find(det:section(), "flashlight", 1, true)) then return end
+	if db.actor:active_detector() then
+		db.actor:hide_detector(false)
+	else
+		db.actor:show_detector(false)
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_key_release", on_key_release)
+end

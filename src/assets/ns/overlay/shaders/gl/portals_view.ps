@@ -1,0 +1,119 @@
+// «Народная солянка»: portals_view.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#include "portals_visual_common.h"
+
+uniform float4 portals_fx; // x: opening progress, y: enabled
+
+
+float portals_noise(float2 co)
+{
+    return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5;
+}
+
+float2 portals_pda_bands(float2 uv, float strength)
+{
+    // Local adaptation of the two travelling surge bands used by the PDA.
+    float narrow = frac(timers.z * 5.0 * (1.0 + 2.0 * strength));
+    float narrow_gate = step(narrow - 0.012, uv.y) * (1.0 - step(narrow, uv.y));
+    uv.x += sin((uv.y - narrow) * 420.0) * 0.006 * narrow_gate * strength;
+
+    float wide = cos((frac(timers.z * 2.0) - 0.5) * 3.1416) * 2.0 - 0.8;
+    float amplitude = 0.13;
+    float wide_gate = step(wide - amplitude, uv.y) * (1.0 - step(wide + amplitude, uv.y));
+    float wide_shape = saturate((amplitude - abs(uv.y - wide)) / amplitude);
+    uv.x -= cos(4.71 * (uv.y - wide) / amplitude)
+        * sin(frac(timers.z) * 6.2831 * 90.0)
+        * 0.016 * wide_shape * wide_gate * strength;
+    return uv;
+}
+
+portals_out portals_main(portals_v2p I, bool is_front_face)
+{
+    portals_out O;
+
+#ifdef PORTALS_ARRIVAL_VIEW
+    // A stale archive can omit the independent export while still allowing the
+    // Lua setter call. Keep the one-shot exit visible at full size in that
+    // degraded case; the particle object still owns its finite lifetime.
+    float arrival_param_ready = step(0.5, portals_fx.y);
+    float progress = lerp(1.0, saturate(portals_fx.x), arrival_param_ready);
+    float enabled = 1.0;
+#else
+    float progress = saturate(portals_fx.x);
+    float enabled = saturate(portals_fx.y);
+#endif
+    float eased = progress * progress * (3.0 - 2.0 * progress);
+
+    // The 1.875 m particle quad maps to the 1.44 x 1.80 m physical trigger.
+    float2 full_axis = float2(0.768, 0.960);
+    float2 local_uv = I.tc0 * 2.0 - 1.0;
+    float2 ellipse_p = local_uv / full_axis;
+    float theta = atan(ellipse_p.y, ellipse_p.x);
+    float flame_a = 0.018 * sin(theta * 3.0 + timers.x * 0.8);
+    float flame_b = 0.035 * pow(saturate(
+        0.5 + 0.5 * sin(theta * 7.0 - timers.x * 2.4
+        + sin(theta * 3.0 + timers.x) * 1.2)
+    ), 4.0);
+    float flame_c = 0.012 * pow(saturate(
+        0.5 + 0.5 * sin(theta * 13.0 + timers.x * 3.1)
+    ), 6.0);
+    float flame_radius = min(0.998, 0.970 + flame_a + flame_b + flame_c);
+    float opening_scale = lerp(0.018, 1.0, eased);
+    float distance_to_edge = (length(ellipse_p) - opening_scale * flame_radius)
+        * min(full_axis.x, full_axis.y);
+    float feather = lerp(0.050, 0.014, eased);
+    float portal_mask = (1.0 - smoothstep(-feather, feather, distance_to_edge)) * enabled;
+
+    // Destination image is wrapped onto a front-facing spherical lens.
+    float radial_length = max(length(ellipse_p), 0.001);
+    float2 radial = ellipse_p / radial_length;
+    float2 tangent = float2(-radial.y, radial.x);
+    float r2 = saturate(dot(ellipse_p, ellipse_p));
+    float sphere_z = sqrt(saturate(1.0 - r2));
+    float2 lens_p = ellipse_p * (0.34 + 0.62 * r2);
+    float radial_wave = sin(radial_length * 31.0 - timers.x * 2.35)
+        + 0.55 * sin(radial_length * 53.0 + timers.x * 1.47);
+    float tangent_wave = sin(theta * 9.0 - timers.x * 2.10);
+    lens_p += radial * radial_wave * 0.0060 * eased;
+    lens_p += tangent * tangent_wave * (0.0030 + 0.0040 * r2) * eased;
+
+    float2 image_uv = lens_p * 0.5 + 0.5;
+    image_uv = portals_pda_bands(image_uv, 0.72 * eased);
+    float private_noise = portals_noise(
+        floor(image_uv * 180.0) + floor(timers.x * 18.0)
+    ) - 0.25;
+    image_uv += radial * private_noise * 0.0060 * r2 * eased;
+    image_uv.x = 0.20 + image_uv.x * 0.60; // 800x480 -> centered 480x480 crop
+    image_uv = clamp(image_uv, float2(0.201, 0.002), float2(0.799, 0.998));
+
+    float chroma_amount = 0.0030 * r2 * r2 * eased;
+    float2 chroma_offset = radial * chroma_amount;
+    chroma_offset.x *= 0.60;
+    float red = tex2D(s_base, clamp(
+        image_uv + chroma_offset,
+        float2(0.201, 0.002), float2(0.799, 0.998)
+    )).r;
+    float2 sampled_gb = tex2D(s_base, image_uv).gb;
+    float blue = tex2D(s_base, clamp(
+        image_uv - chroma_offset,
+        float2(0.201, 0.002), float2(0.799, 0.998)
+    )).b;
+    float edge_glow = 1.0 - smoothstep(0.0, 0.070, abs(distance_to_edge));
+    float3 portal_color = float3(red, sampled_gb.x, blue) * I.c.rgb;
+    portal_color *= lerp(0.56, 1.16, pow(sphere_z, 0.58));
+    portal_color += float3(0.08, 0.24, 0.42) * edge_glow * eased;
+    portal_color += private_noise * 0.06 * r2 * eased;
+
+    float4 result = float4(portal_color, I.c.a * portal_mask);
+
+ns_clip(result.a - (0.01 / 255.0));
+    result.a *= I.fog * I.fog;
+    O.main = result;
+
+    if (result.a > 0.2)
+        O.additional = float4(0.0, dot(result.rgb, float3(0.3333, 0.3333, 0.3333)), 0.0, 1.0);
+    else
+        O.additional = float4(0.0, 0.0, 0.0, 0.0);
+
+    return O;
+}

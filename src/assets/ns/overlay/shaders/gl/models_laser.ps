@@ -1,0 +1,10 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_laser.ps мода (DX11) на GL — луч лазерного целеуказателя
+uniform float4 laser_params;
+float4 _main(v2p I)
+{
+	float4 t = tex2D(s_base, I.tc0);
+	return float4(t.rgb, laser_params.x > laser_params.y ? 0.0 : t.a * I.c0.a);
+}

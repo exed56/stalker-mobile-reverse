@@ -1,0 +1,8 @@
+-- «Народная солянка»: аномальное оружие мода (shaders\r3) для GL — электрическая сетка и вспышки поверх текстуры
+function normal(shader, t_base, t_second, t_detail)
+	shader:begin("deffer_model_flat", "models_anomaly_weapons_1")
+		:fog(false)
+	shader:sampler("s_base"):texture(t_base)
+	shader:dx10stencil(true, cmp_func.always, 255, 127, stencil_op.keep, stencil_op.replace, stencil_op.keep)
+	shader:dx10stencil_ref(1)
+end

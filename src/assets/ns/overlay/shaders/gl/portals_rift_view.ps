@@ -1,0 +1,178 @@
+// «Народная солянка»: portals_rift_view.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#define PORTALS_WORLD_INPUT
+#include "portals_visual_common.h"
+#include "portals_rift_common.h"
+
+// x = timeline progress, y = enabled, z = render mode, w = stable crack seed.
+// z: 0 = source/front face, 1 = reverse face, 2 = arrival collapse/reverse face.
+uniform float4 portals_rift_fx;
+
+portals_out portals_main(portals_v2p pin, bool is_front_face)
+{
+    portals_out pout;
+    float timeline_progress = saturate(portals_rift_fx.x);
+    float enabled = saturate(portals_rift_fx.y);
+    float seed = portals_rift_fx.w;
+    float2 local = pin.tc0 * 2.0 - 1.0;
+    float arrival_collapse = step(1.5, portals_rift_fx.z);
+    float collapse_scale = portals_rift_arrival_scale(timeline_progress);
+    float2 effect_local = lerp(
+        local,
+        local / max(collapse_scale, 0.012),
+        arrival_collapse
+    );
+    // Arrival always starts as the complete, fully opened tear.  Its own
+    // timeline contracts that finished field instead of rewinding the zipper.
+    float build_progress = lerp(timeline_progress, 1.0, arrival_collapse);
+    portals_rift_field field = portals_build_rift(effect_local, build_progress, seed);
+    float selected_face = portals_selected_face(is_front_face, portals_rift_fx.z);
+
+    float inside = (1.0 - smoothstep(-0.006, 0.006, field.shape_distance))
+        * field.revealed;
+    float edge_distance = abs(field.shape_distance);
+    float black_lip = (1.0 - smoothstep(0.010, 0.070, edge_distance))
+        * field.revealed;
+    float corona = (1.0 - smoothstep(0.032, 0.145, edge_distance))
+        * field.revealed * (1.0 - inside * 0.82);
+    float burst_gate = smoothstep(0.500, 0.535, build_progress);
+    // Keep the two-second charge clean.  Edge light appears only when the
+    // Electra starts moving, then grows in the wake of the zipper.
+    black_lip *= burst_gate;
+    corona *= burst_gate;
+
+    // The moving zipper remains visible before the opening has any area.  Both
+    // its head and the nascent crack are deliberately thinner than in v0.12.
+    float zipper_head = 1.0 - smoothstep(
+        0.006,
+        0.026,
+        abs(effect_local.y - field.zipper_front)
+    );
+    zipper_head *= 1.0 - smoothstep(0.0035, 0.018, abs(effect_local.x - field.center));
+    zipper_head *= 1.0 - smoothstep(0.665, 0.700, build_progress);
+    zipper_head *= 1.0 - arrival_collapse;
+    float crack_line = portals_line_aa(abs(effect_local.x - field.center), 0.0020)
+        * field.revealed * (1.0 - field.expansion);
+    crack_line *= 1.0 - arrival_collapse;
+
+    // Map each horizontal slice between its two independently jagged edges.
+    // Reverse the old barrel-like radial curve so the destination appears to
+    // recede into a concave lens.  Slow radial UV waves then travel across the
+    // photograph like visible concentric ripples on water.
+    float slice_width = max(field.right_edge - field.left_edge, 0.018);
+    float2 rift_uv;
+    rift_uv.x = ((effect_local.x - field.left_edge) / slice_width) * 2.0 - 1.0;
+    rift_uv.y = effect_local.y / 0.900;
+    float rift_radius2 = saturate(dot(rift_uv, rift_uv) * 0.52);
+    float concave_scale = 0.960 - 0.340 * rift_radius2;
+    float2 concave_uv = rift_uv * concave_scale;
+    float2 source_uv;
+    source_uv.x = 0.5 + concave_uv.x * 0.165;
+    source_uv.y = 0.5 + concave_uv.y * 0.460;
+
+    float2 ripple_space = rift_uv * float2(0.40, 1.0);
+    float ripple_radius = length(ripple_space);
+    float2 ripple_direction = ripple_space / max(ripple_radius, 0.045);
+    float ripple_envelope = smoothstep(0.035, 0.150, ripple_radius)
+        * (1.0 - smoothstep(0.920, 1.280, ripple_radius));
+    // Exactly 3x the 0.13.0 destination-image ripple rates (1.15/0.67 Hz
+    // coefficients -> 3.45/2.01), without changing their wavelength/amplitude.
+    float ripple = sin(ripple_radius * 42.0 - timers.x * 3.45) * 0.72
+        + sin(ripple_radius * 71.0 - timers.x * 2.01 + seed * 0.37) * 0.28;
+    source_uv += float2(ripple_direction.x * 0.0065, ripple_direction.y * 0.0090)
+        * ripple * ripple_envelope;
+
+    source_uv = clamp(source_uv, float2(0.330, 0.035), float2(0.670, 0.965));
+
+    float chromatic = 0.0025 + rift_radius2 * 0.0040;
+    float red = textureLod(s_base, source_uv + float2(chromatic, 0.0), 0.0).r;
+    float2 green_blue = textureLod(s_base, source_uv, 0.0).gb;
+    float blue = textureLod(s_base, source_uv - float2(chromatic, 0.0), 0.0).b;
+    float3 destination = float3(red, green_blue.x, blue);
+    float luminance = dot(destination, float3(0.299, 0.587, 0.114));
+    destination = lerp(destination, float3(luminance), 0.43);
+    destination = pow(saturate(destination), float3(0.83)) * 1.14;
+    float image_gate = smoothstep(0.520, 0.700, build_progress);
+
+    // The back is a real visual dead side: almost black instead of a mirrored
+    // destination photograph. The near-black inner edge is shared by both.
+    float3 rear_void = float3(0.0007, 0.0010, 0.0014);
+    float3 aperture = lerp(rear_void, destination, selected_face * image_gate);
+    float inner_edge = (1.0 - smoothstep(0.000, 0.055, -field.shape_distance)) * inside;
+    aperture *= 1.0 - inner_edge * 0.82;
+
+    float branch_a = portals_rift_branch(effect_local, field, seed, 0.0);
+    float branch_b = portals_rift_branch(effect_local, field, seed, 1.0);
+    float branch_c = portals_rift_branch(effect_local, field, seed, 2.0);
+    float branch_d = portals_rift_branch(effect_local, field, seed, 3.0);
+    // Only the curved procedural branches remain.  The removed iso-Y segment
+    // mask was a second independent source of white horizontal stripes even
+    // after the destination-image glitch path had already been deleted.
+    float electric = saturate(
+        branch_a + branch_b + branch_c + branch_d
+    ) * burst_gate;
+
+    float radial_wave = 0.5 + 0.5 * sin(
+        edge_distance * 52.0 - timers.x * 45.9 + seed * 0.31
+    );
+    float3 cold_corona = lerp(
+        float3(0.18, 0.50, 0.72),
+        float3(0.58, 0.91, 1.20),
+        radial_wave
+    );
+
+    // During the final quarter the shrinking aperture hands its energy to a
+    // compact HDR point.  It contracts and peaks just before the exact sound
+    // endpoint, then fades to zero so the controller can remove the quad with
+    // no lingering particle or extra lifecycle.
+    float point_clock = saturate((0.300 - timeline_progress) / 0.220);
+    point_clock = point_clock * point_clock * (3.0 - 2.0 * point_clock);
+    float point_end_fade = saturate(timeline_progress / 0.025);
+    float point_energy = arrival_collapse * point_clock * point_end_fade;
+    float point_radius = lerp(0.065, 0.012, point_clock);
+    // The particle quad is 2.375 x 5.0 metres. Compensate that 2.105263 aspect
+    // so the terminal energy point is round in world space, not a tall ellipse.
+    float point_distance = length(local * float2(1.0, 2.105263));
+    float point_core = (1.0 - smoothstep(
+        point_radius * 0.12,
+        point_radius,
+        point_distance
+    )) * point_energy;
+    float point_halo = (1.0 - smoothstep(
+        point_radius,
+        point_radius * 5.0,
+        point_distance
+    )) * point_energy;
+
+    // The last ~105 ms fade the remaining photograph, rim and lightning with
+    // the point. This prevents a tiny high-frequency remnant from popping off
+    // when the controller reaches the exact sound endpoint.
+    float field_visibility = lerp(1.0, point_end_fade, arrival_collapse);
+    inside *= field_visibility;
+    black_lip *= field_visibility;
+    corona *= field_visibility;
+    electric *= field_visibility;
+
+    float3 color = aperture * inside;
+    color += float3(0.001, 0.001, 0.001) * black_lip * 0.60;
+    color += cold_corona * corona * (0.42 + radial_wave * 0.42);
+    color += float3(1.72, 1.86, 2.05) * electric * 2.15;
+    color += float3(0.72, 1.20, 1.95) * (zipper_head + crack_line) * 2.4;
+    color += float3(1.70, 2.35, 3.60) * point_halo * 1.65;
+    color += float3(3.80, 4.30, 5.20) * point_core * 3.20;
+
+    float alpha = enabled * saturate(
+        inside * lerp(0.91, 0.985, selected_face * image_gate)
+        + black_lip * 0.92 + corona * 0.42
+        + electric + zipper_head + crack_line
+        + point_core + point_halo * 0.58
+    );
+    ns_clip(alpha - (1.0 / 255.0));
+    pout.main = float4(color * pin.fog * pin.fog, alpha);
+    float emissive = saturate(
+        corona * 0.45 + electric * 1.8 + zipper_head + crack_line
+        + point_core * 2.0 + point_halo * 0.72
+    );
+    pout.additional = float4(0.0, emissive, 0.0, emissive);
+    return pout;
+}

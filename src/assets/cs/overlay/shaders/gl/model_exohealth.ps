@@ -1,0 +1,17 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+
+float4 _main(v2p I)
+{
+	float2	tc	= I.tc0;
+	float	problems	= cos((frac(timers.z*4.0) - 0.5)*3.1416)*2.0 - 0.8;
+	float	ampl	= 0.3;
+	if (m_affects.x > 0.15 && tc.x > problems-ampl && tc.x < problems+ampl)
+		tc.y	-= cos(4.71*(tc.x-problems)/ampl)*sin(frac(timers.z)*6.2831*90.0)*(m_affects.x/10.0)*(ampl-abs(tc.x-problems))/ampl;
+	float4	t_base	= tex2D(s_base, tc);
+	t_base.r	+= clamp(1.0-m_actor_params.y, 0.0, 0.5)*t_base.a;
+	t_base.g	+= clamp(0.5-abs(m_actor_params.y-0.5), 0.0, 0.5)*t_base.a;
+	t_base.rgb	+= float3(gs_noise(tc*timers.z)*m_affects.x*2.0);
+	return	float4(t_base.rgb, 1.0);
+}

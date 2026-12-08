@@ -1,0 +1,13 @@
+// Метка коллиматора BaS: видна только при прицеливании (m_hud_params.x > 0), иначе полностью прозрачна.
+// Пара: model_def_lplanes.vs → iostructs\p_lplanes.h.
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+uniform float4	m_hud_params;
+
+float4 _main ( v2p I )
+{
+	float4	t_base	= tex2D(s_base, I.tc0);
+	float	vis	= (m_hud_params.x > 0.0) ? I.c0.a : 0.0;
+	return float4(t_base.rgb, t_base.a * vis);
+}

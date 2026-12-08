@@ -1,0 +1,8 @@
+#include "common.h"
+#include "iostructs\p_screen.h"
+
+float4 _main ( p_screen I )
+{
+	float3 image = tex2D(s_image, I.tc0).xyz;
+	return float4(image, 1.0);
+}

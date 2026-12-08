@@ -1,0 +1,10 @@
+#ifndef _WATERCONFIG_H
+#define _WATERCONFIG_H
+#define W_POSITION_SHIFT_HEIGHT	(1.0/60.0)
+#define W_POSITION_SHIFT_SPEED	(25.0)
+#define W_DISTORT_BASE_TILE_0	(1.0)
+#define W_DISTORT_BASE_TILE_1	(1.1)
+#define W_DISTORT_AMP_0			(+0.15)
+#define W_DISTORT_AMP_1			(+0.55)
+#define W_DISTORT_POWER			(1.0)
+#endif

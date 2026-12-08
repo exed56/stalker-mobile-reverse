@@ -1,0 +1,21 @@
+#include "common.h"
+#include "sload.h"
+
+// «Народная солянка»: accum_emissivel_yuv.ps мода (DX11) на GL — свечение экрана в YUV, тускнеет при выбросе.
+// Проход свечения пишет один цвет, поэтому вход описан здесь, без iostructs\p_flat.h (там выход в G-буфер).
+#if defined(USE_R2_STATIC_SUN) && !defined(USE_LM_HEMI)
+layout(location = TEXCOORD0) in float4 p_flat_tcdh;
+#else
+layout(location = TEXCOORD0) in float2 p_flat_tcdh;
+#endif
+out vec4 SV_Target;
+uniform float4 m_affects;
+
+void main()
+{
+	float4 YUV = tbase(p_flat_tcdh.xy);
+	float3 D = saturate(float3(1.16406, 1.16406, 1.16406) * YUV.z + float3(0.0, -0.390625, 2.01562) * YUV.y +
+		float3(1.59765, -0.8125, 0.0) * YUV.x + float3(-0.86961, 0.53076, -1.0786));
+	float surge = m_affects.w > 0.0 ? 0.0 : m_affects.x;
+	SV_Target = float4(D * ((1.0 - surge * 2.0) * 0.35), 1.0);
+}

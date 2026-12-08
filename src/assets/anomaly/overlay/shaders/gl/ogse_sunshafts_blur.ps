@@ -1,0 +1,57 @@
+#include "common.h"
+#include "anomaly_shaders.h"
+#include "anomaly_functions.h"
+#include "iostructs\p_screen.h"
+
+uniform float4	screen_res;
+Texture2D	s_sun_shafts;
+uniform float3	eye_direction;
+uniform float4	c_sunshafts;
+
+#if XR_SHAFTS_Q <= 1 || XR_SHAFTS_Q > 4
+#define num_iter int(25)
+#elif XR_SHAFTS_Q == 2
+#define num_iter int(35)
+#elif XR_SHAFTS_Q == 3
+#define num_iter int(45)
+#else
+#define num_iter int(55)
+#endif
+
+float4 _main ( p_screen IN )
+{
+	float _length = SS_LENGTH*0.2;
+	float NUM = float(num_iter) * _length;
+
+	float2 tc = flip_tc(IN.tc0);
+
+	float sun_dist = FARPLANE / (sqrt(1.0 - L_sun_dir_w.y * L_sun_dir_w.y));
+
+	float3 sun_pos_world = sun_dist*L_sun_dir_w + eye_position;
+	float4 sun_pos_projected = mul(m_VP, float4(sun_pos_world, 1.0));
+	float4 sun_pos_screen = proj_to_screen(sun_pos_projected)/sun_pos_projected.w;
+
+	float2 sun_vec_screen = sun_pos_screen.xy - tc;
+
+	float angle_cos = dot(-eye_direction, normalize(L_sun_dir_w));
+	float fAspectRatio = 1.333 * screen_res.y / screen_res.x;
+	float ray_fade = saturate(saturate(angle_cos)*saturate( 1.0 - saturate(length(sun_vec_screen * float2(1.0, fAspectRatio)) / (SS_LENGTH * c_sunshafts.w))));
+
+	float4 depth = tex2D(s_sun_shafts, flip_tc(tc));
+
+	sun_vec_screen *= angle_cos * c_sunshafts.z * c_sunshafts.y * _length;
+
+	float4 accum = depth;
+
+	for (int i = 1; float(i) < NUM; i++)
+	{
+		tc += sun_vec_screen;
+		depth = tex2D(s_sun_shafts, flip_tc(tc));
+		accum.xyz += depth.xyz * (1.0 - float(i) / NUM);
+	}
+	accum /= NUM;
+
+	float4 Color = accum * 2.0 * float4(ray_fade, ray_fade, ray_fade, 1.0);
+	Color.w += (saturate(angle_cos*0.1 + 0.9) - 0.99999);
+	return Color;
+}

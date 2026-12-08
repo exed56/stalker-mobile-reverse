@@ -1,0 +1,22 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+Texture2D	s_vp2;
+
+float4 _main(v2p I)
+{
+	if (m_hud_params.y < 0.0001)
+		return float4(0.0);
+	float4	t_base	= tex2D(s_base, I.tc0);
+	float2	tc	= gs_lens_tc(I.tc0);
+	float2	offset	= float2(distance(tc, float2(0.5, 0.5))*m_hud_params.z);
+	float3	view	= tex2D(s_vp2, tc).rgb;
+	view.r	= tex2D(s_vp2, tc + offset).r;
+	view.b	= tex2D(s_vp2, tc - offset).b;
+	float	noise	= (0.5 + frac(sin(dot(tc*timers.z, float2(12.9898, 78.233)))*43758.5453)*0.5)*m_zoom_deviation.w;
+	float	gray	= (view.r + view.g + view.b)*m_zoom_deviation.z*7.0;
+	view	= view*(1.0 - m_zoom_deviation.z) + gray;
+	view.b	+= (0.4 + noise)*m_zoom_deviation.z;
+	view	+= gs_interference(tc);
+	return	float4(lerp(view, t_base.rgb, t_base.a), gs_lens_alpha());
+}

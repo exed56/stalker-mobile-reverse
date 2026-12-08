@@ -1,0 +1,60 @@
+#include "common.h"
+#include "sload.h"
+#include "iostructs\p_flat.h"
+uniform float4 screen_res;
+
+// «Народная солянка»: models_anomaly_weapons_1.ps мода (DX11) на GL — сетка Вороного и блуждающие вспышки
+float2 ns_aw_rand2(float2 p) { return frac(float2(sin(p.x * 591.32 + p.y * 154.077), cos(p.x * 391.32 + p.y * 49.077))); }
+
+float ns_aw_voronoi(float2 x)
+{
+	float2 p = floor(x);
+	float2 f = frac(x);
+	float md = 1.0;
+	for (int j = -1; j <= 1; j++)
+		for (int i = -1; i <= 1; i++)
+		{
+			float2 b = float2(float(i), float(j));
+			float2 rnd = 0.5 + 0.5 * sin(timers.x * 3.0 + 12.0 * ns_aw_rand2(p + b));
+			md = min(md, length(b - f + rnd));
+		}
+	return md;
+}
+
+float3 ns_aw_grid(float2 uv)
+{
+	float val = pow(ns_aw_voronoi(uv * 8.0) * 1.25, 7.0) * 2.0;
+	float th = 2.0 / screen_res.y;
+	float2 m = uv - 0.1 * trunc(uv / 0.1);
+	float2 grid = step(m, float2(th, th));
+	return float3(0.0, 0.0, val * (grid.x + grid.y));
+}
+
+float ns_aw_cv(float3 c, float2 uv)
+{
+	float size = 640.0 * 0.003;
+	return 1.0 - clamp(size * (length(c.xy - uv) - c.z), 0.0, 1.0);
+}
+
+float3 ns_aw_glitch(float2 uv)
+{
+	float3 color = float3(0.0, 0.0, 0.0);
+	for (int i = 0; i < 20; i++)
+	{
+		float fi = float(i);
+		float3 c = float3((1.0 + sin(timers.x * 0.52 + (fi - 1400.0) * 1.35)) * 0.5,
+			(1.0 + sin(timers.x * 0.73 + (fi - 1200.0) * 1.61)) * 0.5, 0.0);
+		color = abs(color - float3(1.0, 1.0, 1.0) * ns_aw_cv(c, uv));
+	}
+	color = (1.0 - color) * 1.01;
+	return pow(max(color, float3(0.0, 0.0, 0.0)), float3(42.0, 32.0, 12.0));
+}
+
+f_deffer _main(p_flat I)
+{
+	float3 D = tbase(I.tcdh.xy).rgb;
+	D += ns_aw_grid(I.tcdh.xy);
+	D += ns_aw_glitch(I.tcdh.xy);
+	float4 Ne = float4(normalize(float3(I.N.xyz)), I.position.w);
+	return pack_gbuffer(Ne, float4(I.position.xyz + Ne.xyz * def_virtualh / 2.0, xmaterial), float4(D, def_gloss));
+}

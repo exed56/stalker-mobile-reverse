@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Таблица счёта сетевого боя насмерть «Тени» в разметке движка (UITeamPanels) на текстурах самой игры (ui_statOne_*). -->
+<w>
+	<team_panels_wnd x="292" y="60" width="440" height="642">
+		<frame class="static" x="0" y="0" width="440" height="95" stretch="1"><texture>ui_statOne_t</texture></frame>
+		<frame class="static" x="8" y="95" width="432" height="489" stretch="1"><texture>ui_statOne_back</texture></frame>
+		<frame class="static" x="1" y="584" width="440" height="58" stretch="1"><texture>ui_statOne_b</texture></frame>
+
+		<team tname="greenteam" x="0" y="0" width="440" height="642">
+			<scroll_panels count="1">
+				<panel>
+					<team_header x="20" y="38" width="400" height="56">
+						<field name="mp_players" x="10" y="2" width="200" height="20">
+							<text font="letterica18" r="188" g="188" b="180" a="255" align="l"/>
+						</field>
+						<column name="name" x="10" y="30" width="170" height="20">
+							<text font="letterica16" r="188" g="188" b="180" a="255" align="l">mp_name</text>
+						</column>
+						<column name="frags" x="185" y="30" width="60" height="20">
+							<text font="letterica16" r="188" g="188" b="180" a="255" align="c">mp_frags</text>
+						</column>
+						<column name="deaths" x="245" y="30" width="60" height="20">
+							<text font="letterica16" r="188" g="188" b="180" a="255" align="c">mp_deaths</text>
+						</column>
+						<column name="ping" x="305" y="30" width="50" height="20">
+							<text font="letterica16" r="188" g="188" b="180" a="255" align="c">mp_ping</text>
+						</column>
+					</team_header>
+					<scroll_panel x="20" y="100" width="400" height="476" vert_interval="2" always_show_scroll="0"/>
+				</panel>
+			</scroll_panels>
+			<player_item x="0" y="0" width="390" height="22">
+				<iconparam name="rank" x="0" y="1" width="20" height="20" stretch="1"/>
+				<textparam name="mp_name" x="24" y="0" width="156" height="22">
+					<text font="letterica16" r="215" g="187" b="139" a="255" align="l" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_frags" x="185" y="0" width="60" height="22">
+					<text font="letterica16" r="215" g="187" b="139" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_deaths" x="245" y="0" width="60" height="22">
+					<text font="letterica16" r="215" g="187" b="139" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_ping" x="305" y="0" width="50" height="22">
+					<text font="letterica16" r="215" g="187" b="139" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<iconparam name="death_atf" x="362" y="1" width="20" height="20" stretch="1"/>
+			</player_item>
+			<local_player_item x="0" y="0" width="390" height="22">
+				<iconparam name="rank" x="0" y="1" width="20" height="20" stretch="1"/>
+				<textparam name="mp_name" x="24" y="0" width="156" height="22">
+					<text font="letterica16" r="238" g="155" b="23" a="255" align="l" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_frags" x="185" y="0" width="60" height="22">
+					<text font="letterica16" r="238" g="155" b="23" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_deaths" x="245" y="0" width="60" height="22">
+					<text font="letterica16" r="238" g="155" b="23" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<textparam name="mp_ping" x="305" y="0" width="50" height="22">
+					<text font="letterica16" r="238" g="155" b="23" a="255" align="c" vert_align="c"/>
+				</textparam>
+				<iconparam name="death_atf" x="362" y="1" width="20" height="20" stretch="1"/>
+			</local_player_item>
+		</team>
+	</team_panels_wnd>
+</w>

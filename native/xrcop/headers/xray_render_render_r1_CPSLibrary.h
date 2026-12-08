@@ -1,0 +1,29 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+namespace xray {
+namespace render {
+namespace render_r1 {
+class CPSLibrary {
+public:
+    auto FindPED(char const*);
+    auto FindPEDIt(char const*);
+    auto FindPGD(char const*);
+    auto FindPGDIt(char const*);
+    auto Load(char const*);
+    auto Load2();
+    auto LoadLoose();
+    auto OnCreate();
+    auto OnDestroy();
+    auto Reload();
+    auto Remove(char const*);
+    auto RenamePED(xray::render::render_r1::PS::CPEDef*, char const*);
+    auto RenamePGD(xray::render::render_r1::PS::CPGDef*, char const*);
+    auto particles_group_begin() const;
+    auto particles_group_end() const;
+    auto particles_group_id(xray::render::render_r1::PS::CPGDef const&) const;
+    auto particles_group_next(xray::render::render_r1::PS::CPGDef const* const*&) const;
+};
+} // namespace render_r1
+} // namespace render
+} // namespace xray

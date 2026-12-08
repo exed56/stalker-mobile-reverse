@@ -1,0 +1,394 @@
+local xml = CScriptXmlInit()
+xml:ParseFile("ui_patches.xml")
+
+local factions = {"unknown", "stalker", "bandit", "nebo", "military", "freedom", "dolg", "ecolog", "killer", "monolith", "lastday", "green", "sniper", "zombied" }
+
+class "UIFactionIDHUD" (CUIScriptWnd)
+function UIFactionIDHUD:__init()
+    super()
+
+    self.factions                  = {}
+
+    for i, k in ipairs(factions) do
+        self.factions[k] = xml:InitStatic("patch_"..k, self)
+        self.factions[k]:Show(false)
+        self.factions[k.."_dead"] = xml:InitStatic("patch_"..k.."_dead", self)
+        self.factions[k.."_dead"]:Show(false)
+    end
+
+    self.name                      = xml:InitStatic("name", self)
+    self.rank                      = xml:InitStatic("rank", self)
+    self.name_r                    = xml:InitStatic("name_r", self)
+    self.rank_r                    = xml:InitStatic("rank_r", self)
+
+    self.name:SetText("")
+    self.rank:SetText("")
+    self.name_r:SetText("")
+    self.rank_r:SetText("")
+end
+
+function UIFactionIDHUD:__finalize()
+end
+
+function UIFactionIDHUD:Reset()
+    for i, k in ipairs(factions) do
+        self.factions[k]:Show(false)
+        self.factions[k.."_dead"]:Show(false)
+    end
+
+    self.name:SetText("")
+    self.rank:SetText("")
+    self.name_r:SetText("")
+    self.rank_r:SetText("")
+end
+
+local wnd = nil
+
+function actor_on_first_update()
+    if wnd == nil then
+        wnd = UIFactionIDHUD()
+        g_hud:AddDialogToRender(wnd)
+    end
+end
+
+function actor_on_net_destroy()
+    if wnd ~= nil then
+        g_hud:RemoveDialogToRender(wnd)
+        wnd = nil
+    end
+end
+
+
+local deadID = true
+local timeID = true
+local nameID = true
+local rankID = true
+
+local talkName = true
+
+local speedID = 0.2
+local targetLenience = 0.984
+
+local xo = 20
+local yo = 20
+
+local xp = 0
+local yp = 0
+
+local xn = 16
+local yn = -14
+
+local xr = 16
+local yr = 3
+
+local r = 200
+local g = 200
+local b = 200
+
+local rr = 150
+local rg = 150
+local rb = 150
+
+local flipAlign = false
+
+local name_unknown = game.translate_string("ui_mcm_targetID_unknown")
+
+local tickSpeed = 200
+
+local idtable = {}
+local nametable = {}
+
+function identify(obj)
+    if not timeID then
+        idtable[obj:character_name()] = 1
+        return true
+    end
+
+    if not idtable[obj:character_name()] then
+        idtable[obj:character_name()] = 0
+    end
+
+    if idtable[obj:character_name()] >= 1 then
+        return true
+    end
+
+    local distance = db.actor:position():distance_to_sqr(obj:position())
+    local known_distance_q = 225
+
+    if distance < known_distance_q then
+        idtable[obj:character_name()] = 1
+        return true
+    end
+
+    local power = (100 / ((distance - known_distance_q) * 0.1) / g_dev.fov) * (tickSpeed * 0.1)
+
+    idtable[obj:character_name()] = idtable[obj:character_name()] + (power * speedID)
+
+    if idtable[obj:character_name()] >= 1 then
+        return true
+    end
+
+    return false
+end
+
+function displayFaction(obj)
+    if not obj then return end
+
+    local fact = obj:character_community()
+
+    local name = obj:character_name()
+    local rank = game.translate_string("st_rank_" .. ranks.get_obj_rank_name(obj)) or ""
+
+    if not rankID then rank = nil end
+    if not nameID then name = nil end
+
+    if nameID and talkName and not nametable[name] then
+        name = name_unknown
+        rank = nil
+    end
+
+    if deadID and obj.health <= 0 then
+        fact = fact .. "_dead"
+    end
+
+    display(fact, name, rank)
+end
+
+function name_known(obj)
+    local name = obj:character_name()
+    if nameID and talkName and not nametable[name] then
+        return false
+    end
+    return true
+end
+
+function display(faction, name, rank)
+    if wnd and wnd.factions[faction] then
+
+        local nameHud = (flipAlign and wnd.name_r or wnd.name)
+        local rankHud = (flipAlign and wnd.rank_r or wnd.rank)
+
+        if name then
+            nameHud:SetTextColorEx(GetARGB(255, r, g, b))
+            nameHud:SetText(name)
+
+            if rank then
+                rankHud:SetTextColorEx(GetARGB(255, rr, rg, rb))
+                rankHud:SetWndPos(xo + xr, yo + yr)
+                rankHud:SetText(rank)
+
+                nameHud:SetWndPos(xo + xn, yo + yn)
+            else
+                nameHud:SetWndPos(xo + xn, yo + yn + 6.5)
+            end
+        end
+
+        wnd.factions[faction]:SetWndPos(xo + xp, yo + yp)
+        wnd.factions[faction]:Show(true)
+    end
+end
+
+function clear()
+    if wnd then
+        wnd:Reset()
+    end
+end
+
+function target_enter(obj)
+    if not obj then return end
+
+    if identify(obj) then
+        displayFaction(obj)
+    else
+        display("unknown", name_unknown, nil)
+    end
+end
+
+function target_exit(obj)
+    if not obj then return end
+
+    clear()
+end
+
+local lastTick = 0
+
+function target_tick(obj)
+    if not obj then return end
+
+    if (time_global() - lastTick) < tickSpeed then return end
+
+    lastTick = time_global()
+
+    if not idtable[obj:character_name()] then
+        printf("ERROR: faction ID nil in tick")
+        return
+    end
+
+
+    if idtable[obj:character_name()] < 1 then
+        if identify(obj) then
+            clear()
+            displayFaction(obj)
+        end
+    end
+end
+
+local lastHitObject = nil
+local lastCheckTime = 0
+
+local trigger = 0
+local delay = 100
+local grok_delay
+
+local function should_show_target_id()
+    return not hud_present or hud_present()
+end
+
+function actor_on_update()
+
+    if not should_show_target_id() then
+        if lastHitObject then
+            target_exit(lastHitObject)
+            lastHitObject = nil
+        else
+            clear()
+        end
+
+        return
+    end
+
+    function dot_eye(position)
+        local toPoint = vector():set(position):sub(g_dev.cam_pos):normalize()
+        local toEye = g_dev.cam_dir
+        local dot = toPoint:dotproduct(toEye)
+        return dot
+    end
+
+    function safe_bone_pos(obj,bone)
+        return obj:get_bone_id(bone) ~= BI_NONE and obj:bone_position(bone) or nil
+    end
+
+    local tg = time_global()
+
+    if trigger == 0 then
+        grok_delay = tg + delay
+        trigger = 1
+    end
+
+    if trigger == 1 and tg > grok_delay then
+        trigger = 0
+
+        local obj = level.get_target_obj()
+
+        if obj
+            and IsStalker(obj)
+            and (obj.health > 0 or deadID)
+            and wnd.factions[obj:character_community()]
+        then
+            if lastHitObject then
+                if obj:id() ~= lastHitObject:id() then
+                    target_exit(lastHitObject)
+                    target_enter(obj)
+                end
+            else
+                target_enter(obj)
+            end
+
+            lastHitObject = obj
+        else
+            if lastHitObject then
+                if targetLenience >= 1.0 then
+                    target_exit(lastHitObject)
+                    lastHitObject = nil
+                    return
+                end
+
+                if time_global() - lastCheckTime > 100 then
+                    lastCheckTime = time_global()
+
+                    local pos = safe_bone_pos(lastHitObject, "bip01_spine")
+                    if pos then
+                        local dot = dot_eye(pos)
+                        --0.984
+                        if dot < targetLenience then
+                            target_exit(lastHitObject)
+                            lastHitObject = nil
+                        end
+                    end
+                end
+            end
+        end
+
+        if lastHitObject then
+            target_tick(lastHitObject)
+        end
+    end
+end
+
+function npc_on_death_callback(npc)
+    if not lastHitObject then return end
+    if npc:id() == lastHitObject:id() then
+        if deadID then
+            clear()
+            displayFaction(npc)
+        else
+            target_exit(lastHitObject)
+            lastHitObject = nil
+        end
+    end
+end
+
+function npc_on_net_destroy(npc)
+    if not lastHitObject then return end
+    if npc:id() == lastHitObject:id() then
+        target_exit(lastHitObject)
+        lastHitObject = nil
+    end
+end
+
+function gui_on_show(gui)
+    if gui == "talk" then
+        local obj = level:get_second_talker()
+        if obj and lastHitObject and lastHitObject:id() == obj:id() then
+            nametable[obj:character_name()] = true
+            clear()
+            displayFaction(obj)
+        end
+    end
+
+    if gui == "car_body" then
+        local obj = level.get_target_obj()
+        -- порт: 03.12: под прицелом может быть не существо (€щик, предмет) Ч у него нет health, движок писал ошибку
+        if obj and obj:is_entity_alive() and obj.health <= 0 and lastHitObject and lastHitObject:id() == obj:id() then
+            nametable[obj:character_name()] = true
+            clear()
+            displayFaction(obj)
+        end
+    end
+end
+
+function actor_on_load()
+    idtable = ogse.load_var_safe("jr_faction_identity.script/idtable") or {}
+    nametable = ogse.load_var_safe("jr_faction_identity.script/nametable") or {}
+end
+
+function actor_on_save()
+    ogse.save_var("jr_faction_identity.script/idtable", idtable)
+    ogse.save_var("jr_faction_identity.script/nametable", nametable)
+end
+
+function attach(sm)
+    sm:subscribe({ signal = "on_first_update", fun = this.actor_on_first_update })
+    sm:subscribe({ signal = "on_update", fun = this.actor_on_update })
+    sm:subscribe({ signal = "on_destroy", fun = this.actor_on_net_destroy })
+
+    sm:subscribe({ signal = "on_save", fun = this.actor_on_save })
+    sm:subscribe({ signal = "on_load", fun = this.actor_on_load })
+
+
+    sm:subscribe({ signal = "on_npc_death", fun = this.npc_on_death_callback })
+    sm:subscribe({ signal = "on_npc_net_destroy", fun = this.npc_on_net_destroy })
+
+    sm:subscribe({ signal = "on_body_open", fun = function() gui_on_show("car_body") end })
+    sm:subscribe({ signal = "on_talk_open", fun = function() gui_on_show("talk") end })
+end

@@ -1,0 +1,15 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_collimsight.ps мода (DX11) на GL — сетка коллиматора, глючит при выбросе
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+uniform float4 m_affects;
+
+float4 _main(v2p I)
+{
+	float4 t = tex2D(s_base, I.tc0);
+	float surge = m_affects.w > 0.0 ? 0.0 : m_affects.x;
+	float mig = 1.0 - surge * 2.0;
+	return float4(t.rgb, ns_rand(timers.xz) > mig ? 0.0 : t.a * I.c0.a);
+}

@@ -1,0 +1,61 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CEntityAlive {
+public:
+    auto BloodyWallmarks(float, _vector3<float> const&, short, _vector3<float> const&);
+    CEntityAlive();
+    auto CalcCondition(float);
+    auto ClearAllWounds();
+    auto Die(IGameObject*);
+    auto Hit(SHit*);
+    auto HitImpulse(float, _vector3<float>&, _vector3<float>&);
+    auto Load(char const*);
+    auto LoadBloodyWallmarks(char const*);
+    auto LoadFireParticles(char const*);
+    auto OnChangeVisual();
+    auto PHFreeze();
+    auto PHGetLinearVell(_vector3<float>&);
+    auto PHGetSyncItem(unsigned short);
+    auto PHGetSyncItemsNumber();
+    auto PHUnFreeze();
+    auto PlaceBloodWallmark(_vector3<float> const&, _vector3<float> const&, float, float, IWallMarkArray*);
+    auto SetfRadiation(float);
+    auto StartBloodDrops(CWound*);
+    auto StartFireParticles(CWound*);
+    auto UnloadBloodyWallmarks();
+    auto UnloadFireParticles();
+    auto UpdateBloodDrops();
+    auto UpdateFireParticles();
+    auto _construct();
+    auto character_ik_controller();
+    auto create_anim_mov_ctrl(CBlend*, Fmatrix*, bool);
+    auto create_entity_condition(CEntityConditionSimple*);
+    auto destroy_anim_mov_ctrl();
+    auto ef_creature_type() const;
+    auto ef_detector_type() const;
+    auto ef_weapon_type() const;
+    auto fill_hit_bone_surface_areas() const;
+    auto g_Radiation() const;
+    auto get_collision_hit_callback();
+    auto get_last_local_point_on_mesh(_vector3<float> const&, unsigned short) const;
+    auto get_new_local_point_on_mesh(unsigned short&) const;
+    auto is_locked_corpse();
+    auto is_relation_enemy(CEntityAlive const*) const;
+    auto load(IReader&);
+    auto net_Destroy();
+    auto net_Relcase(IGameObject*);
+    auto net_SaveRelevant();
+    auto net_Spawn(CSE_Abstract*);
+    auto ph_sound_player();
+    auto predict_position(float const&) const;
+    auto reinit();
+    auto reload(char const*);
+    auto save(NET_Packet&);
+    auto set_collision_hit_callback(ICollisionHitCallback*);
+    auto set_lock_corpse(bool);
+    auto shedule_Update(unsigned int);
+    auto target_position() const;
+    auto tfGetRelationType(CEntityAlive const*) const;
+    ~CEntityAlive();
+};

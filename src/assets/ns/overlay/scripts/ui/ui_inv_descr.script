@@ -1,0 +1,1795 @@
+local cell_size = 25 -- размер иконки в описании свойств предмета
+local vert_interval = 1
+local translate = game.translate_string
+
+local function prop_label(t)
+    if t.text_id then
+        return string.format("%s:", game.translate_string(t.text_id))
+    end
+
+    return t.text
+end
+
+function is_eatable_item(section) return clsid_utils():is_eatable_item(sys_ini:r_clsid(section, "class")) end
+function is_weapon(section) return clsid_utils():is_weapon(sys_ini:r_clsid(section, "class")) end
+function is_weapon_magazined(section) return clsid_utils():is_weapon_magazined(sys_ini:r_clsid(section, "class")) end
+function is_artefact(section) return clsid_utils():is_artefact(sys_ini:r_clsid(section, "class")) end
+function is_outfit(section) return clsid_utils():is_outfit(sys_ini:r_clsid(section, "class")) end
+function is_backpack(section) return clsid_utils():is_backpack(sys_ini:r_clsid(section, "class")) end
+function is_helmet(section) return clsid_utils():is_helmet(sys_ini:r_clsid(section, "class")) end
+function is_knife(section) return clsid_utils():is_knife(sys_ini:r_clsid(section, "class")) end
+function is_grenade(section) return clsid_utils():is_grenade(sys_ini:r_clsid(section, "class")) end
+function is_ammo(section) return clsid_utils():is_ammo(sys_ini:r_clsid(section, "class")) end
+
+--local is_grenade = {
+--    [clsid.wpn_grenade_f1]   = true,
+--    [clsid.wpn_grenade_fake] = true,
+--    [clsid.wpn_grenade_rgd5] = true,
+--    [clsid.wpn_grenade_rpg7] = true,
+--    [clsid.wpn_ammo_m209]    = true,
+--    [clsid.wpn_ammo_vog25]   = true,
+--    [clsid.wpn_ammo_og7b]    = true
+--}
+
+-- Пушки, для которых дополнительное описание не пишем
+local forbidden_wpns = {
+    ["wpn_binoc"] = true,  -- бинокль
+    ["wpn_binoc2"] = true, -- бинокль
+    ["wpn_binoc3"] = true, -- бинокль
+    ["wpn_camera_izomorf"] = true,
+    ["wpn_camera_izomorf_part"] = true,
+    ["wpn_digital_camera"] = true,
+    ["wpn_special_camera"] = true,
+}
+
+local forbidden_ammo = {
+    --    ['ammo_vog25']        = true,
+    --    ['ammo_vog25p']        = true,
+    --    ['ammo_m209']        = true,
+    --    ['ammo_og-7b']        = true,
+}
+
+local forbidden_eatable = {
+}
+
+-- Параметры актёра, по которым считаются некоторые параметры артефактов или костюмов
+
+-- TODO psy_health_restore_speed
+local conditions = {
+    bleeding_restore_speed  = get_float("actor_condition", "wound_incarnation_v"),
+    health_restore_speed    = get_float("actor_condition", "satiety_health_v"),
+    power_restore_speed     = get_float("actor_condition", "satiety_power_v") * 100,
+    satiety_restore_speed   = get_float("actor_condition", "satiety_v"),
+    thirst_restore_speed    = get_float("actor_condition", "thirst_v"),
+    radiation_restore_speed = get_float("actor_condition", "radiation_v") * 100
+}
+
+-- параметры костюмов и артов
+local conditions_params = {
+    { prop = "health_restore_speed", text_id = "ui_inv_health", tex = "health_restore_speed" },
+    { prop = "bleeding_restore_speed", text_id = "ui_inv_bleeding", tex = "bleeding_restore_speed" },
+    { prop = "satiety_restore_speed", text_id = "ui_inv_satiety", tex = "satiety_restore_speed" },
+    { prop = "thirst_restore_speed", text_id = "ui_inv_thirst", tex = "thirst_restore_speed" }, -- в соли нету предметов с thirst_restore_speed
+    { prop = "power_restore_speed", text_id = "ui_inv_power", tex = "power_restore_speed" },
+    { prop = "radiation_restore_speed", text_id = "ui_inv_radiation", tex = "radiation_restore_speed", unit = translate("unit_ki_text") }
+}
+
+-- Типы хитов и соответствующие им текстуры и названия
+local hit_types = {
+    { prop = "burn",          text_id = "ui_inv_outfit_burn_protection",          tex = "burn_immunity" },
+    { prop = "shock",         text_id = "ui_inv_outfit_shock_protection",         tex = "shock_immunity" },
+    { prop = "strike",        text_id = "ui_inv_outfit_strike_protection",        tex = "strike_immunity" },
+    { prop = "wound",         text_id = "ui_inv_outfit_wound_protection",         tex = "wound_immunity" },
+    { prop = "radiation",     text_id = "ui_inv_outfit_radiation_protection",     tex = "radiation_immunity" },
+    { prop = "telepatic",     text_id = "ui_inv_outfit_telepatic_protection",     tex = "telepatic_immunity" },
+    { prop = "chemical_burn", text_id = "ui_inv_outfit_chemical_burn_protection", tex = "chemical_burn_immunity" },
+    { prop = "explosion",     text_id = "ui_inv_outfit_explosion_protection",     tex = "explosion_immunity" },
+    { prop = "fire_wound",    text_id = "ui_inv_outfit_fire_wound_protection",    tex = "fire_wound_immunity" }, -- реально для брони ни на что не влияет, будем считать по костям
+}
+
+-- Параметры еды
+local eatable_params = {
+    { prop = "eat_health",       text_id = "ui_inv_health",     tex = "health_restore_speed" },
+    { prop = "wounds_heal_perc", text_id = "ui_inv_bleeding",   tex = "bleeding_restore_speed" },
+    { prop = "eat_psy_health",   text_id = "ui_inv_psy_health", tex = "telepatic_restore_speed" },
+    { prop = "eat_satiety",      text_id = "ui_inv_satiety",    tex = "satiety_restore_speed" },
+    { prop = "eat_power",        text_id = "ui_inv_power",      tex = "power_restore_speed" },
+    { prop = "eat_thirst",       text_id = "ui_inv_thirst",     tex = "thirst_restore_speed" },
+    { prop = "eat_alcohol",      text_id = "ui_inv_alcohol",    tex = "alcohol_restore_speed" },
+    { prop = "eat_radiation",    text_id = "ui_inv_radiation",  tex = "radiation_restore_speed" },
+}
+
+-- Параметры бустеров
+local booster_params = {
+    { prop = "boost_health_restore",        text_id = "ui_inv_boost_health_restore",        tex = "boost_health_restore" },
+    { prop = "boost_power_restore",         text_id = "ui_inv_boost_power_restore",         tex = "boost_power_restore" },
+    { prop = "boost_radiation_restore",     text_id = "ui_inv_boost_radiation_restore",     tex = "boost_radiation_restore" },
+    { prop = "boost_bleeding_restore",      text_id = "ui_inv_boost_bleeding_restore",      tex = "boost_bleeding_restore" },
+    { prop = "boost_psy_health_restore",    text_id = "ui_inv_boost_psy_health_restore",    tex = "boost_psy_health_restore" },
+
+    { prop = "boost_fire_wound_protection", text_id = "ui_inv_boost_fire_wound_protection", tex = "boost_fire_wound_protection" },
+    { prop = "boost_radiation_protection",  text_id = "ui_inv_boost_radiation_protection",  tex = "boost_radiation_protection" },
+    { prop = "boost_telepat_protection",    text_id = "ui_inv_boost_telepat_protection",    tex = "boost_telepat_protection" },
+
+    { prop = "boost_max_weight",            text_id = "ui_inv_boost_max_weight",            tex = "boost_max_weight" },
+    { prop = "boost_time_factor",           text_id = "ui_inv_boost_time_factor",           tex = "boost_time_factor" },
+
+    { prop = "boost_time",                  text_id = "ui_inv_boost_time",                  tex = "boost_time" },
+}
+
+local xml = CScriptXmlInit()
+xml:ParseFile("scripts\\ui_inv_descr.xml")
+
+class "CUIDescriptionFrame" (CUIFrameWindow)
+function CUIDescriptionFrame:__init()
+    super()
+
+    local kScreen = math.min((1024 / 768) / (g_dev.width / g_dev.height), 1)
+    self.k_icon = cell_size * kScreen / 50
+
+    xml:InitWindow("description", 0, self)
+
+    self.inv_name = xml:InitStatic("description:inv_name", self)
+    self.scroll_v = xml:InitScrollView("description:scroll_v", self)
+
+    self.cost = xml:InitStatic("description:cost_wnd", self)
+    self.weight_static = xml:InitStatic("description:weight_wnd", self)
+    self.volume_static = xml:InitStatic("description:volume_wnd", self)
+
+    self.cond_frame = xml:InitStatic("description:frame_condition", self)
+    self.cond_scale = xml:InitProgressBar("description:condition_progress", self.cond_frame)
+
+    self.descr = xml:InitStatic("description:descr_list", nil)
+    self.descr:SetAutoDelete(false)
+
+    --[[self.descr2 = xml:InitStatic("description:descr_list2", nil)
+    self.descr2:SetAutoDelete(false)]]
+end
+
+function CUIDescriptionFrame:ShowItemDescription(info, max_height)
+    self.item = info.item
+    self.section = info.section
+
+    self.config_key = self.section
+    if info.id and has_section(tostring(info.id)) then self.config_key = tostring(info.id) end
+
+    self.condition = info.condition or 1
+
+    local cnt = info.cnt or 1
+
+    self.scroll_v:Clear()
+
+    local st = xml:InitStatic("props", nil)
+    local stH = st:GetHeight() + vert_interval
+
+    self.stH = stH
+
+    local inv_name = get_inv_name(self.config_key)
+
+    if is_developer_mode() then
+        self.inv_name:SetText(inv_name .. " (" .. self.section .. ")")
+    else
+        self.inv_name:SetText(inv_name)
+    end
+
+    self.addH = 0
+
+    local item_weight = self.item and self.item:weight() or get_float(self.config_key, "inv_weight")
+    local wgt_text = string.format("%s: %.2f", game.translate_string("descr_weight"), item_weight)
+
+    if cnt > 1 then
+        local total_weight = info.total_weight or (item_weight * cnt)
+        wgt_text = wgt_text .. " " .. string.format("(%s %s: %.2f)", translate("total_common_text"), game.translate_string("descr_weight"), total_weight)
+    end
+
+    self.weight_static:SetText(wgt_text)
+
+    local item_volume = self.item and self.item:volume() or get_inv_volume(self.config_key)
+    local vol_text = string.format("%s: %.2f", game.translate_string("descr_volume"), item_volume)
+
+    if cnt > 1 then
+        local total_volume = info.total_volume or (item_volume * cnt)
+        vol_text = vol_text .. " " .. string.format("(%s %s: %.2f)", translate("total_common_text"), game.translate_string("descr_volume"), total_volume)
+    end
+
+    self.volume_static:SetText(vol_text)
+
+    self.cost:SetText(string.format("%s: %d %s", game.translate_string("descr_cost"), self.item and get_actual_cost(self.item) or get_float(self.config_key, "cost"), game.translate_string("descr_rub")))
+
+    if need_show_condition(self.item, self.config_key) then
+        self.cond_frame:Show(true)
+        self.cond_frame:SetText(string.format("%s: %.1f%%", game.translate_string("descr_condition"), self.condition * 100))
+        self.cond_scale:SetProgressPos(self.condition * 100)
+    else
+        self.cond_frame:Show(false)
+    end
+
+    if info.show_icon then
+        local item_icon = xml:InitStatic("description:item_icon", self.scroll_v)
+        item_icon:SetHeight(40 * get_u32(self.config_key, "inv_grid_height"))
+        self.addH = self.addH + item_icon:GetHeight() + vert_interval
+
+        local parent = item_icon
+        parent:DetachAll()
+
+        local icon = self.item and CreateCellItem(self.item:get_inventory_item()) or CreateCellItem(self.config_key)
+        
+        local i = icon:GetIcon()
+        i.icon_group = dsh.get_weapon_default_icon_group(self.config_key)
+        
+        icon:Init(parent, 0.8)
+        
+        -- Применяем слои многослойных иконок оружия по секции
+        local params = icon:GetParams()
+        if params then
+            dsh_ui.apply_cellitem_overlays_by_section(params, self.config_key)
+        end
+
+        local st = xml:InitStatic("props", self.scroll_v)
+        self.addH = self.addH + self.stH
+    end
+
+    -- food
+    if is_eatable_item(self.config_key) and not forbidden_eatable[self.section] and not get_bool(self.config_key, "arc_usable") then
+        self:ShowEatableParams()
+        -- weapon
+    elseif is_weapon_magazined(self.config_key) then
+        if not forbidden_wpns[self.section] then
+            self:ShowWeaponParams()
+        end
+        -- artefacts
+    elseif is_artefact(self.config_key) then
+        self:ShowAfParams()
+        -- outfits
+    elseif is_outfit(self.config_key) or is_helmet(self.config_key) then
+        self:ShowOutfitParams()
+        -- backpack
+    elseif is_backpack(self.config_key) then
+        self:ShowBackpackParams()
+        -- knife
+    elseif is_knife(self.config_key) then
+        local d = get_float(self.config_key, "fire_distance")
+        self:ShowProps({ { "explosion_immunity", string.format("%s: %.2f %s", game.translate_string("descr_knife_distance"), d, game.translate_string("descr_meters")) } })
+        local h = get_float(self.config_key, "hit_power")
+        self:ShowProps({ { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_damage"), h) } })
+        -- grenade
+    elseif is_grenade(self.config_key) then
+        self:ShowGrenade()
+        -- ammo
+    elseif is_ammo(self.config_key) and not is_grenade(self.config_key) then
+        if not forbidden_ammo[self.section] then
+            self:ShowAmmo()
+        end
+    else
+        if self.item then
+            if get_bool(self.config_key, "arc_usable") then
+                --log1("check containers")
+                self:ShowArcContainer()
+            end
+        else
+        end
+    end
+
+    -- Установленные апгрейды
+    if self.item and (is_weapon(self.config_key) or is_outfit(self.config_key) or is_helmet(self.config_key)) then
+        self:ShowInstalledUpgrades()
+    end
+
+    local onUsableBelt = self.item and db.actor:is_on_beltUsable(self.item)
+    if onUsableBelt and level.main_input_receiver() == level.get_inventory_wnd() then
+        local st = xml:InitStatic("props", self.scroll_v)
+        self.addH = self.addH + self.stH
+
+        local st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(translate("quick_action_hint_text"))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        st:SetTextAlign(CGameFont.alCenter)
+        self.addH = self.addH + self.stH
+    end
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    self.addH = self.addH + self.stH
+
+--  local description = game.translate_string(sys_ini:r_string(self.config_key, "description"))
+    local description = sys_ini:line_exist(self.config_key, "description") and game.translate_string(sys_ini:r_string(self.config_key, "description"))
+
+    self.descr:SetText(description)
+    self.descr:AdjustHeightToText()
+
+    self.scroll_v:AddWindow(self.descr, false)
+
+    --    self.descr2:SetText(description)
+    --    self.descr2:AdjustHeightToText()
+
+    --    self.scroll_v:AddWindow(self.descr2, false)
+
+    --self:SetHeight(max_height)
+
+    local header = 110
+
+    self.scroll_v:SetHeight(max_height - header)
+
+    local hh = self.descr:GetHeight() + --[[self.descr2:GetHeight() + ]] self.addH
+    if hh < (max_height - header) then
+        self:SetHeight(hh + header)
+    else
+        self:SetHeight(max_height)
+    end
+
+    self.scroll_v:ScrollToBegin()
+end
+
+-- Показываем параметры съедобных предметов
+function CUIDescriptionFrame:ShowEatableParams()
+    local params = {}
+    local tm, val, txt = nil, 0, ""
+
+    for i, t in ipairs(eatable_params) do
+        val = get_float(self.config_key, t.prop, 0)
+        if val ~= 0 then
+            txt = prop_label(t) .. " "
+            if t.prop == "wounds_heal_perc" then
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+                val = -val
+            elseif t.prop == "eat_alcohol" or t.prop == "eat_radiation" then
+                txt = txt .. (val > 0 and "%c[red]" or "%c[green]")
+            else
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+            end
+            txt = txt .. string.format("%+.0f", val * 100) .. (t.unit or "%")
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    for i, t in ipairs(booster_params) do
+        val = get_float(self.config_key, t.prop, 0)
+        if val ~= 0 then
+            txt = prop_label(t) .. " "
+            txt = txt .. "%c[green]"
+            if t.prop == "boost_time_factor" then
+                txt = txt .. string.format("%.2f", val * 100) .. (t.unit or "%")
+            elseif t.prop == "boost_time" then
+                txt = txt .. string.format("%d", val) .. translate("unit_sec_text")
+            elseif t.prop == "boost_max_weight" then
+                txt = txt .. string.format("+%d", val) .. translate("unit_kg_text")
+            else
+                txt = txt .. string.format("+%.2f", val * 100) .. (t.unit or "%")
+            end
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    local tm = get_float(self.config_key, "effect_time")
+    if tm then
+        self:ShowProps({
+            { "time", string.format("%s: %d %s", game.translate_string("descr_time"), tm, game.translate_string("descr_seconds")) } })
+    end
+
+    if #params > 0 then
+        self:ShowProps(params)
+    end
+end
+
+-- Показываем описание оружия
+function CUIDescriptionFrame:ShowWeaponParams()
+    self.addH = self.addH + self.stH
+
+    st = xml:InitStatic("props", self.scroll_v)
+    st:SetText(translate("characteristics_title_text"))
+    st:SetTextColorEx(GetColorDef("yellow"))
+    self.addH = self.addH + self.stH
+--[[
+    -- Урон
+
+    local hit = get_float(self.config_key, "hit_power")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+--  st:SetText(string.format("%s: %.2f", game.translate_string("descr_damage"), hit))
+    if hit < 0.3 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_very_low")))
+    elseif hit >= 0.3 and hit < 0.4 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_low")))
+    elseif hit >= 0.4 and hit < 0.55 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_medium")))
+    elseif hit >= 0.55 and hit < 0.75 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_medium_high")))
+    elseif hit >= 0.75 and hit < 0.9 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_high")))
+    else
+        st:SetText(string.format("%s: %s", game.translate_string("descr_damage"), game.translate_string("descr_very_high")))
+    end
+
+    st:SetTextX(20)
+
+    -- Надёжность
+
+  if sys_ini:line_exist(self.config_key, "condition_shot_dec") and sys_ini:line_exist(self.config_key, "misfire_start_condition") and sys_ini:line_exist(self.config_key, "misfire_start_prob") then
+
+    local resource     = get_float(self.config_key, "condition_shot_dec")
+    local misfire_cond = get_float(self.config_key, "misfire_start_condition")
+    local misfire_prob = get_float(self.config_key, "misfire_start_prob")
+    local reliability  = 0.75 / ( math.sqrt ( resource * misfire_cond * misfire_prob ) )
+
+    if sys_ini:line_exist(self.config_key, "fire_modes") then
+        local fm = sys_ini:r_string(self.config_key, "fire_modes")
+        local t = split_comma_separated_list(fm)
+        table.sort(t)
+        if ( tonumber(t[1]) == 1 and not t[2] ) then
+             reliability = reliability * 3
+        end
+    end
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+
+    if reliability < 500 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_very_low")))
+    elseif reliability >= 500 and reliability < 1000 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_low")))
+    elseif reliability >= 1000 and reliability < 1500 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_medium")))
+    elseif reliability >= 1500 and reliability < 2000 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_medium_high")))
+    elseif reliability >= 2000 and reliability < 2500 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_high")))
+    else
+        st:SetText(string.format("%s: %s", game.translate_string("descr_reliability"), game.translate_string("descr_very_high")))
+    end
+    st:SetTextX(20)
+
+  end
+
+    st:SetTextX(20)
+
+    -- Дальность
+
+    local distance = get_float(self.config_key, "fire_distance")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+--  st:SetText(string.format("%s: %d %s", game.translate_string("descr_distance"), distance, game.translate_string("descr_meters")))
+    if distance <= 50 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_distance"), game.translate_string("descr_low")))
+    elseif distance > 50 and distance <= 100 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_distance"), game.translate_string("descr_medium")))
+    elseif distance > 100 and distance <= 150 then
+        st:SetText(string.format("%s: %s", game.translate_string("descr_distance"), game.translate_string("descr_medium_high")))
+    else
+        st:SetText(string.format("%s: %s", game.translate_string("descr_distance"), game.translate_string("descr_high")))
+    end
+
+    st:SetTextX(20)
+]]
+    -- Скорострельность
+--  local rpm = get_float(self.config_key, "rpm")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+
+    if sys_ini:line_exist(self.config_key, "fire_modes") then
+
+        local fm = sys_ini:r_string(self.config_key, "fire_modes")
+        local t = split_comma_separated_list(fm)
+        table.sort(t)
+
+        if ( tonumber(t[1]) == 1 and not t[2] ) or string.find(self.config_key, "wpn_bm16") or string.find(self.config_key, "wpn_toz") or string.find(self.config_key, "wpn_flame") then
+            st:SetText(string.format("%s: %s", game.translate_string("descr_rate"), game.translate_string("descr_unknown")))
+        else
+            local rpm = get_float(self.config_key, "rpm")
+            st:SetText(string.format("%s: %d %s", game.translate_string("descr_rate"), rpm, game.translate_string("descr_speed")))
+        end
+
+    else
+        st:SetText(string.format("%s: %s", game.translate_string("descr_rate"), game.translate_string("descr_unknown")))
+    end
+
+    st:SetTextX(20)
+
+    -- Скорость пули
+
+    local vel = get_float(self.config_key, "bullet_speed")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+    st:SetText(string.format("%s: %d %s", game.translate_string("descr_velocity"), vel, game.translate_string("descr_ms")))
+    st:SetTextX(20)
+--[[
+    -- Кучность
+    local disp = get_float(self.config_key, "fire_dispersion_base")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+    st:SetText(string.format("%s: %.3f", game.translate_string("descr_dispersion"), disp))
+    st:SetTextX(20)
+
+    -- Отдача
+    local cam_disp = get_float(self.config_key, "cam_dispersion")
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+    st:SetText(string.format("%s: %.3f", game.translate_string("descr_cam_dispersion"), cam_disp))
+    st:SetTextX(20)
+
+    -- Надёжность
+    local handling = get_wpn_handling(self.config_key)
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+    st:SetText(string.format("%s: %.2f", game.translate_string("descr_handling"), handling))
+    st:SetTextX(20)
+]]
+    --  размер магазина
+    local gl_mode = self.item and self.item:is_weapon_gl() and self.item:get_gl_mode()
+    local curr_ammo_section = get_cur_wpn_ammo_section(self.item, self.config_key)
+
+    --    mag_size = get_float(self.config_key, 'ammo_mag_size')
+    local mag_size = gl_mode and 1 or
+        get_bool(self.config_key, "real_mag_wpn") and get_u32(curr_ammo_section, "box_size") or
+        get_float(self.config_key, "ammo_mag_size")
+    local curr_ammo = self.item and self.item:get_ammo_in_magazine() or mag_size
+
+    local mag_text = string.format("%d / %d %s", curr_ammo, mag_size, game.translate_string("descr_ammo")) ..
+        (gl_mode and " (режим ПГ)" or "")
+
+    if get_bool(self.config_key, "real_mag_wpn") and self.item and ogse_wpn_utils.get_unload_flag(self.item) then
+        mag_text = "(без магазина)"
+    end
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetHeight(16)
+    self.addH = self.addH + st:GetHeight()
+    st:SetColor(GetARGB(255, 100, 255, 40))
+    st:SetText(string.format("%s: %s", game.translate_string("descr_mag_size"), mag_text))
+    st:SetTextX(20)
+
+    if get_bool(self.config_key, "show_ammo", true) then
+        st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(string.format("%s", game.translate_string("descr_mag_weapon")))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+
+        -- Боеприпасы
+        local s = sys_ini:r_string(self.config_key, "ammo_class")
+        local t = split_comma_separated_list(s)
+        table.sort(t)
+
+        --    log1("curr_ammo_section="..curr_ammo_section)
+        --    log1("ammo_class="..s)
+
+        for i = 1, #t, 2 do
+            local a = t[i]
+            local b = t[i + 1]
+            if b then
+                local txt1 = get_inv_name(a)
+                local txt2 = get_inv_name(b)
+
+                if not self.item or not ogse_wpn_utils.get_unload_flag(self.item) then
+                    if a == curr_ammo_section then
+                        txt1 = "%c[green][" .. game.translate_string(txt1) .. "]"
+                    end
+                    if b == curr_ammo_section then
+                        txt2 = "%c[green][" .. game.translate_string(txt2) .. "]"
+                    end
+                end
+
+                self:ShowPropFromIni(a, txt1, b, txt2)
+            else
+                local txt = get_inv_name(a)
+
+                if not self.item or not ogse_wpn_utils.get_unload_flag(self.item) then
+                    if a == curr_ammo_section then
+                        txt = "%c[green][" .. game.translate_string(txt) .. "]"
+                    end
+                end
+                self:ShowPropFromIni(a, txt)
+            end
+        end
+
+        --    for _,a in ipairs(split_comma_separated_list(s)) do
+        --        self:ShowPropFromIni(a, get_inv_name(a), a, news_manager.get_inv_name(a))
+        --    end
+    end
+
+    local n1 = get_float(self.config_key, "scope_status")
+
+    -- Прицелы
+    if n1 == 2 then
+        local s1 = sys_ini:line_exist(self.config_key, "scope_names") and sys_ini:r_string(self.config_key, "scope_names") or
+            sys_ini:r_string(self.config_key, "scope_name")
+        st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(sys_ini:line_exist(self.config_key, "scope_names") and game.translate_string("descr_scopes") or
+            game.translate_string("descr_scope"))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+
+        --        local t = split_comma_separated_list(s1)
+
+        --        for i = 1, #t, 2 do
+        --            local a = t[i]
+        --            local b = t[i+1]
+        --            if b then
+        --                self:ShowPropFromIni( a, get_inv_name(a), b, news_manager.get_inv_name(b) )
+        --            else
+        --                self:ShowPropFromIni( a, get_inv_name(a))
+        --            end
+        --        end
+
+        for a in string.gfind(s1, "[%w_%-%.]+") do
+            local txt = get_inv_name(a)
+
+            if self.item and ogse_wpn_utils.get_scope_flag(self.item) and dsh.get_scope_name(self.item) == a then
+                txt = "%c[green][" .. game.translate_string(txt) .. "]"
+            end
+
+            self:ShowPropFromIni(a, txt)
+        end
+    end
+
+    local n2 = get_float(self.config_key, "silencer_status")
+
+    -- Глушитель
+    if n2 == 2 then
+        local s2 = sys_ini:r_string(self.config_key, "silencer_name")
+        st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(game.translate_string("descr_silencer"))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+        for a in string.gfind(s2, "[%w_%-%.]+") do
+            local txt = get_inv_name(a)
+            if self.item and ogse_wpn_utils.get_silencer_flag(self.item) then
+                txt = "%c[green][" .. game.translate_string(txt) .. "]"
+            end
+            self:ShowPropFromIni(a, txt)
+        end
+    end
+
+    local n3 = get_float(self.config_key, "grenade_launcher_status")
+
+    -- Подствольник
+    if n3 == 2 then
+        local s3 = sys_ini:r_string(self.config_key, "grenade_launcher_name")
+        st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(game.translate_string("descr_pg"))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+        for a in string.gfind(s3, "[%w_%-%.]+") do
+            local txt = get_inv_name(a)
+            if self.item and ogse_wpn_utils.get_grenade_launcher_flag(self.item) then
+                txt = "%c[green][" .. game.translate_string(txt) .. "]"
+            end
+            self:ShowPropFromIni(a, txt)
+        end
+    end
+end
+
+-- Отображение установленных апгрейдов
+function CUIDescriptionFrame:ShowInstalledUpgrades()
+    local upgrades = {}
+    self.item:iterate_installed_upgrades(function(upg_sect)
+        local name
+        if sys_ini:line_exist(upg_sect, "upgrade_name") then
+            name = game.translate_string(sys_ini:r_string(upg_sect, "upgrade_name"))
+        else
+            name = get_inv_name(upg_sect) or upg_sect
+        end
+        table.insert(upgrades, name)
+        return false
+    end)
+
+    if #upgrades == 0 then return end
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetText(game.translate_string("descr_installed_upgrades"))
+    st:SetTextColorEx(GetColorDef("yellow"))
+    self.addH = self.addH + self.stH
+
+    for _, name in ipairs(upgrades) do
+        st = xml:InitStatic("props", self.scroll_v)
+        st:SetText("  " .. name)
+        st:SetTextColorEx(GetColorDef("green"))
+        self.addH = self.addH + self.stH
+    end
+end
+
+-- Показываем параметры артефактов
+function CUIDescriptionFrame:ShowAfParams()
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetText(translate("characteristics_title_text"))
+    st:SetTextColorEx(GetColorDef("yellow"))
+    self.addH = self.addH + self.stH
+
+    local params = {}
+    local val, txt = 0, ""
+
+    for i, t in ipairs(conditions_params) do
+        val = get_float(self.config_key, t.prop, 0)
+        if val ~= 0 then
+            val = val * 100 / conditions[t.prop]
+            txt = prop_label(t) .. " "
+            if t.prop == "bleeding_restore_speed" then
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+                val = -val
+            elseif t.prop == "radiation_restore_speed" then
+                txt = txt .. (val > 0 and "%c[red]" or "%c[green]")
+            else
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+            end
+            txt = txt .. string.format("%+.0f", val) .. (t.unit or "%")
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    local hit_absorbation_sect = sys_ini:r_string(self.config_key, "hit_absorbation_sect")
+    for i, t in ipairs(hit_types) do
+        val = get_float(hit_absorbation_sect, t.prop .. "_immunity")
+        if val ~= 1 then
+            val = 100 - val * 100
+            txt = prop_label(t) .. " " .. (val < 0 and "%c[red]" or "%c[green]") .. string.format("%+.0f%%", val)
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "additional_inventory_weight2") then
+        val = get_float(self.config_key, "additional_inventory_weight2")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_weight_power")) ..
+                (val > 0 and "%c[green]" or "%c[red]") ..
+                string.format("%.0f %s", val, game.translate_string("descr_kg"))
+            table.insert(params, { "additional_inventory_weight", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "walk_accel") then
+        val = get_float(self.config_key, "walk_accel")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_walk_accel")) ..
+                (val >= 1 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "walk_accel", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "jump_speed") then
+        val = get_float(self.config_key, "jump_speed")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_jump_speed")) ..
+                (val >= 1 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "jump_speed", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "art_level") then
+        val = get_string(self.config_key, "art_level")
+        if val then
+            txt = string.format("%s: ", game.translate_string("descr_art_level")) ..
+                (val and "%c[yellow]") ..
+                string.format("%s", game.translate_string(val))
+            table.insert(params, { "art_level", txt })
+        end
+    end
+
+    if #params > 0 then
+        self:ShowProps(params)
+    end
+end
+
+-- Показываем параметры костмов
+function CUIDescriptionFrame:ShowOutfitParams()
+    local params = {}
+    local val, real_val, txt = 0, ""
+
+    for i, t in ipairs(hit_types) do
+        if t.prop ~= "fire_wound" then
+            val = get_float(get_string(self.config_key, "hit_type_protection") or self.config_key, t.prop .. "_protection")
+            if val ~= 0 then
+                real_val = math.floor(val * self.condition * 100 + 0.5)
+                val = val * 100
+
+                if math.floor(val + 0.5) ~= math.floor(real_val + 0.5) or math.floor(real_val + 0.5) == 0 then
+                    txt = prop_label(t) ..
+                        " " ..
+                        (real_val < 0 and "%c[red]" or "%c[green]") ..
+                        string.format("%+.0f%%", real_val) ..
+                        (val < 0 and "%c[orange] (" or "%c[orange] (") .. string.format("%+.0f%%", val) .. ")"
+                else
+                    txt = prop_label(t) .. " " .. (val < 0 and "%c[red]" or "%c[green]") .. string.format("%+.0f%%", val)
+                end
+                table.insert(params, { t.tex, txt })
+            end
+        end
+    end
+
+    local bones_koeff_protection_sec = get_string(self.config_key, "bones_koeff_protection")
+    if bones_koeff_protection_sec then
+        --log1("outfit:section()="..self.config_key)
+        --log1("bones_koeff_protection="..bones_koeff_protection_sec)
+
+        local avg_head = get_avg(bones_koeff_protection_sec,
+            { "bip01_neck", "bip01_head", "eyelid_1", "eye_left", "eye_right", "jaw_1" })
+        if is_helmet(self.config_key) then
+            val = string.format("%.2f", avg_head * 10)
+
+            txt = string.format("%s: ", translate("bulletproof_head_text")) ..
+                "%c[green]" .. val
+        else
+            local avg_body = get_avg(bones_koeff_protection_sec,
+                { "bip01_pelvis", "bip01_spine", "bip01_spine1", "bip01_spine2", "bip01_l_clavicle", "bip01_r_clavicle" })
+            local avg_limb = get_avg(bones_koeff_protection_sec,
+                { "bip01_l_upperarm", "bip01_l_forearm", "bip01_l_hand", "bip01_r_upperarm", "bip01_r_forearm", "bip01_r_hand", "bip01_l_thigh", "bip01_l_calf", "bip01_l_foot", "bip01_r_thigh", "bip01_r_calf", "bip01_r_foot" })
+
+            --log1(string.format("avg_body: %.2f", avg_body * 10))
+            --log1(string.format("avg_head: %.2f", avg_head * 10))
+            --log1(string.format("avg_limb: %.2f", avg_limb * 10))
+
+            val = string.format("%.2f-%.2f-%.2f", avg_body * 10, avg_head * 10, avg_limb * 10)
+
+            txt = string.format("%s: ", translate("bulletproof_body_text")) ..
+                "%c[green]" .. val
+        end
+        table.insert(params, { "fire_wound_immunity", txt })
+
+        local hit_frac = get_float(bones_koeff_protection_sec, "hit_fraction")
+        if hit_frac ~= nil then
+            txt = string.format("%s: ", translate("armor_threshold_text")) ..
+                "%c[green]" .. string.format("%.2f", hit_frac)
+            table.insert(params, { "hit_fraction", txt })
+        end
+    end
+
+    for i, t in ipairs(conditions_params) do
+        val = get_float(self.config_key, t.prop, 0)
+        if val ~= 0 then
+            val = val * 100 / conditions[t.prop]
+            txt = prop_label(t) .. " "
+            if t.prop == "bleeding_restore_speed" then
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+                val = -val
+            elseif t.prop == "radiation_restore_speed" then
+                txt = txt .. (val > 0 and "%c[red]" or "%c[green]")
+            else
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+            end
+            txt = txt .. string.format("%+.0f", val) .. (t.unit or "%")
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "additional_inventory_weight2") then
+        val = get_float(self.config_key, "additional_inventory_weight2")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_weight_power")) ..
+                (val > 0 and "%c[green]" or "%c[red]") .. string.format("%+.0f%s", val, game.translate_string("descr_kg"))
+            table.insert(params, { "additional_inventory_weight2", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "ruck_max_volume") then
+        val = get_float(self.config_key, "ruck_max_volume")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_ruck_volume")) ..
+                "%c[green]" .. string.format("%.0f", val)
+            table.insert(params, { "ruck_max_volume", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "power_loss") then
+        val = get_float(self.config_key, "power_loss")
+        if val ~= 0 and val ~= 1 then
+            txt = string.format("%s: ", translate("stamina_cost_text")) ..
+                (val < 1 and "%c[green]" or "%c[red]") .. string.format("x%.2f", val)
+            table.insert(params, { "power_loss", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "artefact_count") then
+        val = get_float(self.config_key, "artefact_count")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_art_count")) ..
+                "%c[green]" .. string.format("%d%s", val, game.translate_string("descr_count"))
+            table.insert(params, { "artefact_count", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "artefact_protected_count") then
+        val = get_float(self.config_key, "artefact_protected_count")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_art_protected_count")) ..
+                "%c[green]" .. string.format("%d%s", val, game.translate_string("descr_count"))
+            table.insert(params, { "artefact_protected_count", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "usable_count") then
+        val = get_float(self.config_key, "usable_count")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_usable_count")) ..
+                "%c[green]" .. string.format("%d%s", val, game.translate_string("descr_count"))
+            table.insert(params, { "usable_count", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "ammo_count") then
+        val = get_float(self.config_key, "ammo_count")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_ammo_count")) ..
+                "%c[green]" .. string.format("%d%s", val, game.translate_string("descr_count"))
+            table.insert(params, { "ammo_count", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "walk_accel_k") then
+        val = get_float(self.config_key, "walk_accel_k")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_walk_accel")) ..
+                (val > 0 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "walk_accel_k", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "jump_speed_k") then
+        val = get_float(self.config_key, "jump_speed_k")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_jump_speed")) ..
+                (val > 0 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "jump_speed_k", txt })
+        end
+    end
+
+    if #params > 0 then
+        self:ShowProps(params)
+    end
+end
+
+-- Показываем параметры backpack
+function CUIDescriptionFrame:ShowBackpackParams()
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    st:SetText(translate("characteristics_title_text"))
+    st:SetTextColorEx(GetColorDef("yellow"))
+    self.addH = self.addH + self.stH
+
+    local params = {}
+    local val, real_val, txt = 0, ""
+
+    for i, t in ipairs(conditions_params) do
+        val = get_float(self.config_key, t.prop, 0)
+        if val ~= 0 then
+            val = val * 100 / conditions[t.prop]
+            txt = prop_label(t) .. " "
+            if t.prop == "bleeding_restore_speed" then
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+                val = -val
+            elseif t.prop == "radiation_restore_speed" then
+                txt = txt .. (val > 0 and "%c[red]" or "%c[green]")
+            else
+                txt = txt .. (val > 0 and "%c[green]" or "%c[red]")
+            end
+            txt = txt .. string.format("%+.0f", val) .. (t.unit or "%")
+            table.insert(params, { t.tex, txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "additional_inventory_weight2") then
+        val = get_float(self.config_key, "additional_inventory_weight2")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_weight_power")) ..
+                (val > 0 and "%c[green]" or "%c[red]") .. string.format("%+.0f%s", val, game.translate_string("descr_kg"))
+            table.insert(params, { "additional_inventory_weight2", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "item_weight_scale") then
+        val = get_float(self.config_key, "item_weight_scale")
+        if val ~= 1 then
+            txt = string.format("%s: ", game.translate_string("descr_item_weight_scale")) ..
+                (val < 1 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "item_weight_scale", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "max_volume") then
+        val = get_float(self.config_key, "max_volume")
+        if val ~= 0 then
+            txt = string.format("%s: ", game.translate_string("descr_max_volume")) ..
+                (val > 0 and "%c[green]" or "%c[red]") ..
+                string.format("%.0f", val)
+            table.insert(params, { "max_volume", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "power_loss") then
+        val = get_float(self.config_key, "power_loss")
+        if val ~= 1 then
+            txt = string.format("%s: ", translate("stamina_cost_text")) ..
+                (val < 1 and "%c[green]" or "%c[red]") .. string.format("x%.2f", val)
+            table.insert(params, { "power_loss", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "walk_accel") then
+        val = get_float(self.config_key, "walk_accel")
+        if val ~= 1 then
+            txt = string.format("%s: ", game.translate_string("descr_walk_accel")) ..
+                (val > 1 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "walk_accel", txt })
+        end
+    end
+
+    if sys_ini:line_exist(self.config_key, "jump_speed") then
+        val = get_float(self.config_key, "jump_speed")
+        if val ~= 1 then
+            txt = string.format("%s: ", game.translate_string("descr_jump_speed")) ..
+                (val > 1 and "%c[green]" or "%c[red]") ..
+                string.format("x%.2f", val)
+            table.insert(params, { "jump_speed", txt })
+        end
+    end
+
+    if #params > 0 then
+        self:ShowProps(params)
+    end
+end
+
+function CUIDescriptionFrame:ShowGrenade()
+--[[
+    local fh = get_float(self.config_key, "frag_hit")
+    self:ShowProps({
+        { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_hit_frag"), fh) } })
+    local bh = get_float(self.config_key, "blast")
+    self:ShowProps({
+        { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_hit_blast"), bh) } })
+]]
+
+    local fc = get_float(self.config_key, "frags")
+    if fc ~= 0 then
+        self:ShowCompactProp("explosion_immunity", game.translate_string("descr_count_frag"), fc)
+    end
+
+    local fr = get_float(self.config_key, "frags_r")
+    if fr ~= 0 then
+        self:ShowCompactProp("explosion_immunity", game.translate_string("descr_radius_frag"), string.format("%.1f %s", fr, game.translate_string("descr_meters")))
+    end
+
+    local br = get_float(self.config_key, "blast_r")
+    if br ~= 0 then
+        self:ShowCompactProp("explosion_immunity", game.translate_string("descr_radius_blast"), string.format("%.1f %s", br, game.translate_string("descr_meters")))
+    end
+end
+
+function CUIDescriptionFrame:ShowCompactProp(icon, label, value)
+    local st = xml:InitStatic("props", self.scroll_v)
+
+    st.icon = xml:InitStatic("props:prop_texture", st)
+    st.icon:InitTexture("ui_inv_icon_" .. icon)
+
+    st.text = xml:InitStatic("props:prop_text", st)
+    st.text:SetWidth(st:GetWidth() - 19)
+    st.text:SetText(string.format("%s: %s", label, value))
+
+    self.addH = self.addH + st:GetHeight() + vert_interval
+end
+
+function CUIDescriptionFrame:ShowAmmo()
+    local ammo_sections = laucer_ammo.get_mag_possible_ammos(self.config_key)
+    local current_ammo_section = laucer_ammo.get_mag_ammo(self.config_key)
+
+    if laucer_ammo.is_mag_by_sect(self.config_key) and ammo_sections ~= self.config_key then
+
+        local mag_used = self.item and self.item:get_ammo_box_mag_load_used() or 0
+        local mag_max = get_float(self.config_key, "mag_load_max")
+
+        -- максимальный
+        -- высокий
+        -- средний
+        -- низкий
+        -- сломан
+
+        local mag_state
+
+        if mag_used < mag_max / 2 then
+            mag_state = game.translate_string("descr_mag_resource_max")
+        elseif mag_used >= mag_max * 2 then
+            mag_state = game.translate_string("descr_mag_resource_broken")
+        else
+            local k = (mag_used - mag_max) / mag_max
+            k = k * k
+            if k < 0.3 then
+                mag_state = game.translate_string("descr_mag_resource_high")
+            elseif k < 0.6 then
+                mag_state = game.translate_string("descr_mag_resource_medium")
+            else
+                mag_state = game.translate_string("descr_mag_resource_low")
+            end
+        end
+
+        local st = xml:InitStatic("props", self.scroll_v)
+        st:SetHeight(16)
+        self.addH = self.addH + st:GetHeight()
+        st:SetColor(GetARGB(255, 100, 255, 40))
+        st:SetText(string.format(game.translate_string("descr_mag_resource_left"), mag_state))
+        st:SetTextComplexMode(true)
+        st:SetTextX(20)
+
+        local st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(string.format("%s", game.translate_string("descr_ammo_weapon")))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+
+        -- Боеприпасы для магазина
+        for _, a in ipairs(split_comma_separated_list(ammo_sections)) do
+            local txt = get_inv_name(a)
+            if a == current_ammo_section then
+                txt = "%c[green][" .. game.translate_string(txt) .. "]"
+            end
+            self:ShowPropFromIni(a, txt)
+        end
+    else
+        local fake_grenade_name = get_string(self.config_key, "fake_grenade_name")
+        if fake_grenade_name then
+        --[[
+            local fh = get_float(fake_grenade_name, "frag_hit")
+            self:ShowProps({
+                { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_hit_frag"), fh) } })
+            local bh = get_float(fake_grenade_name, "blast")
+            self:ShowProps({
+                { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_hit_blast"), bh) } })
+        ]]
+
+            local fc = get_float(fake_grenade_name, "frags")
+            if fc ~= 0 then
+                self:ShowProps({{ "explosion_immunity", string.format("%s: %s", game.translate_string("descr_count_frag"), fc) } })
+            end
+
+            local fr = get_float(fake_grenade_name, "frags_r")
+            if fr ~= 0 then
+                self:ShowProps({
+                { "explosion_immunity", string.format("%s: %.1f %s", game.translate_string("descr_radius_frag"), fr, game.translate_string("descr_meters")) } })
+            end
+
+            local br = get_float(fake_grenade_name, "blast_r")
+            if br ~= 0 then
+                self:ShowProps({
+                { "explosion_immunity", string.format("%s: %.1f %s", game.translate_string("descr_radius_blast"), br, game.translate_string("descr_meters")) } })
+            end
+        else
+        --[[
+            local kh = get_float(self.config_key, "k_hit")
+            local bs = get_float(self.config_key, "buck_shot")
+            if bs == 0 then bs = 1 end
+            self:ShowProps({ { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_damage_ammo"), (kh * bs)) } })
+
+            local ap = get_float(self.config_key, "k_ap")
+            self:ShowProps({ { "explosion_immunity", string.format("%s: %.2f", game.translate_string("descr_ap_ammo"), ap) } })
+
+            local disp = get_float(self.config_key, "k_disp")
+            self:ShowProps({ { "explosion_immunity", string.format("%s: %.2f", game.translate_string("descr_disp_ammo"), disp) } })
+
+            local dist = get_float(self.config_key, "k_dist")
+            self:ShowProps({ { "explosion_immunity", string.format("%s: %.2f", game.translate_string("descr_dist_ammo"), dist) } })
+
+            local kar = get_float(self.config_key, "k_air_resistance", 1)
+            self:ShowProps({ { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_ballistic"), kar) } })
+
+            local ks = get_float(self.config_key, "k_bullet_speed", 1)
+            self:ShowProps({ { "fire_wound_immunity", string.format("%s: %.2f", game.translate_string("descr_bullet_speed"), ks) } })
+        ]]
+        -- пока только бронебойнось...
+                --  self:ShowProps({ { "explosion_immunity", string.format("%s: %.2f", game.translate_string("descr_ap_ammo"), ap) } })
+                local buck = get_float(self.config_key, "buck_shot")
+                if buck == 1 then
+                    local ap = get_float(self.config_key, "k_ap")
+                    if ap < 0.1 then
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,255,0,0]"..game.translate_string("descr_very_low")) } })
+                    elseif ap >= 0.1 and ap < 0.25 then
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,255,165,0]"..game.translate_string("descr_low")) } })
+                    elseif ap >= 0.25 and ap < 0.4 then
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,255,255,1]"..game.translate_string("descr_medium")) } })
+                    elseif ap >= 0.4 and ap < 0.6 then
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,173,255,47]"..game.translate_string("descr_medium_high")) } })
+                    elseif ap >= 0.6 and ap < 0.8 then
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,127,255,0]"..game.translate_string("descr_high")) } })
+                    else
+                        self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                        "%c[1,0,255,0]"..game.translate_string("descr_very_high")) } })
+                    end
+                else
+                    self:ShowProps({ { "explosion_immunity", string.format("%s: %s", game.translate_string("descr_armor"),
+                    game.translate_string("descr_unknown")) } })
+                end
+        end
+    end
+end
+
+function CUIDescriptionFrame:ShowArcContainer()
+    local params = {}
+
+    local val, txt = 0, ""
+
+    local iitem = self.item:get_inventory_item()
+    val = iitem.radiation_restore_speed
+    if val ~= 0 then
+        local t = conditions_params[6] -- radiation_restore_speed
+        val = val * 100 / conditions[t.prop]
+        txt = prop_label(t) .. " "
+        if t.prop == "radiation_restore_speed" then
+            txt = txt .. (val > 0 and "%c[red]" or "%c[green]")
+        end
+        txt = txt .. string.format("%+.2f", val) .. (t.unit or "%")
+        table.insert(params, { t.tex, txt })
+    end
+
+    if #params > 0 then
+        self:ShowProps(params)
+    end
+
+    local st = xml:InitStatic("props", self.scroll_v)
+    self.addH = self.addH + self.stH
+
+    local sobj = g_alife:object(self.item:id())
+    local artefacts = arc_radiation.decode_custom_data(
+        sobj.custom_data, sobj:section_name()
+    )
+
+    local arc_sections = {}
+    local found = false
+
+    for _, t in ipairs(artefacts) do
+        local sect = t.section
+        if sect then
+            found = true
+            table.insert(arc_sections, sect)
+        end
+    end
+
+    if found then
+        local st = xml:InitStatic("props", self.scroll_v)
+        st:SetText(string.format("%s", game.translate_string("barter_cat_artefact")))
+        st:SetTextColorEx(GetColorDef("yellow"))
+        self.addH = self.addH + self.stH
+        -- Арты внутри контейнера
+        for _, a in ipairs(arc_sections) do
+            self:ShowPropFromIni(a)
+        end
+    end
+end
+
+function CUIDescriptionFrame:ShowProps(tbl)
+    local st
+    for i, t in ipairs(tbl) do
+        st = xml:InitStatic("props", self.scroll_v)
+
+        st.icon = xml:InitStatic("props:prop_texture", st)
+        st.icon:InitTexture("ui_inv_icon_" .. t[1])
+
+        local str = t[2]
+        local it = string.gmatch(str, "[^:]+")
+
+        st.text = xml:InitStatic("props:prop_text", st)
+        st.text:SetText(it() .. ":")
+
+        st.text = xml:InitStatic("props:prop_value", st)
+        st.text:SetText(it())
+
+        self.addH = self.addH + st:GetHeight() + vert_interval
+    end
+end
+
+function CUIDescriptionFrame:ShowPropFromIni(sect, text, sect2, text2)
+    local st = xml:InitStatic("props_ini", self.scroll_v)
+    st:SetHeight(cell_size)
+
+    local has_second_col = sect2
+
+    local ww = cell_size * 2
+    local left = 0
+
+    local icon = CIconParams(sect)
+
+    local www = math.min(icon.grid_width, 2) * 50
+    local w = www * self.k_icon
+
+    st.icon = CUIStatic()
+    st:AttachChild(st.icon)
+    icon:set_shader(st.icon)
+
+    st.icon:Init(left + (ww - w) / 2, 0, w, cell_size)
+
+    if not text then
+        text = news_manager.get_inv_name(sect)
+    end
+
+    ww = ww + 1
+    st.text = CUIStatic()
+    st:AttachChild(st.text)
+    st.text:Init(left + ww, 0, st:GetWidth() / (has_second_col and 2 or 1) - ww, cell_size)
+    st.text:SetTextY((cell_size / 2) - 6)
+    st.text:SetTextST(text)
+    st.text:SetTextColor(255, 160, 160, 160)
+    local static = st.text:GetUIStatic()
+    if static then
+        static:SetTextComplexMode(true)
+    end
+
+    if has_second_col then
+        left = st:GetWidth() / 2
+
+        local icon2 = CIconParams(sect2)
+
+        www = math.min(icon2.grid_width, 2) * 50
+        w = www * self.k_icon
+
+        st.icon2 = CUIStatic()
+        st:AttachChild(st.icon2)
+        icon2:set_shader(st.icon2)
+
+        st.icon2:Init(left + (ww - w) / 2, 0, w, cell_size)
+
+        if not text2 then
+            text2 = news_manager.get_inv_name(sect2)
+        end
+
+        ww = ww + 1
+        st.text2 = CUIStatic()
+        st:AttachChild(st.text2)
+        st.text2:Init(left + ww, 0, st:GetWidth() / (has_second_col and 2 or 1) - ww, cell_size)
+        st.text2:SetTextY((cell_size / 2) - 6)
+        st.text2:SetTextST(text2)
+        st.text2:SetTextColor(255, 160, 160, 160)
+        local static = st.text2:GetUIStatic()
+        if static then
+            static:SetTextComplexMode(true)
+        end
+    end
+
+    self.addH = self.addH + cell_size + vert_interval
+end
+
+function need_show_condition(item, section)
+    local b = nil
+    if sys_ini:line_exist(section, "show_condition") then
+        b = sys_ini:r_bool(section, "show_condition", nil)
+    end
+    return ((is_weapon(section) or is_outfit(section) or is_helmet(section)) and b ~= false) or b == true
+end
+
+function get_avg(section, bone_tbl)
+    local cnt = 0
+    local sum = 0
+
+    for _, n in ipairs(bone_tbl) do
+        local v = get_string(section, n, nil)
+        if v then
+            local v_par = split_comma_separated_list(v)
+            if v_par[2] then
+                --log1("bone="..n.." v_par[2]="..v_par[2])
+                cnt = cnt + 1
+                sum = sum + v_par[2]
+            end
+        end
+    end
+
+    if cnt == 0 then
+        return 0
+    end
+
+    return sum / cnt
+end
+
+function get_cur_wpn_ammo_section(wpn, section)
+    local ammo_sect
+    if is_weapon(section) then
+        local ammo = dsh.get_ammo_sections(section)
+        ammo_sect = ammo.ammo_class[wpn and (wpn:get_ammo_type() + 1) or 1]
+    end
+    return ammo_sect
+end
+
+function get_actual_cost(obj) -- костыль для расчета реально цеты айтема в окне торговли. не лутшее решение но в целом пойдет
+    local trade_wnd = level.get_trade_wnd()
+    if trade_wnd and trade_wnd:IsShown() then
+        local b_buying = obj:parent() and obj:parent():id() == db.actor:id()
+        local trader = level:get_second_talker()
+        if trader then
+            local cur_price = trader:calculate_item_price(obj, b_buying)
+            return cur_price
+        end
+    end
+    return obj:cost()
+end
+
+function get_wpn_handling(section)
+    local misfire_probability = getIniValueFloatSimple(section, "misfire_probability")
+    local misfire_condition_k = getIniValueFloatSimple(section, "misfire_condition_k", 1)
+    local condition_shot_dec  = getIniValueFloatSimple(section, "condition_shot_dec")
+
+    local ammo_list           = getIniValueStringSimple(section, "ammo_class")
+
+    local pos                 = string.find(ammo_list, ",", 1)
+    local impair
+    if nil ~= pos then
+        local ammo = string.sub(ammo_list, 1, pos - 1)
+        impair = getIniValueFloatSimple(ammo, "impair")
+    else
+        impair = getIniValueFloatSimple(ammo_list, "impair")
+    end
+    local n = 3000
+    local cond = 1 - impair * condition_shot_dec * n
+    if cond < 0 then
+        cond = 0
+    end
+    local prob
+    if cond > 0.95 then
+        prob = 0
+    else
+        prob = (0.95 - cond) * (misfire_condition_k - misfire_probability) + misfire_probability
+    end
+
+    local val = 100 * (1 - prob * 7)
+    if val < 20 then
+        val = 20
+    end
+
+    return normalize(val)
+end
+
+function normalize(val)
+    if val > 100 then
+        val = 100
+    elseif val < 1 then
+        val = 1
+    end
+
+    return val
+end
+
+-- for inventory
+local info = CUIDescriptionFrame()
+info:SetAutoDelete(false)
+info.scroll_v:SetWidth(316.5)
+
+function ui_item_info_callback(ui_desc, obj, cellitem)
+    info:DetachFromParent()
+
+    ui_desc:Clear()
+    ui_desc:AddWindow(info, false)
+
+    local cnt = cellitem and cellitem:ChildsCount() + 1 or 1
+
+    local total_weight = nil
+    local total_volume = nil
+    if cellitem and cnt > 1 then
+        total_weight = obj:weight()
+        total_volume = obj:volume()
+        for i = 0, cellitem:ChildsCount() - 1 do
+            local child_obj = cellitem:Child(i):get_object()
+            if child_obj then
+                total_weight = total_weight + child_obj:weight()
+                total_volume = total_volume + child_obj:volume()
+            end
+        end
+    end
+
+    --log1("ui_desc="..ui_desc:GetHeight())
+    local item =
+    {
+        id = obj:id(),
+        item = obj,
+        section = obj:section(),
+        condition = obj:condition(),
+        cnt = cnt,
+        total_weight = total_weight,
+        total_volume = total_volume,
+        show_icon = false
+    }
+    info:ShowItemDescription(item, ui_desc:GetHeight())
+end
+
+-- pop up
+class "CUIDescriptionWnd"
+function CUIDescriptionWnd:__init(owner)
+    self.owner = owner
+
+    self.frame = xml:InitFrame("description", owner)
+    self.frame:Show(false)
+
+    self.info = CUIDescriptionFrame()
+    self.info:SetAutoDelete(true)
+
+    self.frame:AttachChild(self.info)
+end
+
+function CUIDescriptionWnd:__finalize()
+end
+
+function CUIDescriptionWnd:HideDescription()
+    self.showed = false
+
+    if self.frame:IsShown() then self.frame:Show(false) end
+end
+
+function CUIDescriptionWnd:ShowDescription(item, cnt, cellitem)
+    if not self.owner then return end
+    if not item then return end
+
+    local total_weight = nil
+    local total_volume = nil
+    if cellitem and cnt and cnt > 1 then
+        total_weight = item:weight()
+        total_volume = item:volume()
+        for i = 0, cellitem:ChildsCount() - 1 do
+            local child_obj = cellitem:Child(i):get_object()
+            if child_obj then
+                total_weight = total_weight + child_obj:weight()
+                total_volume = total_volume + child_obj:volume()
+            end
+        end
+    end
+
+    local info =
+    {
+        id = item:id(),
+        item = item,
+        section = item:section(),
+        condition = item:condition(),
+        cnt = cnt,
+        total_weight = total_weight,
+        total_volume = total_volume,
+        show_icon = false
+    }
+
+    self:ShowCustom(info)
+end
+
+function CUIDescriptionWnd:ShowCustom(info)
+    self.showed = true
+
+    self.info:ShowItemDescription(info, 748)
+
+    self.frame:SetHeight(self.info:GetHeight())
+    self.frame:Show(true)
+
+    self:UpdatePosition()
+end
+
+-- порт 26.11 (план): меню действий у вещи (долгое касание лаунчера, 0,55 с) открыто — прямоугольник меню, иначе nil
+local function item_menu_rect()
+    if not ns_item_menu_rect then return nil end
+    local x1 = ns_item_menu_rect(0)
+    if x1 < 0 then return nil end
+    return x1, ns_item_menu_rect(1), ns_item_menu_rect(2), ns_item_menu_rect(3)
+end
+
+function CUIDescriptionWnd:UpdatePosition()
+    local mouse_pos = GetCursorPosition()
+
+    -- порт 26.11 (план): при открытом меню действий описание — сбоку от меню, не под ним и не поверх пунктов
+    local mx1, my1, mx2, my2 = item_menu_rect()
+    if mx1 then
+        local w = self.frame:GetWidth()
+        local h = self.frame:GetHeight()
+        local x
+        if 1024 - mx2 >= w + 8 then
+            x = mx2 + 8
+        elseif mx1 >= w + 8 then
+            x = mx1 - w - 8
+        elseif (mx1 + mx2) / 2 >= 512 then
+            x = 0
+        else
+            x = 1024 - w
+        end
+        local y = math.max(0, math.min(my1, 758 - h))
+        self.frame:SetWndPos(x - self.owner:GetPosLeft(), y - self.owner:GetPosTop())
+        return
+    end
+
+    local pos_x = mouse_pos.x
+
+    -- порт: окно — сбоку от пальца с отступом, чтобы палец его не закрывал и оно не ложилось под палец
+    if pos_x >= 512 then
+        pos_x = pos_x - self.frame:GetWidth() - 60
+    else
+        pos_x = pos_x + 60
+    end
+    pos_x = math.max(0, math.min(pos_x, 1024 - self.frame:GetWidth()))
+
+    local pos_y = math.max(0, math.min(mouse_pos.y - self.frame:GetHeight() / 2, 758 - self.frame:GetHeight()))
+
+    self.frame:SetWndPos(pos_x - self.owner:GetPosLeft(), pos_y - self.owner:GetPosTop())
+end
+
+function CUIDescriptionWnd:clean_up()
+    self:unsubscribe()
+
+    self.info = nil
+    self.owner = nil
+
+    --self:ClearCallbacks()
+end
+
+function CUIDescriptionWnd:subscribe()
+    if not self.subscribed then
+        self.subscribed = {
+            { signal = "on_cell_item_focus",      fun = self.OnItemFocus,     self = self },
+            { signal = "on_cell_item_focus_lost", fun = self.OnItemFocusLost, self = self },
+            { signal = "on_update",               fun = self.OnUpdate,        self = self },
+        }
+        local sm = ogse_signals.get_mgr()
+        for _, s in ipairs(self.subscribed) do
+            sm:subscribe(s)
+        end
+    end
+    self.itemInFocus = nil
+    self.itemInFocusCnt = 1
+end
+
+function CUIDescriptionWnd:unsubscribe()
+    if self.subscribed then
+        local sm = ogse_signals.get_mgr()
+        for _, s in ipairs(self.subscribed) do
+            sm:unsubscribe(s)
+        end
+        self.subscribed = false
+    end
+    self.itemInFocus = nil
+    self.itemInFocusCnt = 1
+
+    self.frame:Show(false)
+end
+
+function CUIDescriptionWnd:OnItemFocus(obj, cellitem)
+    self.itemInFocus = obj:id()
+    self.itemInFocusCnt = cellitem and cellitem:ChildsCount() + 1 or 1
+    self.itemInFocusCellitem = cellitem
+end
+
+function CUIDescriptionWnd:OnItemFocusLost(obj)
+    if self.itemInFocus == obj:id() then
+        self.itemInFocus = nil
+        self.itemInFocusCnt = 1
+        self.itemInFocusCellitem = nil
+    end
+    -- порт 26.11 (план): под пальцем открылось меню действий — описание той вещи остаётся рядом с меню
+    if self.menu_item and item_menu_rect() then return end
+    self:HideDescription()
+end
+
+function CUIDescriptionWnd:OnUpdate()
+    -- порт: на телефоне описание — пока палец держит вещь (ns_touch_hold), отпустил или потащил — окно уходит.
+    -- Раньше (description_ctrl = false) оно выскакивало на каждое касание, оставалось и закрывало вещи.
+    -- порт 26.11 (план): удержание 0,4 с показывает описание, а на 0,55 с лаунчер отпускает палец и открывает меню
+    -- действий — описание гасло через 0,15 с. Теперь описание вещи, показанное перед меню, держится, пока меню
+    -- открыто, и стоит сбоку от меню (UpdatePosition); меню закрыли — описание уходит.
+    local now = time_global()
+    if item_menu_rect() then
+        if not self.menu_item and self.last_shown and now - self.last_shown.t < 400 then
+            self.menu_item = self.last_shown
+        end
+        if self.menu_item then
+            local item = level.object_by_id(self.menu_item.id)
+            if not item then
+                self.menu_item = nil
+                if self.showed then self:HideDescription() end
+            elseif not self.showed then
+                self:ShowDescription(item, self.menu_item.cnt, self.menu_item.cellitem)
+            else
+                self:UpdatePosition()
+            end
+            return
+        end
+    elseif self.menu_item then
+        self.menu_item = nil
+        self.last_shown = nil
+        if self.showed then self:HideDescription() end
+    end
+    if self.showed and self.last_shown then
+        self.last_shown.t = now -- «видно сейчас»: меню в ближайшие 0,4 с после погасания подхватит эту вещь
+    end
+    if self.itemInFocus then
+        local item = level.object_by_id(self.itemInFocus)
+        local want = item and (GetControl() or ns_touch_hold())
+        if want and not self.showed then
+            self:ShowDescription(item, self.itemInFocusCnt, self.itemInFocusCellitem)
+            self.last_shown = { id = self.itemInFocus, cnt = self.itemInFocusCnt, cellitem = self.itemInFocusCellitem, t = now }
+        elseif not want and self.showed then
+            self:HideDescription()
+        elseif self.showed then
+            self:UpdatePosition()
+        end
+    elseif self.showed then
+        self:HideDescription()
+    end
+end
+
+local wnd_car = false
+
+function on_body_open()
+    if not wnd_car then
+        wnd_car = ui_inv_descr.CUIDescriptionWnd(level.get_car_body_wnd())
+        wnd_car:subscribe()
+    end
+end
+
+function on_body_hide()
+    if wnd_car then
+        wnd_car:clean_up()
+        wnd_car = nil
+    end
+end
+
+local wnd_inv = false
+
+function on_inventory_open()
+    if not wnd_inv then
+        wnd_inv = ui_inv_descr.CUIDescriptionWnd(level.get_inventory_wnd())
+        wnd_inv:subscribe()
+    end
+    level.block_action(key_bindings.kCROUCH)
+    level.block_action(key_bindings.kCROUCH_TOGGLE)
+end
+
+function on_inventory_hide()
+    if wnd_inv then
+        wnd_inv:clean_up()
+        wnd_inv = nil
+    end
+    level.unblock_action(key_bindings.kCROUCH)
+    level.unblock_action(key_bindings.kCROUCH_TOGGLE)
+end
+
+local wnd_trade = false
+
+function on_trade_open()
+    if not wnd_trade then
+        wnd_trade = ui_inv_descr.CUIDescriptionWnd(level.get_trade_wnd())
+        wnd_trade:subscribe()
+    end
+end
+
+function on_trade_hide()
+    if wnd_trade then
+        wnd_trade:clean_up()
+        wnd_trade = nil
+    end
+end
+
+local show_popup = true
+
+function attach(sm)
+    sm:subscribe({ signal = "ui_item_info_callback", fun = ui_item_info_callback })
+    if show_popup then
+        sm:subscribe({ signal = "init_car_body", fun = on_body_open })
+        sm:subscribe({ signal = "on_body_hide", fun = on_body_hide })
+        sm:subscribe({ signal = "init_inventory", fun = on_inventory_open })
+        sm:subscribe({ signal = "on_inventory_hide", fun = on_inventory_hide })
+        sm:subscribe({ signal = "init_trade", fun = on_trade_open })
+        sm:subscribe({ signal = "on_trade_hide", fun = on_trade_hide })
+    end
+end

@@ -1,0 +1,787 @@
+--------------------------------------------------------------------------------
+-- Guiders' teleport functions -------------------------------------------------
+-- Port of original Peacemaker for Народная солянка OGSR by NEMRUDE ------------
+--------------------------------------------------------------------------------
+
+-- Единый вектор взгляда для всех телепортов
+local GUIDERS_LOOK = vector():set(0, 2.0, 0)
+
+--------------------------------------------------------------------------------
+-- Конфигурация зон и локаций ---------------------------------------------------
+--------------------------------------------------------------------------------
+
+local ZONE_SOUTH   = "south"
+local ZONE_CENTRAL = "central"
+local ZONE_NORTH   = "north"
+
+-- Какие зоны доступны каждому профилю проводника:
+--   south         — только юг
+--   central       — юг + центр
+--   radar         — везде + Затон
+--   north_partial — центр + север (Припять, Вост. Припять, Юпитер)
+local guide_allowed_zones = {
+    south = {
+        [ZONE_SOUTH] = true,
+    },
+    central = {
+        [ZONE_SOUTH]   = true,
+        [ZONE_CENTRAL] = true,
+    },
+    radar = {
+        [ZONE_SOUTH]   = true,
+        [ZONE_CENTRAL] = true,
+        [ZONE_NORTH]   = true,
+        zaton          = true,
+    },
+    north_partial = {
+        [ZONE_CENTRAL] = true,
+        [ZONE_NORTH]   = true,
+    },
+}
+
+local guide_blocked_routes = {
+    ["l07_military"]     = {
+        ["l05_bar"]      = true,
+        ["l08_yantar"]   = true,
+    },
+    ["l05_bar"] = {
+        ["l07_military"] = true,
+        ["limansk"]      = true,
+    },
+    ["l08_yantar"] = {
+        ["l07_military"] = true,
+        ["limansk"]      = true,
+    },
+    ["limansk"] = {
+        ["l05_bar"]      = true,
+        ["l08_yantar"]   = true,
+    },
+}
+
+-- Точечные исключения: профиль может вести на локацию вне своих зон
+local guide_extra_destinations = {
+    south = {
+        ["l05_bar"] = true,
+    },
+}
+
+-- Единая таблица уровней.
+--   zone     — регион для диалога и расчёта расстояния
+--   profile  — профиль проводника на локации (nil = проводника нет, но точка телепорта есть)
+--   patrol   — суффикс патруля прибытия: teleport_to_<patrol>_walk
+--   loc_key  — строка для диалога («На Свалку», «В Бар» и т.д.)
+--   condlist — инфопорция-разрешение на посещение локации
+--   cost     — базовая стоимость телепорта на эту локацию
+local GUIDER_LEVELS = {
+    ["l01_escape"]     = { zone = ZONE_SOUTH,   profile = "south",         patrol = "esc",          loc_key = "st_guider_escape",       condlist = "info_escape_guide_unlocked",       cost = 800  },
+    ["l02_garbage"]    = { zone = ZONE_SOUTH,   profile = "south",         patrol = "gar",          loc_key = "st_guider_garbage",      condlist = "info_garbage_guide_unlocked",      cost = 1200 },
+    ["l03_agroprom"]   = { zone = ZONE_SOUTH,   profile = "south",         patrol = "agro",         loc_key = "st_guider_agroprom",     condlist = "info_agroprom_guide_unlocked",     cost = 1400 },
+    ["l04_darkvalley"] = { zone = ZONE_SOUTH,   profile = "south",         patrol = "dark",         loc_key = "st_guider_darkvalley",   condlist = "info_darkvalley_guide_unlocked",   cost = 1300 },
+    ["la15_darkscape"] = { zone = ZONE_SOUTH,   profile = "south",         patrol = "del",          loc_key = "st_guider_darkscape",    condlist = "info_darkscape_guide_unlocked",    cost = 1350 },
+    ["marsh"]          = { zone = ZONE_SOUTH,   profile = "south",         patrol = "mar",          loc_key = "st_guider_marsh",        condlist = "info_marsh_guide_unlocked",        cost = 1150 },
+    ["puzir"]          = { zone = ZONE_SOUTH,   profile = "south",         patrol = "puzir",        loc_key = "st_guider_puzir",        condlist = "info_puzir_guide_unlocked",        cost = 1100 },
+    ["l05_bar"]        = { zone = ZONE_CENTRAL, profile = "central",       patrol = "bar",          loc_key = "st_guider_bar",          condlist = "info_bar_guide_unlocked",          cost = 1350 },
+    ["l08_yantar"]     = { zone = ZONE_CENTRAL, profile = "central",       patrol = "yan",          loc_key = "st_guider_yantar",       condlist = "info_yantar_guide_unlocked",       cost = 1600 },
+    ["l07_military"]   = { zone = ZONE_CENTRAL, profile = "central",       patrol = "mil",          loc_key = "st_guider_military",     condlist = "info_military_guide_unlocked",     cost = 1800 },
+    ["atp_for_test22"] = { zone = ZONE_CENTRAL, profile = "central",       patrol = "atp",          loc_key = "st_guider_atp",          condlist = "info_atp_guide_unlocked",          cost = 900  },
+    ["aver"]           = { zone = ZONE_CENTRAL, profile = "central",       patrol = "aver",         loc_key = "st_guider_aver",         condlist = "info_aver_guide_unlocked",         cost = 1540 },
+    ["red_forest"]     = { zone = ZONE_NORTH,   profile = "north_partial", patrol = "red_forest",   loc_key = "st_guider_red_forest",   condlist = "info_red_forest_guide_unlocked",   cost = 2450 },
+    ["limansk"]        = { zone = ZONE_NORTH,   profile = "north_partial", patrol = "lim",          loc_key = "st_guider_limansk",      condlist = "info_limansk_guide_unlocked",      cost = 1950 },
+    ["l10_radar"]      = { zone = ZONE_NORTH,   profile = "radar",         patrol = "radar",        loc_key = "st_guider_radar",        condlist = "bar_deactivate_radar_done",        cost = 2350 },
+    ["l11_pripyat"]    = { zone = ZONE_NORTH,   profile = "north_partial", patrol = "l11_pripyat",  loc_key = "st_guider_l11_pripyat",  condlist = "info_l11_pripyat_guide_unlocked",  cost = 2000 },
+    ["lost_village"]   = { zone = ZONE_NORTH,   profile = nil,             patrol = "lost_village", loc_key = "st_guider_lost_village", condlist = "info_lost_village_guide_unlocked", cost = 2250 },
+    ["pripyat"]        = { zone = ZONE_NORTH,   profile = "north_partial", patrol = "pri",          loc_key = "st_guider_pripyat",      condlist = "info_pripyat_guide_unlocked",      cost = 2300 },
+    ["jupiter"]        = { zone = ZONE_NORTH,   profile = "north_partial", patrol = "jup",          loc_key = "st_guider_jupiter",      condlist = "info_jupiter_guide_unlocked",      cost = 2100 },
+    ["generators"]     = { zone = ZONE_NORTH,   profile = nil,             patrol = "gen",          loc_key = "st_guider_generators",   condlist = "info_generators_guide_unlocked",   cost = 2700 },
+    ["zaton"]          = { zone = ZONE_NORTH,   profile = nil,             patrol = "zat",          loc_key = "st_guider_zaton",        condlist = "info_zaton_guide_unlocked",        cost = 3500 },
+}
+
+-- Порядок локаций в диалоге после выбора региона
+local REGION_ORDER = {
+    [ZONE_SOUTH] = {
+        "l01_escape", "l02_garbage", "l03_agroprom", "l04_darkvalley",
+        "la15_darkscape", "marsh", "puzir",
+    },
+    [ZONE_CENTRAL] = {
+        "l05_bar", "l08_yantar", "l07_military", "aver", "atp_for_test22",
+    },
+    [ZONE_NORTH] = {
+        "l10_radar", "red_forest", "limansk", "l11_pripyat", "lost_village",
+        "pripyat", "jupiter", "generators", "zaton",
+    },
+}
+
+-- Привязка региона к фразам диалога и precondition-функции
+local REGION_DIALOG  = {
+    [ZONE_SOUTH]     = {
+        choice_id    = "4",
+        choice_text  = "guide_dialog_start_4",
+        ask_id       = "5_south",
+        precondition = "precondition_south_region_available",
+    },
+    [ZONE_CENTRAL]   = {
+        choice_id    = "41",
+        choice_text  = "guide_dialog_start_41",
+        ask_id       = "5_central",
+        precondition = "precondition_central_region_available",
+    },
+    [ZONE_NORTH]     = {
+        choice_id    = "411",
+        choice_text  = "guide_dialog_start_411",
+        ask_id       = "5_north",
+        precondition = "precondition_north_region_available",
+    },
+}
+
+-- Порядок регионов в диалоге выбора маршрута
+local REGION_LIST = { ZONE_SOUTH, ZONE_CENTRAL, ZONE_NORTH }
+
+-- Производные таблицы, собираются из GUIDER_LEVELS при загрузке скрипта
+local level_to_zone = {}
+local level_to_guide_profile = {}
+local level_to_patrol = {}
+local guiders_loc_key_vin = {}  -- ключи локализации названий локаций (винительный падеж)
+local teleport_points = {}      -- точки телепорта: level, condlist, cost
+
+for level_id, cfg in pairs(GUIDER_LEVELS) do
+    level_to_zone[level_id] = cfg.zone
+    level_to_patrol[level_id] = cfg.patrol
+    guiders_loc_key_vin[level_id] = cfg.loc_key
+
+    if cfg.profile then
+        level_to_guide_profile[level_id] = cfg.profile
+    end
+
+    teleport_points[level_id] = {
+        level = level_id,
+        condlist = cfg.condlist,
+        cost = cfg.cost,
+    }
+end
+
+-- Возвращает имя патруля точки прибытия на целевом уровне
+local function patrol_for_destination(dest_level)
+    local suffix = level_to_patrol[dest_level]
+    if not suffix then
+        return nil
+    end
+    return "teleport_to_" .. suffix .. "_walk"
+end
+
+-- Проверяет, может ли проводник с текущей локации вести на целевую
+local function is_guide_route_allowed(from_level, to_level)
+    local profile = level_to_guide_profile[from_level]
+    if not profile then
+        return false
+    end
+
+    local blocked_routes = guide_blocked_routes[from_level]
+    if blocked_routes and blocked_routes[to_level] then
+        return false
+    end
+
+    local allowed = guide_allowed_zones[profile]
+    if not allowed then
+        return false
+    end
+
+    if to_level == "zaton" then
+        return allowed.zaton == true
+    end
+
+    local dest_zone = level_to_zone[to_level]
+    if dest_zone ~= nil and allowed[dest_zone] == true then
+        return true
+    end
+
+    local extras = guide_extra_destinations[profile]
+    return extras ~= nil and extras[to_level] == true
+end
+
+-- Обратный индекс: имя патруля -> id уровня (для start_teleport)
+local patrol_to_level = {}
+
+-- Строит таблицу маршрутов [откуда][куда] = имя патруля прибытия
+local function build_cross_level_teleport()
+    local routes = {}
+
+    for from_level, from_cfg in pairs(GUIDER_LEVELS) do
+        if from_cfg.profile then
+            local from_routes = {}
+
+            for to_level, _ in pairs(GUIDER_LEVELS) do
+                if from_level ~= to_level and is_guide_route_allowed(from_level, to_level) then
+                    local patrol = patrol_for_destination(to_level)
+                    if patrol then
+                        from_routes[to_level] = patrol
+                        patrol_to_level[patrol] = to_level
+                    end
+                end
+            end
+
+            if next(from_routes) then
+                routes[from_level] = from_routes
+            end
+        end
+    end
+
+    return routes
+end
+
+guiders_table = {
+    teleport_points = teleport_points,
+    cross_level_teleport = build_cross_level_teleport(),
+}
+
+-- Таблица расстояний между уровнями (условные шаги/сложность маршрута).
+-- Точечные переопределения; если пары нет — используется calc_zone_distance().
+guiders_distance = {
+    ["l10_radar"] = { ["l07_military"] = 1, ["l11_pripyat"] = 1 },
+}
+
+-- Внутренние переменные состояния телепорта и диалога
+local teleport_point = nil   -- текущий патруль телепорта (для эффектов)
+local level_changed = false  -- true, если сменился уровень
+local temp_points_table = {} -- доступные пункты для текущего диалога
+local selected_point = ""    -- выбранный игроком пункт (ключ из teleport_points)
+
+local function get_level_zone(level_id)
+    return level_to_zone[level_id]
+end
+
+-- Расчёт расстояния по зонам, если нет точного значения в guiders_distance
+local function calc_zone_distance(from_level, to_level)
+    if from_level == to_level then
+        return 0
+    end
+
+    if to_level == "zaton" or from_level == "zaton" then
+        return 7
+    end
+
+    local from_zone = level_to_zone[from_level]
+    local to_zone = level_to_zone[to_level]
+    if not from_zone or not to_zone then
+        return 3
+    end
+
+    if from_zone == to_zone then
+        return 2
+    end
+
+    if (from_zone == ZONE_SOUTH and to_zone == ZONE_CENTRAL)
+        or (from_zone == ZONE_CENTRAL and to_zone == ZONE_SOUTH) then
+        return 3
+    end
+
+    if (from_zone == ZONE_CENTRAL and to_zone == ZONE_NORTH)
+        or (from_zone == ZONE_NORTH and to_zone == ZONE_CENTRAL) then
+        return 4
+    end
+
+    if (from_zone == ZONE_SOUTH and to_zone == ZONE_NORTH)
+        or (from_zone == ZONE_NORTH and to_zone == ZONE_SOUTH) then
+        return 6
+    end
+
+    return 3
+end
+
+-- Итоговое расстояние: сначала guiders_distance, иначе расчёт по зонам
+local function get_route_distance(from_level, to_level)
+    if guiders_distance[from_level] and guiders_distance[from_level][to_level] then
+        return guiders_distance[from_level][to_level]
+    end
+    return calc_zone_distance(from_level, to_level)
+end
+
+--------------------------------------------------------------------------------
+-- Диалог -----------------------------------------------------------------------
+--------------------------------------------------------------------------------
+
+-- Есть ли в temp_points_table хотя бы одна локация выбранного региона
+function guiders.precondition_region_available(region)
+    for _, data in pairs(temp_points_table) do
+        if get_level_zone(data.level) == region then
+            return true
+        end
+    end
+    return false
+end
+
+-- Обёртки для precondition в диалоге (движок вызывает по имени функции)
+function guiders.precondition_south_region_available(fs, ss, dn, ppi, pi)
+    return guiders.precondition_region_available(ZONE_SOUTH)
+end
+
+function guiders.precondition_central_region_available(fs, ss, dn, ppi, pi)
+    return guiders.precondition_region_available(ZONE_CENTRAL)
+end
+
+function guiders.precondition_north_region_available(fs, ss, dn, ppi, pi)
+    return guiders.precondition_region_available(ZONE_NORTH)
+end
+
+-- Добавляет фразы выбора локации и ветку подтверждения (цена / отказ / нет денег)
+local function add_location_phrases(dialog, key, parent_id)
+    local dest_key = guiders_loc_key_vin[key]
+    if not dest_key then
+        return
+    end
+
+    local phrase = dialog:AddPhrase(dest_key, key, parent_id, -10000)
+    if not phrase then
+        return
+    end
+
+    local script = phrase:GetPhraseScript()
+    if script then
+        script:AddPrecondition("guiders.precondition_teleport_to_point_available")
+        script:SetScriptText("guiders.set_phrase_text")
+        script:AddAction("guiders.select_point")
+    end
+
+    -- Узел подтверждения НПС: «С тебя N рублей. Готов выдвигаться?»
+    local confirm_id = "31_" .. key
+    local npc_phrase = dialog:AddPhrase("guide_dialog_start_61", confirm_id, key, -10000)
+    if npc_phrase then
+        local s31 = npc_phrase:GetPhraseScript()
+        if s31 then
+            s31:SetScriptText("guiders.set_npc_cost_text")
+        end
+    end
+
+    local p_nomoney = dialog:AddPhrase("guide_dialog_start_711", "31_nomoney_" .. key, confirm_id, -10000)
+    if p_nomoney then
+        local s_nomoney = p_nomoney:GetPhraseScript()
+        if s_nomoney then
+            s_nomoney:AddPrecondition("guiders.precondition_not_enough_money")
+            s_nomoney:AddAction("dialogs.break_dialog")
+        end
+    end
+
+    local p_confirm = dialog:AddPhrase("guide_dialog_start_7", "311_" .. key, confirm_id, -10000)
+    if p_confirm then
+        local s_confirm = p_confirm:GetPhraseScript()
+        if s_confirm then
+            s_confirm:AddPrecondition("guiders.precondition_enough_money")
+            s_confirm:AddAction("guiders.action_payment")
+            s_confirm:AddAction("guiders.action_teleport_to_point")
+            s_confirm:AddAction("dialogs.break_dialog")
+        end
+    end
+
+    local p_decline = dialog:AddPhrase("guide_dialog_start_71", "312_" .. key, confirm_id, -10000)
+    if p_decline then
+        local s_decline = p_decline:GetPhraseScript()
+        if s_decline then
+            s_decline:AddPrecondition("guiders.precondition_enough_money")
+            s_decline:AddAction("dialogs.break_dialog")
+        end
+    end
+end
+
+-- Выбор региона (юг / центр / север) и отказ; parent_id — узел НПС, к которому привязаны варианты
+local function add_region_picker(dialog, parent_id, cancel_id)
+    for _, region in ipairs(REGION_LIST) do
+        local cfg = REGION_DIALOG[region]
+        local choice = dialog:AddPhrase(cfg.choice_text, cfg.choice_id, parent_id, -10000)
+        if choice then
+            local s_choice = choice:GetPhraseScript()
+            if s_choice then
+                s_choice:AddPrecondition("guiders." .. cfg.precondition)
+            end
+        end
+    end
+
+    local p_cancel = dialog:AddPhrase("guide_dialog_cancel", cancel_id, parent_id, -10000)
+    if p_cancel then
+        p_cancel:GetPhraseScript():AddAction("dialogs.break_dialog")
+    end
+end
+
+-- Ветка диалога: «Куда именно?» -> список локаций -> возврат к выбору региона
+local function add_region_branch(dialog, region)
+    local cfg = REGION_DIALOG[region]
+    if not cfg then
+        return
+    end
+
+    dialog:AddPhrase("guide_dialog_start_5", cfg.ask_id, cfg.choice_id, -10000)
+
+    for _, key in ipairs(REGION_ORDER[region]) do
+        add_location_phrases(dialog, key, cfg.ask_id)
+    end
+
+    -- Возврат к выбору между югом, центром и севером
+    local back_id = cfg.ask_id .. "_back"
+    dialog:AddPhrase("guide_dialog_route_back", back_id, cfg.ask_id, -10000)
+
+    local hub_id = "3r_" .. cfg.ask_id
+    dialog:AddPhrase("guide_dialog_start_32", hub_id, back_id, -10000)
+    add_region_picker(dialog, hub_id, hub_id .. "_cancel")
+end
+
+-- Вешает несколько precondition на одну фразу диалога
+local function add_dialog_preconditions(phrase, ...)
+    if not phrase or not phrase.GetPhraseScript then
+        return
+    end
+
+    local script = phrase:GetPhraseScript()
+    if not script then
+        return
+    end
+
+    for i = 1, select("#", ...) do
+        script:AddPrecondition(select(i, ...))
+    end
+end
+
+-- Инициализация диалога с проводником.
+-- Структура: приветствие -> запрос -> (выброс/перегруз/занят) -> выбор региона -> локация -> оплата.
+function guiders.init_guiders_dialog(dialog)
+    -- Стартовые фразы
+    dialog:AddPhrase("guide_dialog_start_0", "0", "", -10000)
+
+    local p1 = dialog:AddPhrase("guide_dialog_start_1", "1", "0", -10000)
+    dialog:AddPhrase("guide_dialog_start_1_noth", "1_1", "0", -10000)
+
+    -- Реплика НПЦ при выбросе
+    local p1_blow = dialog:AddPhrase("guide_dialog_pre_blowout", "1_blow", "1", -10000)
+    if p1_blow then
+        p1_blow:GetPhraseScript():AddPrecondition("guiders.precondition_blowout")
+    end
+
+    -- Реплика НПЦ при перегрузе у актора
+    local p1_overweight = dialog:AddPhrase("guide_dialog_overweight", "1_overweight", "1", -10000)
+    if p1_overweight then
+        p1_overweight:GetPhraseScript():AddPrecondition("guiders.precondition_actor_overweight")
+    end
+
+    -- Реплика НПЦ при блокировке телепорта
+    local p1_busy = dialog:AddPhrase("guide_dialog_busy", "1_busy", "1", -10000)
+    if p1_busy then
+        p1_busy:GetPhraseScript():AddPrecondition("guiders.precondition_teleport_blocked")
+    end
+
+    if p1 then
+        p1:GetPhraseScript():AddAction("guiders.action_fill_temp_teleport_points")
+    end
+
+    -- «Пока никуда» — нет доступных маршрутов
+    add_dialog_preconditions(
+        dialog:AddPhrase("guide_dialog_start_2", "2", "1", -10000),
+        "guiders.precondition_teleport_points_not_available",
+        "guiders.precondition_no_blowout",
+        "guiders.precondition_no_overweight",
+        "guiders.precondition_teleport_not_blocked"
+    )
+
+    -- «Да есть пара мест...» — есть куда идти, далее выбор региона
+    add_dialog_preconditions(
+        dialog:AddPhrase("guide_dialog_start_3", "3", "1", -10000),
+        "guiders.precondition_teleport_points_available",
+        "guiders.precondition_no_blowout",
+        "guiders.precondition_no_overweight",
+        "guiders.precondition_teleport_not_blocked"
+    )
+
+    -- Выбор региона после «Да есть пара мест...»
+    add_region_picker(dialog, "3", "3_cancel")
+
+    add_region_branch(dialog, ZONE_SOUTH)
+    add_region_branch(dialog, ZONE_CENTRAL)
+    add_region_branch(dialog, ZONE_NORTH)
+end
+
+--------------------------------------------------------------------------------
+-- Логика телепортации ----------------------------------------------------------
+--------------------------------------------------------------------------------
+
+-- Скидка проводника: +0.5% за каждые 10 goodwill, максимум 20% на 400.
+-- Выше 400 репутации скидка не растёт. Отрицательная репутация скидку не даёт.
+local REPUTATION_DISCOUNT_CAP = 400
+local REPUTATION_STEP = 10
+local REPUTATION_DISCOUNT_PER_STEP = 0.005
+local REPUTATION_MAX_DISCOUNT = 0.20
+
+local function get_dialog_npc(first_speaker, second_speaker)
+    if db.actor and first_speaker and first_speaker:id() ~= db.actor:id() then
+        return first_speaker
+    end
+    return second_speaker
+end
+
+-- Доля скидки [0, 0.20] по репутации ГГ к группировке проводника
+local function get_reputation_discount(npc)
+    if not npc or not db.actor then
+        return 0
+    end
+
+    local community = npc:character_community()
+    if not community then
+        return 0
+    end
+
+    local relation = relation_registry.community_goodwill(community, db.actor:id()) or 0
+    if relation < REPUTATION_STEP then
+        return 0
+    end
+    if relation > REPUTATION_DISCOUNT_CAP then
+        relation = REPUTATION_DISCOUNT_CAP
+    end
+
+    local discount = math.floor(relation / REPUTATION_STEP) * REPUTATION_DISCOUNT_PER_STEP
+    if discount > REPUTATION_MAX_DISCOUNT then
+        discount = REPUTATION_MAX_DISCOUNT
+    end
+    return discount
+end
+
+-- Рассчитывает итоговую стоимость: (base_cost + distance * multiplier) со скидкой за репутацию
+function guiders.get_cost(from_level, to_level, npc)
+    local point = guiders_table.teleport_points[to_level]
+    local base = point and point.cost or 1000
+    local multiplier = 2000
+    local cost = base + get_route_distance(from_level, to_level) * multiplier
+    local discount = get_reputation_discount(npc)
+    if discount > 0 then
+        cost = math.floor(cost * (1 - discount) + 0.5)
+    end
+    return cost
+end
+
+-- Заполняет temp_points_table доступными пунктами телепортации.
+-- Учитывает: текущий уровень, инфопорцию, маршрут в cross_level_teleport, стоимость.
+-- Маршруты уже отфильтрованы по профилю проводника при сборке cross_level_teleport.
+function guiders.action_fill_temp_teleport_points(fs, npc, dn, pi)
+    temp_points_table = {}
+    local current_level = level.name()
+    local routes = guiders_table.cross_level_teleport[current_level]
+
+    if not routes then
+        return
+    end
+
+    local guide_npc = get_dialog_npc(fs, npc)
+
+    for key, data in pairs(guiders_table.teleport_points) do
+        if data.level ~= current_level
+            and routes[data.level]
+            and data.condlist
+            and db.actor:has_info(data.condlist) then
+            temp_points_table[key] = {
+                level = data.level,
+                condlist = data.condlist,
+                cost = guiders.get_cost(current_level, data.level, guide_npc),
+            }
+        end
+    end
+end
+
+-- Возвращает true, если доступных пунктов телепортации нет
+function guiders.precondition_teleport_points_not_available(fs, ss, dn, ppi, pi)
+    return not guiders.precondition_teleport_points_available(fs, ss, dn, ppi, pi)
+end
+
+-- Не даём проводить, если НПЦ ранен
+function guiders.precondition_not_wounded(npc, actor, p1, p2, p3)
+    if not npc then
+        return true
+    end
+    return not npc:wounded()
+end
+
+-- Если идёт выброс — НПЦ не поведёт
+function guiders.precondition_blowout(npc, actor, p1, p2, p3)
+    return db.actor:has_info("pre_blowout")
+end
+
+-- Проверка, что выброса нет
+function guiders.precondition_no_blowout(npc, actor, p1, p2, p3)
+    return not db.actor:has_info("pre_blowout")
+end
+
+-- Если у актора перегруз — НПЦ не поведёт
+function guiders.precondition_actor_overweight(npc, actor, p1, p2, p3)
+    return db.actor:get_inventory_weight() > db.actor:get_max_walk_weight()
+end
+
+-- Проверка, что перегруза нет
+function guiders.precondition_no_overweight(npc, actor, p1, p2, p3)
+    return db.actor:get_inventory_weight() <= db.actor:get_max_walk_weight()
+end
+
+-- Если у актора блокировка телепорта — проводник временно отказывает
+function guiders.precondition_teleport_blocked(npc, actor, p1, p2, p3)
+    return db.actor:has_info("block_teleport_info")
+end
+
+-- Проверка, что блокировки телепорта нет
+function guiders.precondition_teleport_not_blocked(npc, actor, p1, p2, p3)
+    return not guiders.precondition_teleport_blocked(npc, actor, p1, p2, p3)
+end
+
+-- Есть хотя бы один доступный пункт телепортации
+function guiders.precondition_teleport_points_available(fs, ss, dn, ppi, pi)
+    for _ in pairs(temp_points_table) do
+        return true
+    end
+    return false
+end
+
+-- Доступен ли конкретный пункт (pi) из temp_points_table
+function guiders.precondition_teleport_to_point_available(fs, ss, dn, ppi, pi)
+    return temp_points_table[pi] ~= nil
+end
+
+-- Хватает ли денег на выбранный маршрут
+function guiders.precondition_enough_money(fs, ss, dn, ppi, pi)
+    local data = temp_points_table[selected_point]
+    if not data then
+        return false
+    end
+    return db.actor:money() >= (data.cost or 0)
+end
+
+-- Не хватает денег на выбранный маршрут
+function guiders.precondition_not_enough_money(fs, ss, dn, ppi, pi)
+    return not guiders.precondition_enough_money(fs, ss, dn, ppi, pi)
+end
+
+-- Формирует текст фразы выбора локации в диалоге
+function guiders.set_phrase_text(fs, ss, dn, pi)
+    local data = temp_points_table[pi]
+    if not data then
+        return ""
+    end
+
+    return game.translate_string(guiders_loc_key_vin[data.level] or data.level)
+end
+
+-- Формирует текст НПС: «С тебя <сумма> рублей. Готов выдвигаться?»
+function guiders.set_npc_cost_text(fs, ss, dn, pi)
+    local data = temp_points_table[selected_point]
+    if not data then
+        return ""
+    end
+
+    local cost = data.cost or 0
+    local currency = game.translate_string("st_rubles")
+    return game.translate_string("guide_dialog_start_6") .. " " .. tostring(cost) .. " " .. currency
+        .. ". " .. game.translate_string("guide_dialog_start_61")
+end
+
+-- Сохраняет выбранный пункт для action_payment и action_teleport_to_point
+function guiders.select_point(fs, ss, dn, pi)
+    selected_point = pi
+end
+
+-- Списывает деньги у игрока за выбранный маршрут
+function guiders.action_payment(fs, npc, dn, pi)
+    local data = temp_points_table[selected_point]
+    if data then
+        dialogs.relocate_money(npc, data.cost or 0, "out")
+    end
+end
+
+-- Прокрутка игрового времени в зависимости от расстояния маршрута
+function guiders.apply_travel_time(from_level, to_level)
+    local distance = math.max(1, get_route_distance(from_level, to_level))
+    local travel_time = math.random(45 * distance, 75 * distance) / 60
+    ogse_sleep_mgr.wait_time(travel_time)
+end
+
+-- Запускает телепорт в выбранный пункт.
+-- Находит патруль в cross_level_teleport, телепортирует актора и проводника, прокручивает время.
+function guiders.action_teleport_to_point(fs, ss, dn, pi)
+    local data = temp_points_table[selected_point]
+    if not data then
+        return
+    end
+
+    local level_to = data.level
+    local current = level.name()
+    if level_to == current then
+        return
+    end
+
+    local point = guiders_table.cross_level_teleport[current]
+        and guiders_table.cross_level_teleport[current][level_to]
+    if not point then
+        return
+    end
+
+    guiders.start_teleport(point, GUIDERS_LOOK)
+
+    -- Мобильный порт, 27.11: проводник остаётся на своём месте. Раньше его переносило вместе с игроком и снимало
+    -- с гулага: на Кордоне проводника потом не было (сайт №1042), а проводник «Долга» погибал в чужой локации
+    -- (ТЕСТ #426). Перенос оставлен выключенным: проводник ведёт и возвращается к своим.
+
+    level_changed = true
+    guiders.apply_travel_time(current, level_to)
+end
+
+-- Выполняет телепорт актора.
+-- Если целевой уровень отличается — dsh.teleport_actor_level, иначе — перемещение внутри уровня.
+function guiders.start_teleport(point, look)
+    local path = patrol(point)
+    local pos = path:point(0)
+    -- порт: 03.12: у маршрутов переноса (teleport_to_esc_walk, teleport_to_gar_walk…) одна точка — запрос второй писал
+    -- ошибку движка «Can't get information about patrol point number 1» с трассировкой
+    local dir = path:count() > 1 and path:point(1) or vector():set(pos.x, pos.y, pos.z + 1)
+    local target_level = patrol_to_level[point]
+    local view = look or GUIDERS_LOOK
+
+    if target_level and target_level ~= level.name() then
+        dsh.teleport_actor_level(target_level, pos, view)
+        teleport_point = point
+        return
+    end
+
+    db.actor:set_actor_position(pos)
+    db.actor:set_actor_direction(-(view or dir:sub(pos)):getH())
+    teleport_point = point
+    get_console():execute("hud_crosshair 1")
+    level.enable_input()
+    level.show_indicators()
+end
+
+-- Визуальные эффекты после телепорта
+function guiders.pp_effector_callback()
+    if not teleport_point then
+        guiders.teleport_end()
+        return
+    end
+
+    local point = patrol(teleport_point)
+    db.actor:set_actor_position(point:point(0))
+
+    if level_changed then
+        -- Смена уровня — только post-process эффект
+        level.add_pp_effector("blink.ppe", 234, false)
+        return
+    end
+
+    -- Телепорт внутри уровня — камера + направление взгляда
+    local dir = patrol(teleport_point):point(0):sub(point:point(0))
+    db.actor:set_actor_direction(-dir:getH())
+    level.add_cam_effector("camera_effects\\empty.anm", 160608, false, "guiders.teleport_end")
+    level.add_pp_effector("blink.ppe", 234, false)
+end
+
+-- Завершает процесс телепортации: включает HUD, сбрасывает внутренние переменные
+function guiders.teleport_end()
+    get_console():execute("hud_crosshair 1")
+    get_console():execute("hud_weapon 1")
+    level.enable_input()
+    level.show_indicators()
+    teleport_point = nil
+    level_changed = false
+end
+
+-- Разрешает диалог с проводником (precondition в dialogs.xml)
+function guiders.allow_guide_dialog()
+    return true
+end

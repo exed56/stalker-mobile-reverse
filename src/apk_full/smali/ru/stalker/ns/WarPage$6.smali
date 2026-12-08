@@ -1,0 +1,451 @@
+.class Lru/stalker/ns/WarPage$6;
+.super Landroid/graphics/drawable/Drawable;
+.source "WarPage.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lru/stalker/ns/WarPage;->heroBg()Landroid/graphics/drawable/Drawable;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field private final p:Landroid/graphics/Paint;
+
+.field private final r:Landroid/graphics/RectF;
+
+.field final synthetic this$0:Lru/stalker/ns/WarPage;
+
+.field final synthetic val$bg:Landroid/graphics/Bitmap;
+
+
+# direct methods
+.method constructor <init>(Lru/stalker/ns/WarPage;Landroid/graphics/Bitmap;)V
+    .locals 0
+
+    .line 1464
+    iput-object p1, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    iput-object p2, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    invoke-direct {p0}, Landroid/graphics/drawable/Drawable;-><init>()V
+
+    .line 1465
+    new-instance p1, Landroid/graphics/Paint;
+
+    const/4 p2, 0x3
+
+    invoke-direct {p1, p2}, Landroid/graphics/Paint;-><init>(I)V
+
+    iput-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    .line 1466
+    new-instance p1, Landroid/graphics/RectF;
+
+    invoke-direct {p1}, Landroid/graphics/RectF;-><init>()V
+
+    iput-object p1, p0, Lru/stalker/ns/WarPage$6;->r:Landroid/graphics/RectF;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public draw(Landroid/graphics/Canvas;)V
+    .locals 13
+
+    .line 1469
+    invoke-virtual {p0}, Lru/stalker/ns/WarPage$6;->getBounds()Landroid/graphics/Rect;
+
+    move-result-object v0
+
+    .line 1470
+    iget-object v1, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    const/high16 v2, 0x40c00000    # 6.0f
+
+    invoke-static {v1, v2}, Lru/stalker/ns/WarPage;->-$$Nest$mpx(Lru/stalker/ns/WarPage;F)I
+
+    move-result v1
+
+    int-to-float v1, v1
+
+    .line 1471
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->r:Landroid/graphics/RectF;
+
+    invoke-virtual {v2, v0}, Landroid/graphics/RectF;->set(Landroid/graphics/Rect;)V
+
+    .line 1472
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
+
+    .line 1473
+    new-instance v2, Landroid/graphics/Path;
+
+    invoke-direct {v2}, Landroid/graphics/Path;-><init>()V
+
+    .line 1474
+    iget-object v3, p0, Lru/stalker/ns/WarPage$6;->r:Landroid/graphics/RectF;
+
+    sget-object v4, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+
+    invoke-virtual {v2, v3, v1, v1, v4}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
+
+    .line 1475
+    invoke-virtual {p1, v2}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
+
+    .line 1476
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    const/high16 v3, 0x40000000    # 2.0f
+
+    const/4 v4, 0x0
+
+    if-eqz v2, :cond_0
+
+    .line 1477
+    invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    iget-object v5, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    invoke-virtual {v5}, Landroid/graphics/Bitmap;->getWidth()I
+
+    move-result v5
+
+    int-to-float v5, v5
+
+    div-float/2addr v2, v5
+
+    invoke-virtual {v0}, Landroid/graphics/Rect;->height()I
+
+    move-result v5
+
+    int-to-float v5, v5
+
+    iget-object v6, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    invoke-virtual {v6}, Landroid/graphics/Bitmap;->getHeight()I
+
+    move-result v6
+
+    int-to-float v6, v6
+
+    div-float/2addr v5, v6
+
+    invoke-static {v2, v5}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    .line 1478
+    iget-object v5, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    invoke-virtual {v5}, Landroid/graphics/Bitmap;->getWidth()I
+
+    move-result v5
+
+    int-to-float v5, v5
+
+    mul-float/2addr v5, v2
+
+    iget-object v6, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    invoke-virtual {v6}, Landroid/graphics/Bitmap;->getHeight()I
+
+    move-result v6
+
+    int-to-float v6, v6
+
+    mul-float/2addr v6, v2
+
+    .line 1479
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->val$bg:Landroid/graphics/Bitmap;
+
+    new-instance v7, Landroid/graphics/RectF;
+
+    invoke-virtual {v0}, Landroid/graphics/Rect;->centerX()I
+
+    move-result v8
+
+    int-to-float v8, v8
+
+    div-float/2addr v5, v3
+
+    sub-float/2addr v8, v5
+
+    iget v9, v0, Landroid/graphics/Rect;->top:I
+
+    int-to-float v9, v9
+
+    invoke-virtual {v0}, Landroid/graphics/Rect;->centerX()I
+
+    move-result v10
+
+    int-to-float v10, v10
+
+    add-float/2addr v10, v5
+
+    iget v5, v0, Landroid/graphics/Rect;->top:I
+
+    int-to-float v5, v5
+
+    add-float/2addr v5, v6
+
+    invoke-direct {v7, v8, v9, v10, v5}, Landroid/graphics/RectF;-><init>(FFFF)V
+
+    iget-object v5, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {p1, v2, v4, v7, v5}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+
+    goto :goto_0
+
+    .line 1481
+    :cond_0
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    new-instance v5, Landroid/graphics/RadialGradient;
+
+    invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
+
+    move-result v6
+
+    int-to-float v6, v6
+
+    const v7, 0x3f4ccccd    # 0.8f
+
+    mul-float/2addr v6, v7
+
+    iget v7, v0, Landroid/graphics/Rect;->top:I
+
+    int-to-float v7, v7
+
+    invoke-virtual {v0}, Landroid/graphics/Rect;->width()I
+
+    move-result v8
+
+    int-to-float v8, v8
+
+    const v10, -0xf8f6f4
+
+    sget-object v11, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
+
+    const v9, -0xc5e5f4
+
+    invoke-direct/range {v5 .. v11}, Landroid/graphics/RadialGradient;-><init>(FFFIILandroid/graphics/Shader$TileMode;)V
+
+    invoke-virtual {v2, v5}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1482
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {p1, v0, v2}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+
+    .line 1483
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {v2, v4}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1485
+    :goto_0
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    new-instance v5, Landroid/graphics/LinearGradient;
+
+    iget v6, v0, Landroid/graphics/Rect;->top:I
+
+    int-to-float v7, v6
+
+    iget v6, v0, Landroid/graphics/Rect;->bottom:I
+
+    int-to-float v9, v6
+
+    const v11, -0xbf7f5f3
+
+    sget-object v12, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
+
+    const/4 v6, 0x0
+
+    const/4 v8, 0x0
+
+    const v10, -0x6ff7f5f3
+
+    invoke-direct/range {v5 .. v12}, Landroid/graphics/LinearGradient;-><init>(FFFFIILandroid/graphics/Shader$TileMode;)V
+
+    invoke-virtual {v2, v5}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1486
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {p1, v0, v2}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+
+    .line 1487
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    new-instance v5, Landroid/graphics/LinearGradient;
+
+    iget v6, v0, Landroid/graphics/Rect;->left:I
+
+    int-to-float v6, v6
+
+    iget v7, v0, Landroid/graphics/Rect;->right:I
+
+    int-to-float v8, v7
+
+    const v7, -0xc0192e
+
+    const v9, -0xb35c0
+
+    const/4 v10, 0x0
+
+    const v11, -0x95d4
+
+    filled-new-array {v10, v11, v7, v9, v10}, [I
+
+    move-result-object v10
+
+    const/4 v11, 0x0
+
+    sget-object v12, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
+
+    const/4 v7, 0x0
+
+    const/4 v9, 0x0
+
+    invoke-direct/range {v5 .. v12}, Landroid/graphics/LinearGradient;-><init>(FFFF[I[FLandroid/graphics/Shader$TileMode;)V
+
+    invoke-virtual {v2, v5}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1488
+    iget v2, v0, Landroid/graphics/Rect;->left:I
+
+    int-to-float v6, v2
+
+    iget v2, v0, Landroid/graphics/Rect;->top:I
+
+    int-to-float v7, v2
+
+    iget v2, v0, Landroid/graphics/Rect;->right:I
+
+    int-to-float v8, v2
+
+    iget v0, v0, Landroid/graphics/Rect;->top:I
+
+    iget-object v2, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    invoke-static {v2, v3}, Lru/stalker/ns/WarPage;->-$$Nest$mpx(Lru/stalker/ns/WarPage;F)I
+
+    move-result v2
+
+    add-int/2addr v0, v2
+
+    int-to-float v9, v0
+
+    iget-object v10, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    move-object v5, p1
+
+    invoke-virtual/range {v5 .. v10}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
+
+    .line 1489
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {p1, v4}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1490
+    invoke-virtual {v5}, Landroid/graphics/Canvas;->restore()V
+
+    .line 1491
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    sget-object v0, Landroid/graphics/Paint$Style;->STROKE:Landroid/graphics/Paint$Style;
+
+    invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+
+    .line 1492
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    iget-object v0, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    const/high16 v2, 0x3f800000    # 1.0f
+
+    invoke-static {v0, v2}, Lru/stalker/ns/WarPage;->-$$Nest$mpx(Lru/stalker/ns/WarPage;F)I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setStrokeWidth(F)V
+
+    .line 1493
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    const v0, 0x30ffffff
+
+    invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setColor(I)V
+
+    .line 1494
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->r:Landroid/graphics/RectF;
+
+    iget-object v0, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    const/high16 v2, 0x3f000000    # 0.5f
+
+    invoke-static {v0, v2}, Lru/stalker/ns/WarPage;->-$$Nest$mpx(Lru/stalker/ns/WarPage;F)I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    iget-object v3, p0, Lru/stalker/ns/WarPage$6;->this$0:Lru/stalker/ns/WarPage;
+
+    invoke-static {v3, v2}, Lru/stalker/ns/WarPage;->-$$Nest$mpx(Lru/stalker/ns/WarPage;F)I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    invoke-virtual {p1, v0, v2}, Landroid/graphics/RectF;->inset(FF)V
+
+    .line 1495
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->r:Landroid/graphics/RectF;
+
+    iget-object v0, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    invoke-virtual {v5, p1, v1, v1, v0}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
+
+    .line 1496
+    iget-object p1, p0, Lru/stalker/ns/WarPage$6;->p:Landroid/graphics/Paint;
+
+    sget-object v0, Landroid/graphics/Paint$Style;->FILL:Landroid/graphics/Paint$Style;
+
+    invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setStyle(Landroid/graphics/Paint$Style;)V
+
+    return-void
+.end method
+
+.method public getOpacity()I
+    .locals 1
+
+    const/4 v0, -0x3
+
+    return v0
+.end method
+
+.method public setAlpha(I)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public setColorFilter(Landroid/graphics/ColorFilter;)V
+    .locals 0
+
+    return-void
+.end method

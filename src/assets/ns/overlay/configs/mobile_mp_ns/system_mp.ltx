@@ -1,0 +1,92 @@
+; разделы system.ltx ТЧ для сетевой игры, которых нет у «Народной солянки»
+
+[spectator]
+ $player 				= on
+class                   = SPECT
+
+[spawn_group]
+GroupControlSection			= spawn_group
+$spawn						= "ai\spawn group"								; option for Level Editor
+class						= AI_SPGRP
+
+[spawn_group_zone]
+GroupControlSection			= spawn_group_zone
+$spawn						= "ai\group zone"									; option for Level Editor
+class						= AI_SPGRP
+
+[attachable_item]
+GroupControlSection		= spawn_group
+discovery_dependency	= 
+$spawn					= "equipment\attachable_item"
+cform                   = skeleton
+class					= II_ATTCH
+cost					= 100
+inv_name				= "Attachable item"
+inv_name_short			= "Attachable item"
+inv_weight				= .5
+inv_grid_width			= 2
+inv_grid_height			= 1
+inv_grid_x				= 16
+inv_grid_y				= 12
+attach_angle_offset		= 0, -3.14, 1.6
+attach_position_offset	= 0.105, 0.00, 0.085
+attach_bone_name		= bip01_head
+
+[new_attachable_item]
+GroupControlSection		= spawn_group
+discovery_dependency	= 
+$spawn					= "equipment\new_attachable_item"
+cform                   = skeleton
+class					= II_BTTCH
+cost					= 100
+inv_name				= "Attachable item"
+inv_name_short			= "Attachable item"
+inv_weight				= .5
+inv_grid_width			= 2
+inv_grid_height			= 1
+inv_grid_x				= 16
+inv_grid_y				= 12
+attach_angle_offset		= 0, -3.14, 1.6
+attach_position_offset	= 0.105, 0.00, 0.085
+attach_bone_name		= bip01_head
+
+[zone_team_base]
+$spawn 			= "network\team base"
+class			= Z_TEAMBS
+GroupControlSection	= spawn_group_zone
+
+[multiplayer_skins]
+stalker_killer_head_1	= 0,380
+stalker_killer_antigas	= 128,380
+stalker_killer_head_3	= 256,380
+stalker_killer_mask		= 384,380
+stalker_killer_exoskeleton	= 512,380
+stalker_sci_killer		= 640,380
+stalker_killer_military = 768,380
+
+stalker_sv_balon_10		= 0,705
+stalker_sv_hood_9		= 128,705
+stalker_sv_rukzak_3		= 256,705
+stalker_sv_rukzak_2		= 384,705
+stalker_sv_exoskeleton	= 512,705
+stalker_sci_svoboda		= 640,705
+stalker_sv_military		= 768,705
+
+[custom_script_object]
+GroupControlSection		= spawn_group
+discovery_dependency	= 
+$spawn					= "scripts\custom_object"
+cform                   = skeleton
+class					= NW_ATTCH
+visual                  = equipments\item_fmradio.ogf
+cost					= 0
+inv_name				= "custom_script_object"
+inv_name_short			= "custom_script_object"
+inv_weight				= .5
+inv_grid_width			= 2
+inv_grid_height			= 1
+inv_grid_x				= 16
+inv_grid_y				= 12
+attach_angle_offset		= 0, 0, 0
+attach_position_offset	= 0.08, 0.04, 0.03
+attach_bone_name		= bip01_r_hand

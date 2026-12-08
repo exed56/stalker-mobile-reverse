@@ -1,0 +1,11 @@
+package ru.stalker.ts;
+
+/* loaded from: classes2.dex */
+final class CocArchives {
+    static final String[] NAMES = {"ai.db", "anims.db", "configs.db", "fake_start.db", "jupiter.db", "jupiter_underground.db", "k00_marsh.db", "k01_darkscape.db", "k02_trucks_cemetery.db", "l01_escape.db", "l02_garbage.db", "l03_agroprom.db", "l03u_agr_underground.db", "l04_darkvalley.db", "l04u_labx18.db", "l05_bar.db", "l06_rostok.db", "l07_military.db", "l08_yantar.db", "l08u_brainlab.db", "l09_deadcity.db", "l10_limansk.db", "l10_radar.db", "l10_red_forest.db", "l10u_bunker.db", "l11_hospital.db", "l11_pripyat.db", "l12_stancia.db", "l12_stancia_2.db", "l12u_control_monolith.db", "l12u_sarcofag.db", "l13_generators.db", "l13u_warlab.db", "labx8.db", "meshes.db0", "meshes.db1", "pripyat.db", "scripts.db", "shaders.db", "sounds.db", "spawns.db", "textures.db0", "textures.db1", "textures.db2", "textures.db3", "xpatch_meshes.db", "xpatch_sounds.db", "xpatch_textures.db", "xr.db", "zaton.db"};
+    static final long[] SIZES = {14931, 1205944, 2929831, 2120890, 264493837, 64202668, 257273879, 133793981, 343189549, 213116465, 170988346, 194942870, 110766689, 195490460, 61116596, 116454629, 103688143, 224571890, 113145222, 51086717, 162365121, 170616271, 163002921, 133027552, 81461339, 53964390, 185130010, 127053889, 225247220, 43363947, 82426772, 214914894, 94203754, 26563605, 671553714, 8552986, 256594032, 925590, 905817, 604415443, 96450435, 672169456, 671173550, 671549758, 240751857, 262409, 2625694, 27299363, 1947415, 284875620};
+    static final long[] CRC32 = {633595891, 3615128075L, 2447067706L, 2869913307L, 2314654416L, 3948913750L, 1999646013, 3540905332L, 424691212, 848318381, 3261476631L, 1890824104, 2809284958L, 3303811369L, 3825820261L, 3819281266L, 2624863865L, 1594744546, 799710291, 4166980785L, 2573296705L, 4294514242L, 2913912321L, 3048722042L, 3210686521L, 2485510269L, 2787751737L, 375865736, 1098578433, 2290669882L, 3022981660L, 1932884669, 1595275328, 1468528430, 3274071824L, 2735540178L, 432662533, 3079832081L, 351444433, 2021841759, 3489735404L, 3920680751L, 431036293, 2681853668L, 2672084903L, 2720372832L, 3098674822L, 4189882402L, 3369479632L, 2004909282};
+
+    private CocArchives() {
+    }
+}

@@ -1,0 +1,11 @@
+-- «Народная солянка»: models\xinvis мода (DX11) для GL — невидимая модель (химера-невидимка)
+function normal(shader, t_base, t_second, t_detail)
+	shader:begin("model_distort4glass", "particle_hard_invis")
+		: sorting(2, true)
+		: blend(true, blend.one, blend.invsrcalpha)
+		: aref(true, 0)
+		: zb(true, false)
+		: fog(false)
+		: distort(false)
+	shader:sampler("s_base") :texture(t_base)
+end

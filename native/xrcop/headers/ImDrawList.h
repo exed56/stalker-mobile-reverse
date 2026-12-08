@@ -1,0 +1,63 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class ImDrawList {
+public:
+    auto AddBezierCubic(ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int, float, int);
+    auto AddBezierQuadratic(ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int, float, int);
+    auto AddCallback(void (*)(ImDrawList const*, ImDrawCmd const*), void*, unsigned long);
+    auto AddCircle(ImVec2 const&, float, unsigned int, int, float);
+    auto AddCircleFilled(ImVec2 const&, float, unsigned int, int);
+    auto AddConcavePolyFilled(ImVec2 const*, int, unsigned int);
+    auto AddConvexPolyFilled(ImVec2 const*, int, unsigned int);
+    auto AddDrawCmd();
+    auto AddEllipse(ImVec2 const&, ImVec2 const&, unsigned int, float, int, float);
+    auto AddEllipseFilled(ImVec2 const&, ImVec2 const&, unsigned int, float, int);
+    auto AddImage(ImTextureRef, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto AddImageQuad(ImTextureRef, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto AddImageRounded(ImTextureRef, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int, float, int);
+    auto AddLine(ImVec2 const&, ImVec2 const&, unsigned int, float);
+    auto AddNgon(ImVec2 const&, float, unsigned int, int, float);
+    auto AddNgonFilled(ImVec2 const&, float, unsigned int, int);
+    auto AddPolyline(ImVec2 const*, int, unsigned int, int, float);
+    auto AddQuad(ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int, float);
+    auto AddQuadFilled(ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto AddRect(ImVec2 const&, ImVec2 const&, unsigned int, float, int, float);
+    auto AddRectFilled(ImVec2 const&, ImVec2 const&, unsigned int, float, int);
+    auto AddRectFilledMultiColor(ImVec2 const&, ImVec2 const&, unsigned int, unsigned int, unsigned int, unsigned int);
+    auto AddText(ImFont*, float, ImVec2 const&, unsigned int, char const*, char const*, float, ImVec4 const*);
+    auto AddText(ImVec2 const&, unsigned int, char const*, char const*);
+    auto AddTriangle(ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int, float);
+    auto AddTriangleFilled(ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto CloneOutput() const;
+    ImDrawList(ImDrawListSharedData*);
+    auto PathArcTo(ImVec2 const&, float, float, float, int);
+    auto PathArcToFast(ImVec2 const&, float, int, int);
+    auto PathBezierCubicCurveTo(ImVec2 const&, ImVec2 const&, ImVec2 const&, int);
+    auto PathBezierQuadraticCurveTo(ImVec2 const&, ImVec2 const&, int);
+    auto PathEllipticalArcTo(ImVec2 const&, ImVec2 const&, float, float, float, int);
+    auto PathRect(ImVec2 const&, ImVec2 const&, float, int);
+    auto PopClipRect();
+    auto PopTexture();
+    auto PrimQuadUV(ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto PrimRect(ImVec2 const&, ImVec2 const&, unsigned int);
+    auto PrimRectUV(ImVec2 const&, ImVec2 const&, ImVec2 const&, ImVec2 const&, unsigned int);
+    auto PrimReserve(int, int);
+    auto PrimUnreserve(int, int);
+    auto PushClipRect(ImVec2 const&, ImVec2 const&, bool);
+    auto PushClipRectFullScreen();
+    auto PushTexture(ImTextureRef);
+    auto _CalcCircleAutoSegmentCount(float) const;
+    auto _ClearFreeMemory();
+    auto _OnChangedClipRect();
+    auto _OnChangedTexture();
+    auto _OnChangedVtxOffset();
+    auto _PathArcToFastEx(ImVec2 const&, float, int, int, int);
+    auto _PathArcToN(ImVec2 const&, float, float, float, int);
+    auto _PopUnusedDrawCmd();
+    auto _ResetForNewFrame();
+    auto _SetDrawListSharedData(ImDrawListSharedData*);
+    auto _SetTexture(ImTextureRef);
+    auto _TryMergeDrawCmds();
+    ~ImDrawList();
+};

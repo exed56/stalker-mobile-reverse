@@ -1,0 +1,20 @@
+[logic]
+active = remark@idle
+combat_ignore = combat_ignore
+
+[remark@idle]
+anim = wait
+on_info = {+agr_doc_wakeup} remark@anim
+combat_ignore_cond = always
+meet = no_meet
+
+[remark@anim]
+anim = doctor_wakeup
+target = actor
+combat_ignore_cond = always
+; порт: 03.12 — на телефоне сигнал конца анимации приходил через секунды (журнал отчёта 235526: agr_doc_wakeup снят
+; сразу после esc_find_doctor_done), Доктор исчезал на первых словах, а камера ещё ~80 с смотрела в пустоту —
+; «экран замер». Доктор уходит по времени: его речь (doc_agr_0, 90 с) и сцена agr_knockdown.ltx (85,5 с) идут до конца.
+;on_signal = anim_end | %-agr_doc_wakeup%
+on_timer = 90000 | %-agr_doc_wakeup%
+meet = no_meet

@@ -1,0 +1,25 @@
+-- «Народная солянка»: описание шейдера мода (shaders\r3) для GL: dx10texture заменён на sampler, программы есть в GL
+function normal(shader, t_base, t_second, t_detail)
+    shader:begin("deffer_model_flat", "deffer_base_flat")
+
+        :fog(false)
+        :zb(true, true)
+
+    shader:dx10stencil(true, cmp_func.always,
+        255, 127,
+        stencil_op.keep, stencil_op.replace, stencil_op.keep)
+    shader:dx10stencil_ref(1)
+
+    shader:sampler("s_base"):texture(t_base)
+    shader:sampler("s_bump"):texture(t_base .. "_bump")
+    shader:sampler("s_bumpX"):texture(t_base .. "_bump#")
+
+
+end
+
+function l_special(shader, t_base, t_second, t_detail)
+    shader:begin("shadow_direct_model", "accum_emissivel")
+        :zb(true, true)
+        :fog(true)
+        :emissive(true)
+end

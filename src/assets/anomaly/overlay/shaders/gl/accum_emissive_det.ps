@@ -1,0 +1,13 @@
+#include "common.h"
+#include "iostructs\p_dumb.h"
+
+// Свечение экрана прибора (models\selflight_det: «Велес», «Сварог» и другие). У «Аномалии» — яркость «прибор
+// включён» (0/1). Здесь была заглушка ×16: экран выходил белым или голубым, ничего не видно (т363, т909, т922).
+// pda_params.w ставит движок (CCustomDetector::TurnDetectorInternal), .x занят 3D-КПК.
+uniform float4 pda_params;
+
+float4 _main()
+{
+	float brightness = pda_params.w;
+	return float4(brightness, brightness, brightness, 0.0);
+}

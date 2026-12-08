@@ -1,0 +1,15 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+namespace xray {
+namespace render {
+namespace render_r1 {
+class texture_cache {
+public:
+    auto key(char const*, unsigned int, unsigned int, unsigned int);
+    auto load(unsigned long, gli::texture&, unsigned int&, unsigned long&);
+    auto store(unsigned long, gli::texture const&, unsigned int, unsigned long);
+};
+} // namespace render_r1
+} // namespace render
+} // namespace xray

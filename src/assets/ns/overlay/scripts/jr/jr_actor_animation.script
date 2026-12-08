@@ -1,0 +1,1483 @@
+function attach(sm)
+    sm:subscribe({ signal = "on_item_before_pickup", fun = on_item_before_pickup })
+    sm:subscribe({ signal = "on_key_down", fun = on_key_down })
+    sm:subscribe({ signal = "on_first_update", fun = on_first_update })
+
+    sm:subscribe({ signal = "open_inventory_backpack", fun = open_inventory_backpack })
+
+    sm:subscribe({ signal = "on_drop", fun = check_item_drop })
+    sm:subscribe({ signal = "on_item_to_ruck", fun = check_item_drop })
+    sm:subscribe({ signal = "on_item_to_backpack", fun = check_item_drop })
+    sm:subscribe({ signal = "on_item_to_slot", fun = check_item_slot })
+
+    sm:subscribe({ signal = "on_update", fun = on_sprint })
+    sm:subscribe({ signal = "on_update", fun = on_use_anomaly })
+    sm:subscribe({ signal = "on_update", fun = check_pda_on_ladder })
+    sm:subscribe({ signal = "on_update", fun = check_inventory_on_ladder })
+end
+
+local anim_plays = false
+-- порт: 03.12: game.play_hud_motion(...) or 0 — если анимацию не запустить, стадия идёт дальше, а не падает на nil
+
+-- Андроид-порт: анимации подбора и разделки выключают ввод и ставят «только движение». Если анимация не доходила
+-- до конца (ошибка сценария, оружие не убралось), ввод оставался выключен навсегда, а все следующие подборы молча
+-- отменялись (anim_plays). Не дольше timeout_ms: снять запреты, вернуть ввод, записать стадию в журнал
+local function ns_guarded_anim(name, play_anim, get_stage, timeout_ms, cleanup)
+    local t0 = time_global()
+    dsh.on_update_while(function()
+        local ok, res = pcall(play_anim)
+        if ok and not res then
+            return false
+        end
+        if ok and time_global() - t0 <= timeout_ms then
+            return true
+        end
+        log1(string.format("! ns: anim [%s] aborted at stage %s: %s", name, tostring(get_stage()),
+            ok and "timeout" or tostring(res)))
+        pcall(cleanup)
+        level.enable_input()
+        anim_plays = false
+        return false
+    end)
+end
+
+function detectors_disable_working_smooth()
+    if not db.actor or not db.actor.IsDetectorActive or not db.actor.DetectorsDisableWorking then
+        return 0
+    end
+
+    if not db.actor:IsDetectorActive() then
+        return 0
+    end
+
+    return db.actor:DetectorsDisableWorking(false) or 0
+end
+
+function detectors_wait_hidden(mask, start_time, timeout, now_time)
+    if mask == 0 then
+        return false
+    end
+
+    if not db.actor or not db.actor.IsDetectorActive then
+        return false
+    end
+
+    if now_time < start_time + timeout and db.actor:IsDetectorActive() then
+        return true
+    end
+
+    return false
+end
+
+function detectors_restore(mask, fastmode)
+    if mask ~= 0 and db.actor and db.actor.DetectorsRestoreWorking then
+        if fastmode == nil then
+            fastmode = true
+        end
+
+        db.actor:DetectorsRestoreWorking(mask, fastmode)
+    end
+end
+
+local function get_active_flashlight()
+    if not db.actor then
+        return nil
+    end
+
+    local torch = db.actor:item_in_slot(9)
+    if not (torch and torch.is_flashlight and torch:is_flashlight()) then
+        return nil
+    end
+
+    return get_flashlight_obj(torch)
+end
+
+function flashlight_disable_working_smooth()
+    local flashlight = get_active_flashlight()
+    if not (flashlight and flashlight.is_working and flashlight:is_working()) then
+        return false
+    end
+
+    flashlight:hide_device(true)
+    return true
+end
+
+function flashlight_wait_hidden(restore_requested, start_time, timeout, now_time)
+    if not restore_requested then
+        return false
+    end
+
+    local torch = db.actor and db.actor:item_in_slot(9)
+    if not (torch and torch.get_hud_item_state) then
+        return false
+    end
+
+    -- CHUDState::eHidden — руки свободны для следующей HUD-анимации
+    if torch:get_hud_item_state() == 6 then
+        return false
+    end
+
+    return now_time < start_time + timeout
+end
+
+function flashlight_restore(restore_requested, fastmode)
+    if not restore_requested then
+        return
+    end
+
+    local flashlight = get_active_flashlight()
+    if flashlight and flashlight.show_device then
+        if fastmode == nil then
+            fastmode = false
+        end
+
+        flashlight:show_device(fastmode)
+    end
+end
+
+function hands_busy_with_devices()
+    if not db.actor then
+        return false
+    end
+
+    if db.actor.IsDetectorActive and db.actor:IsDetectorActive() then
+        return true
+    end
+
+    local flashlight = get_active_flashlight()
+    return flashlight and flashlight.is_working and flashlight:is_working() or false
+end
+
+function hands_busy_for_campfire()
+    return db.actor:active_item() ~= nil or hands_busy_with_devices()
+end
+
+local pick_anm_section = "anim_pickup"
+
+local snd_pickup = sound_object("interface\\item_usage\\pickup")
+
+function on_item_before_pickup(params)
+    --log1("on_item_before_pickup start")
+
+    params.result = false
+
+    local obj = params.obj
+
+    if anim_plays or not allow_animation() then
+        return
+    end
+
+    local crouch = (obj:position().y <= g_dev.cam_pos.y - 0.6)
+
+    local anim_stage = 1
+
+    local anm_start = 0
+    local anm_duration = 0
+
+    local det_restore_mask = 0
+    local det_hide_start = 0
+    local det_hide_timeout = 1500
+
+    local need_anim_fix = need_anim_fix(db.actor:active_item())
+    local itm_section = need_anim_fix and db.actor:active_item():section() or nil
+    local itm_section_hud = need_anim_fix and get_string(itm_section, "hud") or nil
+
+    local fix_anm_speed = 1.8
+
+    local total_hud_time = (
+        game.get_motion_length(pick_anm_section, "anm_take", 1.8)
+        + (need_anim_fix
+            and (game.get_motion_length(itm_section_hud, "anm_hide", fix_anm_speed) --[[* 2]])
+            or 0) -- game.get_motion_length(mc_anm_sec, "anm_hide_hand", hide_hand_speed))
+    ) / 1000
+
+    local hud_anm_time = 0
+
+    local anm_name = "script\\two_handed_weapon_effect.anm"
+
+    local function play_anim()
+        local time_g = time_global()
+        if anim_stage == 1 then
+            if det_hide_start == 0 then
+                det_hide_start = time_g
+                det_restore_mask = detectors_disable_working_smooth()
+            end
+
+            if detectors_wait_hidden(det_restore_mask, det_hide_start, det_hide_timeout, time_g) then
+                return true
+            end
+
+            anim_stage = anim_stage + 1
+
+            animation_on()
+
+            if crouch then
+                jr_actor_animation.toggle_force_crouch()
+            end
+
+            if need_anim_fix then
+                anm_start = time_g
+                anm_duration = game.play_hud_motion(1, itm_section_hud, "anm_hide", true, fix_anm_speed, 2) or 0
+            end
+
+            level.disable_input()
+
+            game.play_hud_anm(anm_name, 0, 1, 1, false)
+            hud_anm_time = game.set_hud_anm_time(anm_name, total_hud_time)
+        elseif anim_stage == 2 and time_g > anm_start + anm_duration then
+            anim_stage = anim_stage + 1
+
+            anm_start = time_g
+            anm_duration = game.play_hud_motion(db.actor:active_item() and 1 or 2, pick_anm_section, "anm_take", need_anim_fix, 2) or 0 -- not need_anim_fix
+        elseif anim_stage == 3 and time_g > anm_start + anm_duration / 3 then
+            anim_stage = anim_stage + 1
+
+            snd_pickup:play(db.actor, 0, sound_object.s2d)
+            take_delay(obj, params.direct)
+        elseif anim_stage == 4 and time_g > anm_start + anm_duration then
+            if hud_anm_time then
+                game.play_hud_anm(anm_name, 2, hud_anm_time, 1, false, true)
+            end
+
+            if need_anim_fix then
+                anm_start = time_g
+                anm_duration = game.play_hud_motion(1, itm_section_hud, "anm_hide", false, fix_anm_speed * -1, 2) or 0
+            end
+
+            if crouch then
+                jr_actor_animation.toggle_force_crouch()
+            end
+
+            level.enable_input()
+
+            anim_plays = false
+            animation_off()
+
+            detectors_restore(det_restore_mask)
+
+            return false
+        end
+        return true
+    end
+
+    anim_plays = true
+    ns_guarded_anim("pickup", play_anim, function()
+        return string.format("%d (dur %s, from %s, now %d, item %s)", anim_stage, tostring(anm_duration), tostring(anm_start), time_global(), obj:section())
+    end, 7000, function()
+        if anim_stage >= 2 then
+            if game.stop_hud_motion then game.stop_hud_motion() end
+            animation_off()
+            jr_actor_animation.reset_force_crouch()
+        end
+        if anim_stage <= 3 then
+            take_delay(obj, params.direct) -- предмет всё равно взять
+        end
+        detectors_restore(det_restore_mask)
+    end)
+end
+
+local ammo_load_snd = sound_object("razgruzka\\ammo_load")
+
+function take_delay(obj, direct)
+    --log1("take_delay")
+    if direct and GetControl() and obj:is_weapon_magazined() and (obj:get_ammo_in_magazine() > 0 or obj:get_ammo_in_magazine2() > 0) then
+        obj:unload_magazine(true, true)
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+        return
+    end
+
+    --log1("on_item_before_pickup take_delay")
+
+    local processed = {}
+    db.actor:transfer_item(obj, db.actor)
+    processed[obj:id()] = true
+
+    if bind_physic_object.is_inventory_moveable(obj) then
+        return
+    end
+
+    local function multipickup(dist, radius, section)
+        local pos = g_dev.cam_pos
+        local dir = g_dev.cam_dir
+
+        pos = pos:add(dir:mul(dist))
+
+        level.iterate_nearest(pos, dist, function(obj)
+            if obj:section() == section and not processed[obj:id()]
+                and pos:distance_to(obj:position()) <= radius
+                and obj:actor_can_take()
+            then
+                db.actor:transfer_item(obj, db.actor)
+                processed[obj:id()] = true
+            end
+        end)
+    end
+
+    multipickup(1.5, 0.75, obj:section())
+    multipickup(1.0, 0.5, obj:section())
+    multipickup(0.5, 0.25, obj:section())
+end
+
+local mob_anims = {
+    ["AI_DOG_R"] = "dog",
+    ["AI_FLE_G"] = "flesh",
+    --["AI_RAT_G"]
+    --["P_DSTRBL"]
+    ["SM_BLOOD"] = "bloodsucker",
+    ["SM_BOARW"] = "boar",
+    --["SM_BURER"]
+    --["SM_CAT_S"]
+    ["SM_CHIMS"] = "chimera",
+    --["SM_CONTR"]
+    ["SM_DOG_F"] = "dog",
+    ["SM_DOG_P"] = "pseudodog",
+    ["SM_DOG_S"] = "dog",
+    ["SM_FLESH"] = "flesh",
+    --["SM_GIANT"]
+    --["SM_IZLOM"]
+    ["SM_P_DOG"] = "dog",
+    ["SM_POLTR"] = "polter",
+    ["SM_SNORK"] = "snork",
+    ["SM_TUSHK"] = "tushkan",
+    ["SM_ZOMBI"] = "zombie",
+}
+
+function on_monster_loot(mob, on_take)
+    if anim_plays or not allow_animation() then
+        return
+    end
+
+    local anim_stage = 1
+
+    local anm_start = 0
+    local anm_duration = 0
+
+    local det_restore_mask = 0
+    local det_hide_start = 0
+    local det_hide_timeout = 2000
+
+    local prev_active_slot = NO_ACTIVE_SLOT
+
+    local snd_in_use
+
+    local function play_anim()
+        local time_g = time_global()
+        if anim_stage == 1 then
+            --log1("stage 1")
+            if det_hide_start == 0 then
+                det_hide_start = time_g
+                det_restore_mask = detectors_disable_working_smooth()
+            end
+
+            if detectors_wait_hidden(det_restore_mask, det_hide_start, det_hide_timeout, time_g) then
+                return true
+            end
+
+            level.disable_input()
+            toggle_force_crouch()
+
+            level.add_cam_effector("script\\harvest_lean_down_main.anm", 8010, false, "")
+
+            snd_in_use = sound_object(get_string("anm_mob_harvest", "snd_harvest"))
+            snd_in_use:play(db.actor, 0, sound_object.s2d)
+
+            anm_start = time_g
+            anm_duration = game.play_hud_motion(2, "anm_mob_harvest", "anm_harvest", true, 1.2) or 0
+            anim_stage = anim_stage + 1
+        elseif anim_stage == 2 and time_g > anm_start + anm_duration then
+            --log1("stage 2")
+            prev_active_slot = db.actor:active_slot()
+            if prev_active_slot == NO_ACTIVE_SLOT then
+                prev_active_slot = db.actor:prev_active_slot()
+            end
+            db.actor:activate_slot(NO_ACTIVE_SLOT, true)
+            anim_stage = anim_stage + 1
+        elseif anim_stage == 3 and not db.actor:active_item() then
+            --log1("stage 3")
+            level.add_cam_effector("script\\harvest_loot.anm", 8560, false, "")
+
+            snd_in_use = sound_object(get_string("anm_mob_loot", "snd_loot"))
+            snd_in_use:play(db.actor, 0, sound_object.s2d)
+
+            local anm_section = "anm_mob_loot"
+
+            local class = get_string(mob:section(), "class")
+            if class and mob_anims[class] then
+                anm_section = anm_section .. "_" .. mob_anims[class]
+            end
+
+            on_take()
+
+            anm_start = time_g
+            anm_duration = game.play_hud_motion(2, anm_section, "anm_loot", true, 1) or 0 -- 0.75
+            anim_stage = anim_stage + 1
+        elseif anim_stage == 4 and time_g > anm_start + anm_duration then
+            --log1("stage 4")
+
+            toggle_force_crouch()
+
+            anm_start = time_g
+            anm_duration = 300
+            anim_stage = anim_stage + 1
+            return true
+        elseif anim_stage == 5 and time_g > anm_start + anm_duration then
+            --log1("stage 5")
+
+            level.enable_input()
+            anim_plays = false
+
+            if prev_active_slot ~= NO_ACTIVE_SLOT then
+                db.actor:activate_slot(prev_active_slot)
+            end
+
+            detectors_restore(det_restore_mask)
+
+            return false
+        end
+        return true
+    end
+
+    anim_plays = true
+    level.disable_input()
+
+    ns_guarded_anim("monster_loot", play_anim, function()
+        return string.format("%d (dur %s, from %s, now %d, item %s)", anim_stage, tostring(anm_duration), tostring(anm_start), time_global(), tostring(db.actor:active_item() and db.actor:active_item():section()))
+    end, 15000, function()
+        if game.stop_hud_motion then game.stop_hud_motion() end
+        jr_actor_animation.reset_force_crouch()
+        if anim_stage <= 3 then
+            on_take()
+        end
+        if prev_active_slot ~= NO_ACTIVE_SLOT then
+            db.actor:activate_slot(prev_active_slot)
+        end
+        detectors_restore(det_restore_mask)
+    end)
+end
+
+local prev_active_slot = NO_ACTIVE_SLOT
+
+function set_next_slow(v)
+    local old_slot = prev_active_slot
+    prev_active_slot = v
+    return old_slot
+end
+
+local quick_action = false
+local force_open_backpack = false
+local force_keep_weapon_hidden_for_backpack = false
+
+function set_quick_action(v)
+    quick_action = v
+end
+
+local function tutorial_blocks_menu_bind(bind)
+    if not game.has_active_tutorial or not game.has_active_tutorial() then
+        return false
+    end
+
+    return bind == key_bindings.kINVENTORY_ANIM
+        or bind == key_bindings.kACTIVE_JOBS_ANIM
+        or bind == key_bindings.kMAP_ANIM
+        or bind == key_bindings.kCONTACTS_ANIM
+end
+
+function on_key_down(dik, bind)
+    if tutorial_blocks_menu_bind(bind) then
+        return
+    end
+
+    open_pda(dik, bind)
+    open_inventory(dik, bind)
+    open_teleport(dik, bind)
+end
+
+function open_teleport(dik, bind)
+    if not ( bind == key_bindings.kHAND_TELEPORTER )
+    then
+        return
+    end
+
+    if level.is_fade_active() then
+        return
+    end
+
+    if not level.main_input_receiver() then
+        if not db.actor:alive()
+            or IsMoveState("mcClimb")
+            or not allow_animation()
+        then
+            if force_open_backpack then
+                force_open_backpack = false
+            end
+            return
+        end
+
+        if db.actor:object("hand_teleporter") then
+            local wnd = ui_teleport_menu.UseTeleport()
+            if wnd then
+                level.start_stop_menu(wnd, true)
+            end
+        end
+        return
+    end
+end
+
+local pda_open = sound_object("device\\pda\\pda_draw")
+local pda_hide = sound_object("device\\pda\\pda_holster")
+
+function open_pda(dik, bind)
+    if tutorial_blocks_menu_bind(bind) then
+        return
+    end
+
+    if not ( bind == key_bindings.kACTIVE_JOBS_ANIM
+        or bind == key_bindings.kMAP_ANIM
+        or bind == key_bindings.kCONTACTS_ANIM )
+    then
+        return
+    end
+
+    if get_actor_car()
+        or not level.actor_pda_allowed()
+    then
+        return
+    end
+
+    if level.is_fade_active() then
+        return
+    end
+
+    -- Запрет открытия ПДА на лестнице
+    if IsMoveState("mcClimb") then
+        return
+    end
+
+    function get_next_page()
+        if bind == key_bindings.kACTIVE_JOBS_ANIM then
+            return 0
+        elseif bind == key_bindings.kMAP_ANIM then
+            return 1
+        elseif bind == key_bindings.kCONTACTS_ANIM then
+            return 4
+        end
+    end
+
+    local main_input_receiver = level.get_pda_wnd()
+
+    -- скрыть пда если уже открыт, анимация запуститься сама если надо
+    if level.main_input_receiver() == main_input_receiver then
+        if main_input_receiver:HasKeyboardCapturer() then
+            return
+        end
+
+        if main_input_receiver:GetActiveSubdialog() == get_next_page() then
+            level.start_stop_menu(main_input_receiver, true) -- закрыть
+        else
+            main_input_receiver:SetActiveSubdialog(get_next_page()) -- переключить
+        end
+
+        return
+    end
+
+    -- показать анимацию и пда и ждать закрыти
+    if not level.main_input_receiver() then
+        if not db.actor:alive()
+            or IsMoveState("mcClimb")
+            or not allow_animation()
+        then
+            return
+        end
+
+        log1("pda open")
+        pda_open:play(db.actor, 0, sound_object.s2d)
+        main_input_receiver:SetActiveSubdialog(get_next_page())
+        level.start_stop_menu(main_input_receiver, true)
+        dsh.wait_condition(
+            function() return not level.main_input_receiver() end,
+            function() pda_hide:play(db.actor, 0, sound_object.s2d) end
+        )
+        return
+    end
+end
+
+-- Автоматическое закрытие ПДА на лестнице
+function check_pda_on_ladder()
+    if not IsMoveState("mcClimb") then
+        return
+    end
+
+    local pda_wnd = level.get_pda_wnd()
+    if level.main_input_receiver() == pda_wnd then
+        level.start_stop_menu(pda_wnd, true)
+    end
+end
+
+-- Автоматическое закрытие инвентаря на лестнице
+function check_inventory_on_ladder()
+    if not IsMoveState("mcClimb") then
+        return
+    end
+
+    local inv_wnd = level.get_inventory_wnd()
+    if level.main_input_receiver() == inv_wnd then
+        level.start_stop_menu(inv_wnd, true)
+    end
+end
+
+function open_inventory(dik, bind)
+    if tutorial_blocks_menu_bind(bind) then
+        return
+    end
+
+    if bind ~= key_bindings.kINVENTORY_ANIM then
+        return
+    end
+
+    if get_actor_car() then
+        if force_open_backpack then
+            force_open_backpack = false
+        end
+        return
+    end
+
+    if level.is_fade_active() then
+        if force_open_backpack then
+            force_open_backpack = false
+        end
+        return
+    end
+
+    local main_input_receiver = level.get_inventory_wnd()
+
+    -- скрыть инвентарь если уже открыт, анимация запуститься сама если надо
+    if level.main_input_receiver() == main_input_receiver then
+        level.start_stop_menu(main_input_receiver, true)
+        if force_open_backpack then
+            force_open_backpack = false
+        end
+        return
+    end
+
+    -- показать анимацию и инвентарь и ждать закрытия
+    if not level.main_input_receiver() then
+        if not db.actor:alive()
+            or IsMoveState("mcClimb")
+        then
+            return
+        end
+
+        local anim_stage = 1
+
+        local anm_start = 0
+        local anm_duration = 0
+
+        local snd_in_use
+
+        local quick_open = false
+        local prev_active_slot = NO_ACTIVE_SLOT
+
+        local det_restore_mask = 0
+        local det_hide_start = 0
+        local det_hide_timeout = 1500
+        local det_should_hide = false
+        local should_restore_flashlight = false
+
+        local function play_anim()
+            local time_g = time_global()
+            if anim_stage == 1 then
+                --log1("stage 1")
+
+                if det_should_hide then
+                    if det_hide_start == 0 then
+                        det_hide_start = time_g
+                        should_restore_flashlight = flashlight_disable_working_smooth()
+                        if not should_restore_flashlight then
+                            det_restore_mask = detectors_disable_working_smooth()
+                        end
+                    end
+
+                    if flashlight_wait_hidden(should_restore_flashlight, det_hide_start, det_hide_timeout, time_g)
+                        or detectors_wait_hidden(det_restore_mask, det_hide_start, det_hide_timeout, time_g)
+                    then
+                        return true
+                    end
+                end
+
+                anim_stage = anim_stage + 1
+
+                ogse_signals.get_mgr():call("on_actor_hud_anim_start")
+                if not quick_open then
+                    level.disable_input()
+                    toggle_force_crouch()
+                end
+
+                prev_active_slot = db.actor:active_slot()
+                if prev_active_slot == NO_ACTIVE_SLOT then
+                    prev_active_slot = db.actor:prev_active_slot()
+                end
+                if prev_active_slot and prev_active_slot ~= NO_ACTIVE_SLOT then
+                    db.actor:activate_slot(NO_ACTIVE_SLOT)
+                end
+            elseif anim_stage == 2 and not db.actor:active_item() then
+                --log1("stage 2")
+                anim_stage = anim_stage + 1
+
+                local anim_section = nil
+
+                local backpack = db.actor:get_current_backpack()
+                local backpack_section = not quick_open and (backpack and backpack:section())
+                if backpack_section then
+                    anim_section = get_string(backpack_section, "hud")
+                end
+
+                anm_start = time_g
+
+                if anim_section then
+                    level.add_cam_effector("script\\backpack_open.anm", 8010, false, "")
+
+                    local snd_show = get_string(anim_section, "snd_show")
+                    if snd_show and snd_show ~= "" then
+                        snd_in_use = sound_object(snd_show)
+                        snd_in_use:play(db.actor, 0, sound_object.s2d)
+                    end
+
+                    anm_duration = game.play_hud_motion(2, anim_section, "anm_show", false, 1.5) or 0
+                else
+                    anm_duration = 0
+                end
+            elseif anim_stage == 3 and time_g > anm_start + anm_duration - 200 then
+                --log1("stage 3")
+                anim_stage = anim_stage + 1
+
+                ogse_signals.get_mgr():call("on_actor_hud_anim_end", true)
+
+                level.start_stop_menu(main_input_receiver, true)
+                level.enable_input()
+
+                if force_keep_weapon_hidden_for_backpack then
+                    db.actor:restore_weapon()
+                    force_keep_weapon_hidden_for_backpack = false
+                end
+
+                ogse_signals.get_mgr():call("on_after_open_inventory")
+            elseif anim_stage == 4 and not level.is_input_receiver(level.get_inventory_wnd()) and not quick_action then -- тут ждем закрытия инвентаря в обычно режиме
+                --log1("stage 4")
+                anim_stage = anim_stage + 1
+
+                ogse_signals.get_mgr():call("on_actor_hud_anim_start", true)
+                if not quick_open then
+                    level.disable_input()
+                end
+
+                anm_start = time_g
+                anm_duration = 200
+            elseif anim_stage == 5 and time_g > anm_start + anm_duration then
+                --log1("stage 5")
+                anim_stage = anim_stage + 1
+            elseif anim_stage == 6 then
+                --log1("stage 6")
+                anim_stage = anim_stage + 1
+
+                local anim_section = nil
+
+                local backpack = db.actor:get_current_backpack()
+                local backpack_section = not quick_open and (backpack and backpack:section())
+                if backpack_section then
+                    anim_section = get_string(backpack_section, "hud")
+                end
+
+                anm_start = time_g
+
+                if anim_section then
+                    level.add_cam_effector("script\\backpack_open.anm", 8010, false, "")
+
+                    local snd_hide = get_string(anim_section, "snd_hide")
+                    if snd_hide and snd_hide ~= "" then
+                        snd_in_use = sound_object(snd_hide)
+                        snd_in_use:play(db.actor, 0, sound_object.s2d)
+                    end
+
+                    anm_duration = game.play_hud_motion(2, anim_section, "anm_hide", false, 1.7) or 0
+                else
+                    anm_duration = 0
+                end
+            elseif anim_stage == 7 and time_g > anm_start + anm_duration then
+                --log1("stage 7")
+                anim_stage = anim_stage + 1
+
+                if not quick_open then
+                    toggle_force_crouch()
+                    level.enable_input()
+                end
+
+                anm_start = time_g
+                anm_duration = 100
+            elseif anim_stage == 8 and time_g > anm_start + anm_duration and not level.main_input_receiver() then
+                --log1("stage 8")
+
+                if prev_active_slot and prev_active_slot ~= NO_ACTIVE_SLOT then
+                    db.actor:activate_slot(prev_active_slot)
+                    prev_active_slot = nil
+                else
+                    db.actor:activate_slot(NO_ACTIVE_SLOT)
+                end
+
+                ogse_signals.get_mgr():call("on_actor_hud_anim_end")
+
+                ogse_signals.get_mgr():call("on_after_close_inventory")
+
+                if should_restore_flashlight then
+                    flashlight_restore(should_restore_flashlight, false)
+                else
+                    detectors_restore(det_restore_mask, false)
+                end
+
+                anim_plays = false
+                anim_stage = false
+
+                return false
+            end
+            return true
+        end
+
+        -- быстрый доступ к патронам или выключення анимация предметов
+        if force_open_backpack then
+            quick_open = false
+            force_open_backpack = false
+        else
+            quick_open = true
+            if GetShift() and db.actor:get_current_backpack() then
+                quick_open = false
+            end
+        end
+
+        det_should_hide = not quick_open
+
+        level.set_actor_inventory_open_backpack(not quick_open)
+        anim_plays = true
+        dsh.on_update_while(play_anim)
+    end
+end
+
+function open_inventory_backpack()
+    if game.has_active_tutorial and game.has_active_tutorial() then
+        return
+    end
+
+    if get_actor_car() then
+        return
+    end
+
+    if level.is_fade_active() then
+        return
+    end
+
+    force_open_backpack = true
+
+    local main_input_receiver = level.get_inventory_wnd()
+
+    if level.main_input_receiver() == main_input_receiver then
+        db.actor:hide_weapon()
+        force_keep_weapon_hidden_for_backpack = true
+
+        level.start_stop_menu(main_input_receiver, true)
+        dsh.wait_condition(
+            function()
+                return not level.main_input_receiver() and db.actor:next_active_slot() == db.actor:active_slot()
+            end,
+            function()
+                open_inventory(-1, key_bindings.kINVENTORY_ANIM)
+
+                if not anim_plays and force_keep_weapon_hidden_for_backpack then
+                    db.actor:restore_weapon()
+                    force_keep_weapon_hidden_for_backpack = false
+                end
+            end
+        )
+        return
+    end
+
+    open_inventory(-1, key_bindings.kINVENTORY_ANIM)
+end
+
+function open_inventory_box(obj)
+    open_inv(obj, "open_inventory_box")
+end
+
+function open_inventory_owner(obj)
+    open_inv(obj, "open_inventory_owner")
+end
+
+function open_inv(obj, method)
+    local is_box = method == "open_inventory_box"
+    local obj_case_name = obj:name() .. "_equipment_cache"
+    local obj_case = is_box and level_object_by_name(obj_case_name)
+
+    local prev_active_slot = NO_ACTIVE_SLOT
+    local det_restore_mask = 0
+    local should_restore_flashlight = false
+    local hide_start = time_global()
+
+    local function do_open_inv()
+        level.disable_input()
+        toggle_force_crouch()
+
+        if is_box and obj_case then
+            --log1("open case")
+            local l = obj_case:play_cycle("box_camp_open", true)
+            dsh.timeout(l, function()
+                obj_case:play_cycle("box_camp_open_static", true)
+            end)
+        end
+
+        prev_active_slot = db.actor:active_slot()
+        if prev_active_slot == NO_ACTIVE_SLOT then
+            prev_active_slot = db.actor:prev_active_slot()
+        end
+        if prev_active_slot and prev_active_slot ~= NO_ACTIVE_SLOT then
+            db.actor:activate_slot(NO_ACTIVE_SLOT)
+        end
+
+        if is_box then
+            if treasure_manager and treasure_manager.on_open_box then
+                treasure_manager.on_open_box(obj)
+            end
+
+            db.actor:open_inventory_box(obj, true)
+        else
+            db.actor:open_inventory_owner(obj, true)
+        end
+
+        dsh.timeout(150,
+            function()
+                local main_input_receiver = level.get_car_body_wnd()
+                level.start_stop_menu(main_input_receiver, true)
+                level.enable_input()
+
+                if is_box then
+                    obj:set_nonscript_usable(true)
+                end
+
+                dsh.wait_condition(
+                    function()
+                        return not level.is_input_receiver(level.get_car_body_wnd()) and not quick_action
+                    end,
+                    function()
+                        toggle_force_crouch()
+
+                        if is_box and obj_case then
+                            --log1("close case")
+                            local l = obj_case:play_cycle("box_camp_close", true)
+                            dsh.timeout(l, function()
+                                obj_case:play_cycle("box_camp_close_static", true)
+                            end)
+                        end
+
+                        if is_box and obj then
+                            -- После закрытия ящика восстанавливаем nonscript_usable,
+                            -- это триггерит удаление пустого ящика и спавн рюкзака
+                            pcall(function() obj:set_nonscript_usable(true) end)
+                        end
+
+                        if prev_active_slot and prev_active_slot ~= NO_ACTIVE_SLOT then
+                            db.actor:activate_slot(prev_active_slot)
+                            prev_active_slot = nil
+                        end
+
+                        if should_restore_flashlight then
+                            dsh.timeout(200, function()
+                                flashlight_restore(should_restore_flashlight, false)
+                            end)
+                        elseif det_restore_mask ~= 0 then
+                            dsh.timeout(200, function()
+                                detectors_restore(det_restore_mask, false)
+                            end)
+                        end
+                    end)
+            end)
+    end
+
+    should_restore_flashlight = flashlight_disable_working_smooth()
+    if not should_restore_flashlight then
+        det_restore_mask = detectors_disable_working_smooth()
+    end
+
+    if should_restore_flashlight or det_restore_mask ~= 0 then
+        dsh.wait_condition(
+            function()
+                return not (
+                    flashlight_wait_hidden(should_restore_flashlight, hide_start, 2000, time_global())
+                    or detectors_wait_hidden(det_restore_mask, hide_start, 2000, time_global())
+                )
+            end,
+            function()
+                do_open_inv()
+            end
+        )
+        return
+    end
+
+    do_open_inv()
+end
+
+local ruck_last_outfit = -1
+
+function on_first_update()
+    local actor_obj = g_actor_obj
+    actor_obj:set_force_actor_state(0)
+
+    local outfit = db.actor:get_current_outfit()
+    ruck_last_outfit = outfit and outfit:id() or -1
+    --log1("on load ruck_last_outfit = "..ruck_last_outfit)
+    local sec = outfit and outfit:section()
+    if sec then
+        remember_outfit(sec)
+    end
+end
+
+local memory_first = 0
+local memory_last = -1
+local memory_max = 4
+
+local memory = {}
+
+function remember_outfit(sec)
+    local last = memory_last + 1
+    memory_last = last
+    memory[last] = sec
+    if memory_max > 0 and (memory_size() > memory_max) then
+        forget_outfit()
+    end
+end
+
+function forget_outfit()
+    local first = memory_first
+    memory[first] = nil
+    memory_first = first + 1
+end
+
+function memory_size()
+    local count = 0
+    for _, _ in pairs(memory) do
+        count = count + 1
+    end
+    return count
+end
+
+function memory_contain(sec)
+    for _, v in pairs(memory) do
+        if v == sec then return true end
+    end
+    return false
+end
+
+local mcm_memory_enable = true
+
+local function select_animation()
+    --todo: choose animation base on armor type
+    local m_section = "outfit_animation_hud"
+
+    if mcm_memory_enable then
+        local outfit = db.actor:get_current_outfit()
+        local sec = outfit and outfit:section()
+        if sec then
+            if memory_contain(sec) then
+                m_section = "outfit_animation_fast_hud"
+            else
+                remember_outfit(sec)
+            end
+        else
+            m_section = "outfit_animation_fast_hud"
+        end
+    end
+
+    return {
+        section_name = m_section,
+        anm = "anm_equip",
+        cam = get_string(m_section, "cam"),
+        snd = get_string(m_section, "snd")
+    }
+end
+
+local function play_outfit_review(on_completed)
+    local speed_k = 1
+
+    local force = on_completed ~= nil -- хай если анимку запустили из инвентаря что б она сразу была с dof
+
+    local anm_state = 1
+
+    local anm_start = 0
+    local anm_duration = 0
+
+    local det_restore_mask = 0
+    local det_hide_start = 0
+    local det_hide_timeout = 1500
+
+    local anm_info = select_animation()
+
+    local function play_anim()
+        local time_g = time_global()
+
+        if anm_state == 1 then
+            --log1("stage 1")
+            if det_hide_start == 0 then
+                det_hide_start = time_g
+                det_restore_mask = detectors_disable_working_smooth()
+            end
+
+            if detectors_wait_hidden(det_restore_mask, det_hide_start, det_hide_timeout, time_g) then
+                return true
+            end
+
+            anm_state = anm_state + 1
+
+            animation_on()
+
+            ogse_signals.get_mgr():call("on_actor_hud_anim_start", force)
+
+            level.add_cam_effector(anm_info.cam, 8063, false, '')
+
+            local snd = anm_info.snd
+            snd_in_use = sound_object(snd)
+            snd_in_use:play(db.actor, 0, sound_object.s2d)
+            snd_in_use.frequency = speed_k
+
+            --log1("speed_k="..get_float(anim_item_hud, anim_speed_k, 1))
+
+            anm_start = time_g
+            anm_duration = game.play_hud_motion(2, anm_info.section_name, anm_info.anm, false, speed_k) or 0
+
+        elseif anm_state == 2 and time_g > anm_start + anm_duration then
+            --log1("stage 2")
+            jr_actor_animation.animation_off()
+
+            detectors_restore(det_restore_mask)
+
+            ogse_signals.get_mgr():call("on_actor_hud_anim_end", force)
+
+            if on_completed then
+                on_completed()
+            end
+
+            return false
+        end
+        return true
+    end
+
+    dsh.on_update_while(play_anim)
+end
+
+local on_outfit_change_t
+
+function check_item_drop(obj)
+    if obj:is_outfit() and obj:id() == ruck_last_outfit then
+        ruck_last_outfit = -1
+
+        log1("check_item_drop start")
+
+        if not db.actor:alive() then return end
+        if has_alife_info("ui_inventory") then
+            --log1("outfit remove")
+            on_outfit_change_t = dsh.exec_on_update(on_outfit_change)
+        end
+    end
+end
+
+function check_item_slot(obj)
+    if obj:is_outfit() and obj:id() ~= ruck_last_outfit then
+        ruck_last_outfit = obj:id()
+
+        log1("check_item_slot start")
+
+        if not db.actor:alive() then return end
+        if has_alife_info("ui_inventory") then
+            --log1("outfit set")
+            if on_outfit_change_t then
+                on_outfit_change_t:stop()
+            end
+            on_outfit_change_t = dsh.exec_on_update(on_outfit_change)
+        end
+    end
+end
+
+function on_outfit_change()
+    on_outfit_change_t = nil
+
+    if not db.actor:alive() then return end
+
+    if has_alife_info("ui_inventory") then
+        jr_actor_animation.set_quick_action(true)
+
+        -- close inv
+        local main_input_receiver = level.main_input_receiver()
+        level.start_stop_menu(main_input_receiver, true)
+
+        play_outfit_review(function()
+
+            -- open inv again
+        --  level.start_stop_menu(main_input_receiver, true)
+            jr_actor_animation.set_quick_action(false)
+
+        end)
+    end
+end
+
+function allow_animation()
+    local active_item = db.actor:active_item()
+    return game.hud_motion_allowed()
+        and not IsMoveState("mcClimb")
+        and not level.only_movekeys_allowed()
+        and (not active_item or active_item:get_hud_item_state() == 0)
+end
+
+local animation_in_progress = false
+
+function is_animation()
+    return animation_in_progress
+end
+
+function animation_on(no_slow)
+    level.only_allow_movekeys(true)
+    level.set_actor_allow_ladder(false)
+    level.set_actor_allow_sprint(false)
+    if not no_slow then
+    local actor_obj = g_actor_obj
+    actor_obj:set_force_actor_state(bit_or(actor_obj:get_force_actor_state(), actor_states.mcAccel))
+    end
+    animation_in_progress = true
+end
+
+function animation_off(no_slow)
+    level.only_allow_movekeys(false)
+    level.set_actor_allow_ladder(true)
+    level.set_actor_allow_sprint(true)
+    if not no_slow then
+    local actor_obj = g_actor_obj
+    actor_obj:set_force_actor_state(bit_and(actor_obj:get_force_actor_state(), bit_not(actor_states.mcAccel)))
+    end
+    animation_in_progress = false
+end
+
+function need_anim_fix(obj)
+    -- порт: 03.12: без предмета в руках здесь был nil, а game.play_hud_motion в нашем движке — перегруженная функция:
+    -- nil вместо булева значения не подходил ни к одной перегрузке, вызов молча пропускался и возвращал nil
+    -- (jr_actor_animation.script:231, «arithmetic on upvalue 'anm_duration'»: подбор предмета обрывался)
+    return obj and get_bool(obj:section(), "need_anim_fix") == true or false
+end
+
+local force_crouch = false
+
+-- Андроид-порт: снять навязанный присед после прерванной анимации (ns_guarded_anim)
+function reset_force_crouch()
+    if force_crouch then
+        toggle_force_crouch()
+    end
+end
+
+function toggle_force_crouch()
+    local actor_obj = g_actor_obj
+    if force_crouch then
+        actor_obj:set_force_actor_state(bit_and(actor_obj:get_force_actor_state(), bit_not(actor_states.mcCrouch)))
+        force_crouch = false
+    else
+        actor_obj:set_force_actor_state(bit_or(actor_obj:get_force_actor_state(), actor_states.mcCrouch))
+        force_crouch = true
+    end
+end
+
+local sprint_anim = false
+local sprint_anim_s = false
+local sprint_anim_interrupted = false
+local sprint_t = nil
+
+function on_sprint()
+    if db.actor:active_item() then
+        if sprint_t then
+            sprint_t:stop()
+            sprint_t = nil
+        end
+
+        if sprint_anim_s then
+            game.stop_hud_motion()
+            sprint_anim_s = false
+        end
+
+        sprint_anim = false
+        sprint_anim_interrupted = false
+
+        jr_global_params.remove_slot("sprint_koef", "on_sprint")
+        return
+    end
+
+    if not sprint_anim and g_actor_obj:is_actor_sprinting() then
+        sprint_anim = true
+        sprint_anim_interrupted = false
+
+        jr_global_params.set_slot_mul("sprint_koef", "on_sprint", 1.15)
+        game.play_hud_motion(2, "anim_sprint_no_hand", "anm_sprint", true, 1)
+        sprint_anim_s = true
+        return
+    end
+
+    if sprint_anim and not g_actor_obj:is_actor_sprinting() then
+        sprint_anim = false
+        sprint_anim_interrupted = false
+
+        if sprint_t then
+            sprint_t:stop()
+            sprint_t = nil
+        end
+
+        jr_global_params.remove_slot("sprint_koef", "on_sprint")
+
+        if not db.actor:active_item() then
+            game.stop_hud_motion()
+            sprint_anim_s = true
+        else
+            game.stop_hud_motion()
+        end
+        return
+    end
+
+    -- Перезапуск анимации спринта после прерывания (фонарик, детектор, ПДА и т.п.)
+    if sprint_anim and g_actor_obj:is_actor_sprinting() then
+        if not game.hud_motion_allowed() then
+            sprint_anim_interrupted = true
+        elseif sprint_anim_interrupted then
+            sprint_anim_interrupted = false
+            game.play_hud_motion(2, "anim_sprint_no_hand", "anm_sprint", true, 1)
+            sprint_anim_s = true
+        end
+    end
+end
+
+-- UseTransmutator
+
+local use_events_subscribed = false
+local has_info = false
+
+local start_stand_time = time_global()
+local prev_actor_pos
+local tips = xr_sound.get_safe_sound_object([[device\pda\pda_tip]])
+
+function stand_time()
+    return time_global() - start_stand_time
+end
+
+function on_use_anomaly()
+    function go_away()
+        --log1("go away")
+        if has_info then
+            dsh_hud_quickinfo.hide_quick_info()
+            has_info = false
+        end
+
+        if use_events_subscribed then
+            ogse_signals.get_mgr():unsubscribe(use_events_subscribed)
+            use_events_subscribed = nil
+        end
+
+        ogse_signals.get_mgr():reschedule(1000)
+    end
+
+    if level.main_input_receiver() or not db.actor:object("amk_transmutator") then
+        go_away()
+        return
+    end
+
+    if not db.actor:alive()
+        or IsMoveState("mcClimb")
+        or not allow_animation()
+    then
+        go_away()
+        return
+    end
+
+    if not prev_actor_pos then prev_actor_pos = db.actor:position() end
+    local dist = prev_actor_pos:distance_to(db.actor:position())
+    if dist > 0.01 then
+        start_stand_time = time_global()
+    end
+    prev_actor_pos = db.actor:position()
+
+    if stand_time() < 3000 then
+        --log1("go away due to move")
+        go_away()
+        return
+    end
+
+    local obj
+
+    local aid, apos, arad, adist = amk_anoms.get_nearest_anomaly_for_pos(g_dev.cam_pos)
+    if aid and adist - arad < 1 then
+        obj = level.object_by_id(aid)
+    end
+
+    if not obj or not obj:is_anomaly() then
+        --log1("go away due to no object")
+        go_away()
+        return
+    end
+
+    local looking = dsh.is_actor_looking_to_pos(obj:position(), arad * 0.7)
+    if looking then
+        local aRecipts = amk_mod.fill_recepti_est(obj:section())
+        local cnt = 0
+        for info, recept in pairs(aRecipts) do
+            cnt = cnt + 1
+        end
+
+        local target = level.get_target_obj()
+        
+        -- Скрыть подсказку, если появился объект под прицелом
+        if target and has_info then
+            go_away()
+            return
+        end
+
+        if cnt > 0 and not use_events_subscribed and not target then
+            if db.actor:active_item() then
+                dsh_hud_quickinfo.show_quick_info(game.translate_string("hands_busy_text"))
+            else
+                dsh_hud_quickinfo.show_quick_info(game.translate_string("open_transmutator_text"))
+
+                use_events_subscribed = {
+                    signal = "on_key_down", fun = on_anomaly_key_down
+                }
+                ogse_signals.get_mgr():subscribe(use_events_subscribed)
+
+                tips:play(db.actor, 0, sound_object.s2d)
+            end
+            has_info = true
+        end
+    end
+
+    if not looking or adist - arad > 1 then
+        --log1("go away due to look dir")
+        go_away()
+        return
+    end
+end
+
+function on_anomaly_key_down(key, bind)
+    if level.main_input_receiver()
+        or bind ~= key_bindings.kUSE
+        or level.get_target_obj()
+    then
+        return
+    end
+
+    if db.actor:object("amk_transmutator") then
+        if has_info then
+            dsh_hud_quickinfo.hide_quick_info()
+            has_info = false
+        end
+        local wnd = ui_transmutator.UseTransmutator()
+        if wnd then
+            level.start_stop_menu(wnd, true)
+        end
+    end
+end
+
+-- UseTransmutator end

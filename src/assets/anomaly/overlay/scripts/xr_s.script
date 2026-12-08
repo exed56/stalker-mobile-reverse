@@ -1,0 +1,28 @@
+-- Совместимость со старыми модами под Call of Chernobyl: у них события регистрируются через xr_s, которого в
+-- Anomaly 1.5.3 нет. Без этого модуля меню и сценарии таких модов падали («attempt to index global 'xr_s'»,
+-- главное меню не создавалось — 20.11). Вызовы переводятся на события Anomaly, неизвестные — ничего не делают.
+
+-- всё нужное берём заранее: ниже окружению модуля ставится своя таблица поиска имён
+local G = _G
+local type, pcall, setmetatable = G.type, G.pcall, G.setmetatable
+
+function register_callback(name, func, userobj)
+	if type(name) ~= "string" or func == nil or not G.RegisterScriptCallback then return end
+	if userobj ~= nil and type(func) == "function" then
+		G.RegisterScriptCallback(name, function(...) return func(userobj, ...) end)
+	else
+		G.RegisterScriptCallback(name, func)
+	end
+end
+
+function unregister_callback(name, func)
+	if type(name) ~= "string" or func == nil or not G.UnregisterScriptCallback then return end
+	pcall(G.UnregisterScriptCallback, name, func)
+end
+
+function on_game_load() end
+function on_actor_update() end
+
+-- любое другое обращение (xr_s.что_угодно(...)) — пустая функция, а не вылет
+local noop = function() end
+setmetatable(this, { __index = function() return noop end })

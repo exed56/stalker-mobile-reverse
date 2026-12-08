@@ -1,0 +1,44 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_pda_screen.ps мода (DX11) на GL — помехи экрана КПК при выбросе
+// (m_affects из set_pda_params) и заставка загрузки. Капли дождя на экране не переносятся.
+uniform float4 m_affects;
+uniform sampler2D s_load;
+
+float ns_pda_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+
+float4 ns_pda_problems(float2 tc)
+{
+	// узкая полоска искажений
+	float problems = frac(timers.z * 5.0 * (1.0 + 2.0 * m_affects.x));
+	if (m_affects.x > 0.09 && tc.y > problems - 0.01 && tc.y < problems)
+		tc.x += sin((tc.y - problems) * 5.0 * m_affects.y);
+
+	// широкая полоска искажений
+	problems = cos((frac(timers.z * 2.0) - 0.5) * 3.1416) * 2.0 - 0.8;
+	float AMPL = 0.13;
+	if (m_affects.x > 0.15 && tc.y > problems - AMPL && tc.y < problems + AMPL)
+		tc.x -= cos(4.71 * (tc.y - problems) / AMPL) * sin(frac(timers.z) * 6.2831 * 90.0) * 0.02 * (AMPL - abs(tc.y - problems)) / AMPL;
+
+	// тряска в последней стадии
+	if (m_affects.x > 0.38)
+		tc.x += (m_affects.y - 0.5) * 0.04;
+
+	float4 t = tex2D(s_base, tc);
+	t.rgb += ns_pda_noise(tc * timers.z) * m_affects.x * m_affects.x * 20.0;
+	t.rgb *= 0.7;
+	if (m_affects.x > 0.41)
+		t.rgb = float3(0.0, 0.0, 0.0);
+	return float4(t.rgb, 1.0);
+}
+
+float4 _main(v2p I)
+{
+	if (m_affects.w > 0.0 && m_affects.x >= 0.08)
+	{
+		float2 tc = I.tc0 - float2(0.11, 0.0);
+		return float4(tex2D(s_load, tc).rgb, 1.0);
+	}
+	return ns_pda_problems(I.tc0);
+}

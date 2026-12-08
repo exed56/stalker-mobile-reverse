@@ -1,0 +1,679 @@
+--[[
+	DXML для нашего порта «Аномалии» — свой код по описанию поведения из движка модов для ПК.
+
+	Движок (anomaly.cpp, xml_read) после чтения любого xml из $game_config$ вызывает COnXmlRead(имя, текст): имя —
+	путь от configs с обратными косыми, строчными (ui\ui_mm_main.xml). Здесь текст разбирается в дерево, моды правят
+	его в событии on_xml_read (RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj, flags) ... end)),
+	дерево собирается обратно в текст, и движок разбирает уже его. Без подписчиков ничего не разбирается.
+
+	Моды подписываются в функции on_xml_read() своих сценариев modxml_*.script — их перебирает load_mods() по имени
+	при первой загрузке этого файла (то есть при первом же xml игры, ещё в главном меню).
+	Узлы дерева — как в SLAXML: {type="element", name=, attr={[i]={name=,value=}, [имя]=значение}, kids=, parent=},
+	{type="text", value=}, {type="comment", value=}, {type="pi", name=, value=}; корень — {type="document", kids=}.
+--]]
+
+local handlers = {}          -- подписчики on_xml_read по порядку
+local char_init, char_dialogs = {}, {}
+local cache = {}             -- имя файла → готовый текст (если мод разрешил flags.cache)
+local loaded = false
+
+local sfind, ssub, sgsub, sformat, slower = string.find, string.sub, string.gsub, string.format, string.lower
+local tinsert, tremove, tconcat = table.insert, table.remove, table.concat
+
+local function log(fmt, ...)
+	printf("[dxml] " .. fmt, ...)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Разбор
+------------------------------------------------------------------------------------------------------------------------
+local function new_el(name, parent)
+	return { type = "element", name = name, el = name, attr = {}, kids = {}, parent = parent }
+end
+
+local function set_attr(el, name, value)
+	local a = el.attr
+	if a[name] == nil then
+		a[#a + 1] = { type = "attribute", name = name, value = value }
+	else
+		for i = 1, #a do
+			if a[i].name == name then a[i].value = value end
+		end
+	end
+	a[name] = value
+end
+
+local function del_attr(el, name)
+	local a = el.attr
+	if a[name] == nil then return end
+	a[name] = nil
+	for i = #a, 1, -1 do
+		if a[i].name == name then tremove(a, i) end
+	end
+end
+
+-- Разбор текста в документ. Сущности (&amp; и т.п.) не раскрываются — текст и значения атрибутов хранятся как есть,
+-- поэтому сборка обратно возвращает их без изменений.
+local function parse(text)
+	local doc = { type = "document", kids = {} }
+	local cur = doc
+	local pos, len = 1, #text
+	if ssub(text, 1, 3) == "\239\187\191" then pos = 4 end
+	while pos <= len do
+		local lt = sfind(text, "<", pos, true)
+		if not lt then
+			local t = ssub(text, pos)
+			if sfind(t, "%S") then tinsert(cur.kids, { type = "text", value = t, el = "#", parent = cur }) end
+			break
+		end
+		if lt > pos then
+			local t = ssub(text, pos, lt - 1)
+			if sfind(t, "%S") then tinsert(cur.kids, { type = "text", value = t, el = "#", parent = cur }) end
+		end
+		if ssub(text, lt, lt + 3) == "<!--" then
+			local e = sfind(text, "-->", lt + 4, true)
+			if not e then error("unclosed comment") end
+			tinsert(cur.kids, { type = "comment", value = ssub(text, lt + 4, e - 1), parent = cur })
+			pos = e + 3
+		elseif ssub(text, lt, lt + 8) == "<![CDATA[" then
+			local e = sfind(text, "]]>", lt + 9, true)
+			if not e then error("unclosed CDATA") end
+			tinsert(cur.kids, { type = "text", cdata = true, value = ssub(text, lt + 9, e - 1), el = "#", parent = cur })
+			pos = e + 3
+		elseif ssub(text, lt, lt + 1) == "<?" then
+			local e = sfind(text, "?>", lt + 2, true)
+			if not e then error("unclosed <?") end
+			local body = ssub(text, lt + 2, e - 1)
+			local _, ne, nm = sfind(body, "^([%w_:%.%-]+)")
+			tinsert(cur.kids, { type = "pi", name = nm or "", value = ne and ssub(body, ne + 1) or body, parent = cur })
+			pos = e + 2
+		elseif ssub(text, lt, lt + 1) == "<!" then
+			local e = sfind(text, ">", lt + 2, true)
+			if not e then error("unclosed <!") end
+			tinsert(cur.kids, { type = "decl", value = ssub(text, lt + 2, e - 1), parent = cur })
+			pos = e + 1
+		elseif ssub(text, lt, lt + 1) == "</" then
+			local _, e, nm = sfind(text, "^</%s*([^%s>]+)%s*>", lt)
+			if not e then error("bad closing tag at " .. lt) end
+			-- незакрытые теги (движок их прощает) закрываются до совпадающего
+			local n = cur
+			while n and n.type == "element" and n.name ~= nm do n = n.parent end
+			if n and n.type == "element" then cur = n.parent else log("! stray </%s>", nm) end
+			pos = e + 1
+		else
+			local _, ne, nm = sfind(text, "^<([^%s/>]+)", lt)
+			if not ne then error("bad tag at " .. lt) end
+			local el = new_el(nm, cur)
+			tinsert(cur.kids, el)
+			local p = ne + 1
+			local closed = false
+			while true do
+				local _, e1 = sfind(text, "^%s*", p)
+				p = e1 + 1
+				local c = ssub(text, p, p)
+				if c == ">" then p = p + 1 break end
+				if c == "/" then
+					if ssub(text, p + 1, p + 1) ~= ">" then error("bad /> at " .. p) end
+					p = p + 2
+					closed = true
+					break
+				end
+				if c == "" then error("unexpected end in <" .. nm) end
+				local _, ae, an = sfind(text, "^([^%s=/>]+)", p)
+				if not ae then error("bad attribute in <" .. nm) end
+				p = ae + 1
+				local _, ee = sfind(text, "^%s*=%s*", p)
+				local value = ""
+				if ee then
+					p = ee + 1
+					local q = ssub(text, p, p)
+					if q == '"' or q == "'" then
+						local qe = sfind(text, q, p + 1, true)
+						if not qe then error("unclosed attribute value in <" .. nm) end
+						value = ssub(text, p + 1, qe - 1)
+						p = qe + 1
+					else
+						local _, ve, v = sfind(text, "^([^%s>]+)", p)
+						value = v or ""
+						p = (ve or p - 1) + 1
+					end
+				end
+				-- лишняя кавычка в файле игры (info_jupiter.xml: id="…grove_done"") — движок её пропускает, и мы тоже:
+				-- 20.11 раньше из неё выходил «атрибут» с пустым именем, собранный xml не читался
+				if sfind(an, "^[%a_:][%w_:%.%-]*$") then set_attr(el, an, value) end
+			end
+			if not closed then cur = el end
+			pos = p
+		end
+	end
+	return doc
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Сборка
+------------------------------------------------------------------------------------------------------------------------
+local function write(n, out, depth)
+	local t = n.type
+	if t == "document" then
+		for i = 1, #n.kids do write(n.kids[i], out, depth) end
+	elseif t == "element" then
+		local a = { "<", n.name }
+		for i = 1, #n.attr do
+			local at = n.attr[i]
+			local v = tostring(at.value)
+			local q = sfind(v, '"', 1, true) and "'" or '"'
+			a[#a + 1] = " " .. at.name .. "=" .. q .. v .. q
+		end
+		if #n.kids == 0 then
+			a[#a + 1] = "/>"
+			out[#out + 1] = tconcat(a)
+		else
+			a[#a + 1] = ">"
+			out[#out + 1] = tconcat(a)
+			for i = 1, #n.kids do write(n.kids[i], out, depth + 1) end
+			out[#out + 1] = "</" .. n.name .. ">"
+		end
+	elseif t == "text" then
+		out[#out + 1] = n.cdata and ("<![CDATA[" .. n.value .. "]]>") or n.value
+	elseif t == "comment" then
+		out[#out + 1] = "<!--" .. n.value .. "-->"
+	elseif t == "pi" then
+		out[#out + 1] = "<?" .. n.name .. n.value .. "?>"
+	elseif t == "decl" then
+		out[#out + 1] = "<!" .. n.value .. ">"
+	end
+end
+
+local function to_string(doc)
+	local out = {}
+	write(doc, out, 0)
+	return tconcat(out)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Запросы: «a b» — потомок, «a > b» — ребёнок, «a + b» — следующий сосед, «a ~ b» — все следующие соседи,
+-- [атрибут=значение], [атрибут] — есть атрибут, * — любой элемент.
+------------------------------------------------------------------------------------------------------------------------
+local function parse_compound(s)
+	local c = { attrs = {} }
+	local name = s:match("^([^%[]+)")
+	if name and name ~= "*" then c.name = name end
+	for body in s:gmatch("%[([^%]]*)%]") do
+		local k, v = body:match("^%s*([^=%s]+)%s*=%s*(.-)%s*$")
+		if k then
+			v = v:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1")
+			c.attrs[#c.attrs + 1] = { k, v }
+		else
+			c.attrs[#c.attrs + 1] = { (body:gsub("%s", "")), nil }
+		end
+	end
+	return c
+end
+
+local function match(el, c)
+	if el.type ~= "element" then return false end
+	if c.name and el.name ~= c.name then return false end
+	for i = 1, #c.attrs do
+		local k, v = c.attrs[i][1], c.attrs[i][2]
+		local have = el.attr[k]
+		if have == nil then return false end
+		if v ~= nil and tostring(have) ~= v then return false end
+	end
+	return true
+end
+
+local function tokenize(sel)
+	local steps, comb = {}, " "
+	sel = sel:gsub("%s*([>+~])%s*", " %1 ")
+	for tok in sel:gmatch("%S+") do
+		if tok == ">" or tok == "+" or tok == "~" then
+			comb = tok
+		else
+			steps[#steps + 1] = { comb = comb, c = parse_compound(tok) }
+			comb = " "
+		end
+	end
+	return steps
+end
+
+local function descendants(n, out)
+	for i = 1, #n.kids do
+		local k = n.kids[i]
+		if k.type == "element" then
+			out[#out + 1] = k
+			descendants(k, out)
+		end
+	end
+end
+
+local function query(sel, where)
+	local cur = { where }
+	for _, step in ipairs(tokenize(sel)) do
+		local nxt, seen = {}, {}
+		local function add(e)
+			if not seen[e] and match(e, step.c) then
+				seen[e] = true
+				nxt[#nxt + 1] = e
+			end
+		end
+		for _, n in ipairs(cur) do
+			if step.comb == " " then
+				local all = {}
+				descendants(n, all)
+				for i = 1, #all do add(all[i]) end
+			elseif step.comb == ">" then
+				for i = 1, #(n.kids or {}) do add(n.kids[i]) end
+			elseif n.parent then
+				local sib, found = n.parent.kids, false
+				for i = 1, #sib do
+					if found and sib[i].type == "element" then
+						add(sib[i])
+						if step.comb == "+" then break end
+					end
+					if sib[i] == n then found = true end
+				end
+			end
+		end
+		cur = nxt
+	end
+	return cur
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Объект xml для модов
+------------------------------------------------------------------------------------------------------------------------
+local xml_object = {}
+xml_object.__index = xml_object
+
+local function index_of(el)
+	local p = el and el.parent
+	if not p then return nil end
+	for i = 1, #p.kids do
+		if p.kids[i] == el then return i end
+	end
+end
+
+local function attach(where, nodes, pos)
+	local kids = where.kids
+	pos = pos and math.max(1, math.min(pos, #kids + 1)) or #kids + 1
+	local first = pos
+	for i = 1, #nodes do
+		nodes[i].parent = where
+		tinsert(kids, pos, nodes[i])
+		pos = pos + 1
+	end
+	return first
+end
+
+-- Куда вставлять без where: как в движке модов для ПК — внутрь корневого элемента файла (<w> у интерфейса), а не рядом
+-- с ним. 20.11: раньше узел ложился вторым корнем документа, движок его не видел — Stack Toggle и др. падали
+-- с «XML node not found» (17 вылетов у игроков 1.0.43).
+local function root_el(doc)
+	local found
+	for _, k in ipairs(doc.kids or {}) do
+		if k.type == "element" then
+			if found then return doc end -- два корня — как на ПК, корень — сам документ
+			found = k
+		end
+	end
+	return found or doc
+end
+
+function xml_object:getRoot() return root_el(self.xml_table) end
+function xml_object:isPi(el) return el and el.type == "pi" end
+function xml_object:isElement(el) return el and el.type == "element" end
+function xml_object:isText(el) return el and el.type == "text" end
+function xml_object:getElementName(el) return el and el.name end
+function xml_object:getElement(el) return el end
+function xml_object:getElementPosition(el) return index_of(el) end
+function xml_object:getParent(el) return el and el.parent end
+
+function xml_object:query(sel, where)
+	where = where or root_el(self.xml_table)
+	return query(sel, where or self.xml_table)
+end
+
+-- args: строка-запрос или таблица {name=, attr={...}}
+local function args_compound(args)
+	if type(args) == "string" then return nil end
+	local c = { name = args.name or args.el, attrs = {} }
+	for k, v in pairs(args.attr or {}) do
+		if type(k) == "string" then c.attrs[#c.attrs + 1] = { k, tostring(v) } end
+	end
+	return c
+end
+
+function xml_object:checkElement(el, args)
+	if type(args) == "string" then
+		for _, s in ipairs(tokenize(args)) do return match(el, s.c) end
+		return false
+	end
+	return match(el, args_compound(args))
+end
+
+-- Как на ПК: список всех подходящих элементов (args — одно условие {name=, attr=} или список условий), nil — ничего
+function xml_object:findElement(args, where)
+	where = where or root_el(self.xml_table)
+	local res = {}
+	if type(args) == "string" then
+		res = query(args, where)
+	else
+		local conds = {}
+		if args.name or args.el or args.attr then conds = { args_compound(args) }
+		else for _, a in ipairs(args) do conds[#conds + 1] = args_compound(a) end end
+		local all = {}
+		for _, k in ipairs(where.kids or {}) do
+			all[#all + 1] = k
+			descendants(k, all)
+		end
+		local seen = {}
+		for i = 1, #all do
+			if not seen[all[i]] then
+				seen[all[i]] = true
+				for _, c in ipairs(conds) do
+					if all[i].type == "element" and match(all[i], c) then res[#res + 1] = all[i] break end
+				end
+			end
+		end
+	end
+	if #res == 0 then return nil end
+	return res
+end
+
+function xml_object:iterateChildren(el, cb)
+	el = el or self.xml_table
+	local kids = {}
+	for i = 1, #el.kids do kids[i] = el.kids[i] end
+	for i = 1, #kids do
+		if cb(kids[i], i) then return kids[i] end
+	end
+end
+
+function xml_object:findSiblings(el, args, first)
+	local res = {}
+	if not (el and el.parent) then return res end
+	for _, k in ipairs(el.parent.kids) do
+		if k ~= el and k.type == "element" and (not args or self:checkElement(k, args)) then
+			res[#res + 1] = k
+			if first then break end
+		end
+	end
+	return first and res[1] or res
+end
+
+function xml_object:findFirstSibling(el, args) return self:findSiblings(el, args, true) end
+
+function xml_object:getElementAttr(el)
+	local t = {}
+	if el and el.attr then
+		for i = 1, #el.attr do t[el.attr[i].name] = el.attr[i].value end
+	end
+	return t
+end
+
+function xml_object:setElementAttr(el, tbl)
+	if not (el and el.type == "element") then return end
+	for k, v in pairs(tbl or {}) do set_attr(el, k, tostring(v)) end
+end
+
+function xml_object:removeElementAttr(el, list)
+	if not (el and el.type == "element") then return end
+	for _, k in ipairs(list or {}) do del_attr(el, k) end
+end
+
+function xml_object:getText(el)
+	if not el then return nil end
+	if el.type == "text" then return el.value end
+	local t = {}
+	for _, k in ipairs(el.kids or {}) do
+		if k.type == "text" then t[#t + 1] = k.value end
+	end
+	return #t > 0 and tconcat(t) or nil
+end
+
+function xml_object:setText(el, text)
+	if not el then return end
+	if el.type == "text" then
+		el.value = tostring(text)
+		return
+	end
+	for i = #el.kids, 1, -1 do
+		if el.kids[i].type == "text" then tremove(el.kids, i) end
+	end
+	tinsert(el.kids, 1, { type = "text", value = tostring(text), el = "#", parent = el })
+end
+
+function xml_object:removeElement(el)
+	local i = index_of(el)
+	if i then
+		tremove(el.parent.kids, i)
+		el.parent = nil
+	end
+end
+
+function xml_object:parseXMLString(s)
+	return parse(s).kids
+end
+
+function xml_object:convertElement(args)
+	if type(args) == "table" and args.type then return args end
+	local el = new_el(args.name or args.el or "element")
+	for k, v in pairs(args.attr or {}) do
+		if type(k) == "string" then set_attr(el, k, tostring(v)) end
+	end
+	if args.text then self:setText(el, args.text) end
+	for _, k in ipairs(args.kids or {}) do
+		local c = self:convertElement(k)
+		c.parent = el
+		el.kids[#el.kids + 1] = c
+	end
+	return el
+end
+
+function xml_object:insertElement(args, where, pos)
+	local el = self:convertElement(args)
+	attach(where or root_el(self.xml_table), { el }, pos)
+	return el
+end
+
+function xml_object:insertElementBefore(args, el, after)
+	local i = index_of(el)
+	if not i then return end
+	local new = self:convertElement(args)
+	attach(el.parent, { new }, after and i + 1 or i)
+	return new
+end
+
+function xml_object:insertElementAfter(args, el) return self:insertElementBefore(args, el, true) end
+
+-- useRootNode: из фрагмента берутся дети его корневого элемента (фрагмент обёрнут тем же тегом, что и where)
+function xml_object:insertFromXMLString(s, where, pos, useRootNode)
+	where = where or root_el(self.xml_table)
+	local nodes = parse(s).kids
+	if useRootNode then
+		for _, n in ipairs(nodes) do
+			if n.type == "element" then
+				nodes = n.kids
+				break
+			end
+		end
+	end
+	local list = {}
+	for _, n in ipairs(nodes) do
+		if n.type ~= "pi" then list[#list + 1] = n end
+	end
+	return attach(where, list, pos)
+end
+
+local function read_config(path)
+	path = sgsub(path, "/", "\\")
+	local text = mobile_read_file and mobile_read_file("$game_config$", path)
+	assert(text, "[dxml] can't find file " .. path)
+	return text
+end
+
+function xml_object:insertFromXMLFile(path, where, pos, useRootNode)
+	return self:insertFromXMLString(read_config(path), where, pos, useRootNode)
+end
+
+-- Слияние: элементы фрагмента с тем же именем и id/name, что уже есть, дополняют его атрибутами и детьми.
+local function merge_into(self, target, nodes)
+	for _, n in ipairs(nodes) do
+		if n.type == "element" then
+			local key = n.attr.id and "id" or n.attr.name and "name" or nil
+			local same
+			for _, k in ipairs(target.kids) do
+				if k.type == "element" and k.name == n.name and (not key or k.attr[key] == n.attr[key]) then
+					same = k
+					break
+				end
+			end
+			if same and key then
+				for i = 1, #n.attr do set_attr(same, n.attr[i].name, n.attr[i].value) end
+				merge_into(self, same, n.kids)
+			else
+				attach(target, { n })
+			end
+		end
+	end
+end
+
+-- На ПК слияние пока ничего не делает — моды рассчитаны на это (20.11: прежнее настоящее слияние давало у нас другой
+-- результат, чем у автора мода)
+function xml_object:mergeFromXMLString(s)
+end
+
+function xml_object:mergeFromXMLFile(path)
+	self:mergeFromXMLString(read_config(path))
+end
+
+-- Диалог в список actor_dialog персонажа (specific_character): character_id — id персонажа
+function xml_object:insertActorDialog(character_id, dialog_line, pos)
+	for _, ch in ipairs(self:query("specific_character[id=" .. character_id .. "]")) do
+		local d = new_el("actor_dialog", ch)
+		self:setText(d, dialog_line)
+		local last
+		for i, k in ipairs(ch.kids) do
+			if k.type == "element" and k.name == "actor_dialog" then last = i end
+		end
+		attach(ch, { d }, pos or (last and last + 1) or nil)
+	end
+end
+
+function xml_object:getDOM() return self.xml_table end
+function xml_object:dump() return to_string(self.xml_table) end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Подписка модов: свои списки, а не таблицы axr_main — события on_xml_read в базовой игре нет
+------------------------------------------------------------------------------------------------------------------------
+local lists = { on_xml_read = handlers, on_specific_character_init = char_init,
+	on_specific_character_dialog_list = char_dialogs }
+
+local function add_handler(list, f)
+	for i = 1, #list do
+		if list[i] == f then return end
+	end
+	list[#list + 1] = f
+end
+
+local function call(f, name, ...)
+	if type(f) == "function" then return f(...) end
+	if type(f) == "table" and f[name] then return f[name](f, ...) end
+end
+
+local function wrap_register()
+	local reg, unreg = _G.RegisterScriptCallback, _G.UnregisterScriptCallback
+	if _G.__dxml_wrapped then return end
+	_G.__dxml_wrapped = true
+	_G.RegisterScriptCallback = function(name, f, ...)
+		local l = lists[name]
+		if l then return add_handler(l, f) end
+		if reg then return reg(name, f, ...) end
+	end
+	_G.UnregisterScriptCallback = function(name, f, ...)
+		local l = lists[name]
+		if l then
+			for i = #l, 1, -1 do
+				if l[i] == f then tremove(l, i) end
+			end
+			return
+		end
+		if unreg then return unreg(name, f, ...) end
+	end
+end
+
+-- Сценарии modxml_*.script из корня папки scripts — по имени, у каждого on_xml_read()
+local function load_mods()
+	local fs = getFS()
+	local list = fs and fs:file_list_open_ex("$game_scripts$", bit_or(FS.FS_ListFiles, FS.FS_RootOnly), "modxml_*.script")
+	if not list then return end
+	local names = {}
+	for i = 0, list:Size() - 1 do
+		names[#names + 1] = slower(sgsub(list:GetAt(i):NameShort(), "%.script$", ""))
+	end
+	table.sort(names)
+	for _, name in ipairs(names) do
+		local m = _G[name]
+		if m and m.on_xml_read then
+			local ok, err = pcall(m.on_xml_read)
+			if not ok then log("! %s.on_xml_read: %s", name, tostring(err)) end
+		end
+	end
+end
+
+local function init()
+	if loaded then return end
+	loaded = true
+	wrap_register()
+	local ok, err = pcall(load_mods)
+	if not ok then log("! load_mods: %s", tostring(err)) end
+	log("ready: %d handlers", #handlers)
+end
+
+local function skip(name)
+	if sfind(name, "^text\\") and not (sfind(name, "^text\\rus\\") or sfind(name, "^text\\eng\\")) then return true end
+	return name == "gameplay\\character_desc_general.xml"
+end
+
+-- Вызов из движка. nil — оставить текст как есть.
+function COnXmlRead(xml_file_name, xml_string)
+	init()
+	if #handlers == 0 or skip(xml_file_name) then return nil end
+	if cache[xml_file_name] then return cache[xml_file_name] end
+	local ok, doc = pcall(parse, xml_string)
+	if not ok then
+		log("! can't parse %s: %s", xml_file_name, tostring(doc))
+		return nil
+	end
+	-- 20.11: файл, который ни один мод не поменял, движку отдаётся как был (nil), а не пересобранным: иначе «починенный»
+	-- разбором файл игры (лишняя кавычка в info_jupiter.xml — движок читает его только до неё) приносил лишние сведения,
+	-- и игра падала при запуске в init_game_globals
+	local before = to_string(doc)
+	local obj = setmetatable({ xml_table = doc, xml_file_name = xml_file_name }, xml_object)
+	local flags = { cache = false }
+	for _, f in ipairs(handlers) do
+		local okc, err = pcall(call, f, "on_xml_read", xml_file_name, obj, flags)
+		if not okc then log("! on_xml_read (%s): %s", xml_file_name, tostring(err)) end
+	end
+	local res = to_string(doc)
+	if res == before then return nil end
+	if flags.cache then cache[xml_file_name] = res end
+	return res
+end
+
+-- Для модов, которые ждут глобальную функцию движка ПК
+_G.COnXmlRead = COnXmlRead
+
+-- Персонажи (specific_character): пока движок их не вызывает — оставлены для модов, что зовут их сами
+function CSpecificCharacterInit(character_id, data)
+	for _, f in ipairs(char_init) do pcall(call, f, "on_specific_character_init", character_id, data) end
+	return data
+end
+
+function CSpecificCharacterDialogList(character_id, dialog_list)
+	for _, f in ipairs(char_dialogs) do pcall(call, f, "on_specific_character_dialog_list", character_id, dialog_list) end
+	return dialog_list
+end
+
+-- Для проверки разбора без игры
+_parse, _to_string, _query = parse, to_string, query

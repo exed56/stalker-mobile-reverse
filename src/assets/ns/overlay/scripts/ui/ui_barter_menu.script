@@ -1,0 +1,1116 @@
+local barter_items = ui_barter_menu_data.barter_items
+local barter_menu = ui_barter_menu_data.barter_menu
+
+local translate = game.translate_string
+
+----------------------------------------
+----- Наименования
+----------------------------------------
+
+local barter_translate_table = --
+{
+    ["ammo"] = "barter_cat_ammo",
+    ["artefact"] = "barter_cat_artefact",
+    ["weapons"] = "barter_cat_weapons",
+    ["submachine_guns"] = "barter_cat_submachine_guns",
+    ["rifles"] = "barter_cat_rifles",
+    ["addons"] = "barter_cat_addons",
+    ["grenade"] = "barter_cat_grenade",
+    ["ammo_gauss"] = "barter_cat_ammo_gauss",
+    ["ammo_vog"] = "barter_cat_ammo_vog",
+    ["ammo_12x70"] = "barter_cat_ammo_12x70",
+    ["ammo_5.45x39"] = "barter_cat_ammo_5.45x39",
+    ["ammo_5.56x45"] = "barter_cat_ammo_5.56x45",
+    ["ammo_7.62x39"] = "barter_cat_ammo_7.62x39",
+    ["ammo_7.62x54"] = "barter_cat_ammo_7.62x54",
+    ["ammo_7.62x51"] = "barter_cat_ammo_7.62x51",
+    ["ammo_9x39"] = "barter_cat_ammo_9x39",
+    ["ammo_9x19"] = "barter_cat_ammo_9x19",
+    ["ammo_7.62x25"] = "barter_cat_ammo_7.62x25",
+    ["ammo_7.92x57"] = "barter_cat_ammo_7.92x57",
+    ["ammo_12.7"] = "barter_cat_ammo_12.7",
+    ["mags"] = "barter_cat_mags",
+    ["outfit"] = "barter_cat_outfit",
+    ["heavy_outfit"] = "barter_cat_heavy_outfit",
+    ["helmet"] = "barter_cat_helmet",
+    ["ingridients"] = "barter_cat_ingridients",
+    ["food"] = "barter_cat_food",
+    ["medic"] = "barter_cat_medic",
+    ["remkit"] = "barter_cat_remkit",
+    ["mutant_parts"] = "barter_cat_mutant_parts",
+    ["others"] = "barter_cat_others"
+}
+
+local oScreen                = {}
+
+local oItemList              = nil
+
+local cItemState             = nil
+local sCurrItemIndex         = nil
+local sCurrBrtItemIndex      = nil
+
+oBarter                      = nil
+
+local mItemsMenu             = { mPrefOpened = "-", mPrefClosed = "+" }
+local cBarterParams          = { gs = nil, ts = nil, g = 0, t = 0 }
+local sort_mode              = "name" -- "name", "count", "ratio"
+local sort_ascending         = true
+
+local function round(num)
+    local result
+
+    if num > 100 then
+        result = math.floor(num * 0.1 + 0.5) / 0.1
+    else
+        if num <= 10 then
+            result = math.floor(num)
+        else
+            result = math.floor((num + 2.5) / 5) * 5
+        end
+    end
+
+    return result
+end
+
+local function get_actor_ammo_units(section)
+    local total = 0
+    db.actor:iterate_inventory(function(dummy, item)
+        if item and item:section() == section then
+            total = total + (item:get_current_ammo() or 0)
+        end
+    end)
+    return total
+end
+
+local function delete_actor_ammo_units(section, need_units)
+    if need_units <= 0 then
+        return true
+    end
+
+    local ammo_items = {}
+
+    db.actor:iterate_inventory(function(dummy, item)
+        if item and item:section() == section then
+            table.insert(ammo_items, item)
+        end
+    end)
+
+    -- Сначала неполные пачки, потом полные
+    table.sort(ammo_items, function(a, b)
+        return (a:get_current_ammo() or 0) < (b:get_current_ammo() or 0)
+    end)
+
+    local left = need_units
+
+    for _, item in ipairs(ammo_items) do
+        if left <= 0 then
+            break
+        end
+
+        local curr = item:get_current_ammo() or 0
+        if curr <= 0 then
+            -- skip
+        elseif curr <= left then
+            amk_utils.delete_item_count(section, 1)
+            left = left - curr
+        else
+            item:set_ammo_box_curr(curr - left)
+            left = 0
+        end
+    end
+
+    return left <= 0
+end
+
+local function get_eligible_item_count(section, min_condition)
+    local total = 0
+    db.actor:iterate_inventory(function(dummy, item)
+        if item and item:section() == section
+            and (not min_condition or item:condition() >= min_condition)
+            and g_alife:object(item:id())
+        then
+            total = total + 1
+        end
+    end)
+    return total
+end
+
+local function calculate(sItemSect, oSect, trader, oSectNum)
+    local trader_factor = 1
+    if ui_barter_menu_data.trader_factors[trader] then
+        trader_factor = ui_barter_menu_data.trader_factors[trader]
+    end
+
+    if not oSectNum then oSectNum = 1 end
+
+    local cost, box_size, oSect_cost = get_float(sItemSect, "cost"), get_float(sItemSect, "box_size"), get_float(oSect, "cost")
+    local count = oSect_cost * box_size * trader_factor * oSectNum / cost
+
+    return round(count)
+end
+
+local function apply_trader_factor(count, trader, target_section)
+    if not target_section or not string.find(target_section, "^ammo_") then
+        return round(count or 0)
+    end
+
+    local trader_factor = 1
+    if ui_barter_menu_data.trader_factors[trader] then
+        trader_factor = ui_barter_menu_data.trader_factors[trader]
+    end
+
+    return round((count or 0) * trader_factor)
+end
+
+--///////////////////////////
+class "spawn_item" (CUIListItemEx)
+function spawn_item:__init()
+    super()
+    self:SetWndRect(0, 0, 250, 18)
+
+    self.itm = CUIStatic()
+    self.itm:SetAutoDelete(true)
+    self:AttachChild(self.itm)
+    self.itm:SetWndRect(0, 0, 180, 18)
+    self.itm:SetText("item_name")
+    self.itm:SetVTextAlign(CGameFont.valCenter)
+    self.itm:SetFont(GetFontLetterica18Russian())
+    self.itm:ClipperOn()
+
+    self.sct = CUIStatic()
+    self.sct:SetAutoDelete(true)
+    self.sct:Show(false)
+    self:AttachChild(self.sct)
+end
+
+--///////////////////////////
+class "spawn_barter_item" (CUIListItemEx)
+function spawn_barter_item:__init(xml)
+    super()
+    self:SetWndRect(0, 0, 300, 16)
+
+    self.itm = CUIStatic()
+    self.itm:SetAutoDelete(true)
+    self:AttachChild(self.itm)
+    self.itm:SetWndRect(2, 0, 180, 16)
+    self.itm:SetText("item_name")
+    self.itm:SetVTextAlign(CGameFont.valCenter)
+    self.itm:SetTextX(2)
+    self.itm:SetFont(GetFontLetterica16Russian())
+
+    self.cnt = xml:InitStatic("bart_item:cnt", self)
+    self.cnt:SetAutoDelete(true)
+    self.cnt:SetVTextAlign(CGameFont.valCenter)
+
+    self.rel = xml:InitStatic("bart_item:relation", self)
+    self.rel:SetAutoDelete(true)
+    self.rel:SetVTextAlign(CGameFont.valCenter)
+
+    self.sct = CUIStatic()
+    self.sct:SetAutoDelete(true)
+    self.sct:Show(false)
+    self:AttachChild(self.sct)
+    self.sct:SetWndRect(210, 0, 0, 16)
+
+    self.gn = CUIStatic()
+    self.gn:SetAutoDelete(true)
+    self.gn:Show(false)
+    self:AttachChild(self.gn)
+    self.gn:SetWndRect(260, 0, 0, 16)
+
+    self.tn = CUIStatic()
+    self.tn:SetAutoDelete(true)
+    self.tn:Show(false)
+    self:AttachChild(self.tn)
+    self.tn:SetWndRect(260, 0, 0, 16)
+
+    self.itm_t = CUIStatic()
+    self.itm_t:SetAutoDelete(true)
+    self.itm_t:Show(false)
+    self.itm_t:ClipperOn(true)
+    self:AttachChild(self.itm_t)
+    self.itm_t:SetWndRect(260, 0, 0, 16)
+end
+
+--///////////////////////////
+
+--///////////////////////////
+class "barter" (CUIScriptWnd)
+function barter:__init(first_speaker, second_speaker)
+    super()
+    self.CanBlockWeapon = true
+    self:SetFont(GetFontMedium())
+
+    self.first_speaker = first_speaker
+    self.second_speaker = second_speaker
+
+    self.trader_name = self.first_speaker:name()
+    if self.first_speaker.profile_name and isFunction(self.first_speaker.profile_name) then
+        local profile = self.first_speaker:profile_name()
+        if profile and barter_menu[profile] then
+            self.trader_name = profile
+        end
+    end
+    self:InitControls()
+    self:InitCallBacks()
+end
+
+--///////////////////////////
+function barter:__finalize()
+end
+
+--///////////////////////////
+function barter:InitControls()
+    self:SetAutoDelete(true)
+    self:Init(20, 20, 645, 460)
+
+    --------------------------------
+    -----MAIN FRAME WINDOW
+    --------------------------------
+
+    self.xml = CScriptXmlInit()
+    self.xml:ParseFile("ui_barter_menu.xml")
+
+    self.main_frame = self.xml:InitStatic("background", self)
+    self.main_frame:SetAutoDelete(true)
+
+    --------------------------------
+    -----FRAMES
+    --------------------------------
+    self.menu_frame = self.xml:InitFrame("menu_frame", self)
+    self.menu_frame:SetAutoDelete(true)
+
+    local menu_frame_caption = self.xml:InitStatic("menu_frame:caption", self.menu_frame)
+    menu_frame_caption:SetAutoDelete(true)
+
+    ---------------------------------
+    self.bart_frame = self.xml:InitFrame("bart_frame", self)
+    self.bart_frame:SetAutoDelete(true)
+
+    local bart_frame_caption = self.xml:InitStatic("bart_frame:caption", self.bart_frame)
+    bart_frame_caption:SetAutoDelete(true)
+
+    local bart_frame_item_name = self.xml:InitStatic("bart_frame:item_name", self.bart_frame)
+    bart_frame_item_name:SetAutoDelete(true)
+
+    local bart_frame_item_cnt = self.xml:InitStatic("bart_frame:item_inv_cnt", self.bart_frame)
+    bart_frame_item_cnt:SetAutoDelete(true)
+
+    local bart_frame_item_relation = self.xml:InitStatic("bart_frame:item_relation", self.bart_frame)
+    bart_frame_item_relation:SetAutoDelete(true)
+
+    --------------------------------
+    -----MAIN MENU ITEMS LIST
+    --------------------------------
+    self.oItemsMenuList = CUIListWnd()
+    self.oItemsMenuList:SetAutoDelete(true)
+    self.oItemsMenuList:SetWindowName("itm_list")
+    self.oItemsMenuList:SetItemHeight(18)
+    self.oItemsMenuList:Init(8, 25, 250, 323)
+    self.oItemsMenuList:EnableScrollBar(true)
+    self.oItemsMenuList:ShowSelectedItem(true)
+    self:Register(self.oItemsMenuList)
+    self.menu_frame:AttachChild(self.oItemsMenuList)
+
+    --------------------------------
+    -----BARTER MENU ITEMS LIST
+    --------------------------------
+    self.oBrtItemsMenuList = self.xml:InitList("bart_list", self.bart_frame)
+    self.oBrtItemsMenuList:SetAutoDelete(true)
+    self.oBrtItemsMenuList:ShowSelectedItem(true)
+    self.oBrtItemsMenuList:EnableScrollBar(true)
+    self:Register(self.oBrtItemsMenuList, "brt_itm_list")
+
+    --------------------------------
+    -----SORT HEADERS (clickable)
+    --------------------------------
+    self.header_name = self.xml:InitStatic("bart_frame:item_name", self.bart_frame)
+    self.header_name:SetAutoDelete(true)
+    self:Register(self.header_name, "header_name")
+
+    self.header_count = self.xml:InitStatic("bart_frame:item_inv_cnt", self.bart_frame)
+    self.header_count:SetAutoDelete(true)
+    self:Register(self.header_count, "header_count")
+
+    self.header_ratio = self.xml:InitStatic("bart_frame:item_relation", self.bart_frame)
+    self.header_ratio:SetAutoDelete(true)
+    self:Register(self.header_ratio, "header_ratio")
+
+    --------------------------------
+    -----RESULT STRING
+    --------------------------------
+    self.result_str = self.xml:InitStatic("result_str", self.main_frame)
+    self.result_str:SetAutoDelete(true)
+
+    --------------------------------
+    -----BUTTONS
+    --------------------------------
+    self.oBtnOk = self.xml:Init3tButton("btn_ok", self.main_frame)
+    self.oBtnOk:Enable(false)
+    self:Register(self.oBtnOk, "btn_ok")
+
+    self.oBtnCancel = self.xml:Init3tButton("btn_cancel", self.main_frame)
+    self.oBtnCancel:Enable(true)
+    self:Register(self.oBtnCancel, "btn_cancel")
+    --------------------------------
+
+    oItemList = barter_menu[self.trader_name]
+    if not oItemList then return end
+
+    cItemState = {}
+    sCurrItemIndex = -1
+    sCurrBrtItemIndex = -1
+
+    self:CreateItemsMenu(oItemList, nil, 0)
+    self:UpdateItemsMenu(oItemList, 0)
+
+    self:UpdateActorItems()
+
+    self:UpdateSortIndicators()
+
+    self.tooltip = ui_inv_descr.CUIDescriptionWnd(self)
+end
+
+local last_section = nil
+
+function barter:UpdateTooltip(section, side)
+    if section then
+        last_section = section
+        --log1("tooltip add="..section)
+    else
+        last_section = nil
+        --log1("tooltip removed")
+
+        self.tooltip:HideDescription()
+    end
+end
+
+function barter:Update()
+    CUIScriptWnd.Update(self)
+
+    if last_section then
+        if (GetControl() or ns_touch_hold()) and not self.tooltip.showed then -- порт: на телефоне нет Ctrl — подсказка, пока палец держит строку
+            local info =
+            {
+                section = last_section,
+                show_icon = true
+            }
+            self.tooltip:ShowCustom(info)
+            --log1("self.tooltip:ShowCustom")
+        elseif not (GetControl() or ns_touch_hold()) and self.tooltip.showed then
+            self.tooltip:HideDescription()
+            --log1("self.tooltip:HideDescription")
+        elseif self.tooltip.showed then
+            self.tooltip:UpdatePosition()
+        end
+    end
+end
+
+function barter:UpdateActorItems()
+    local items = {}
+    db.actor:iterate_inventory(function(dummy, obj)
+        local sect = obj:section()
+        if string.find(sect, "^ammo_") then
+            items[sect] = (items[sect] or 0) + (obj:get_current_ammo() or 0)
+        else
+            items[sect] = (items[sect] or 0) + 1
+        end
+    end)
+    self.actor_items = items
+end
+
+--///////////////////////////
+function barter:InitCallBacks()
+    self:AddCallback("itm_list", ui_events.LIST_ITEM_CLICKED, self.OnListItemClicked, self)
+    self:AddCallback("brt_itm_list", ui_events.LIST_ITEM_CLICKED, self.OnListBarterItemClicked, self)
+    self:AddCallback("brt_itm_list", ui_events.WINDOW_LBUTTON_DB_CLICK, self.OnListBarterItemDbClicked, self)
+
+    self:AddCallback("btn_ok", ui_events.BUTTON_CLICKED, self.OnButtonOkClicked, self)
+    self:AddCallback("btn_cancel", ui_events.BUTTON_CLICKED, self.on_quit, self)
+
+    -- Sort callbacks on headers
+    self:AddCallback("header_name", ui_events.WINDOW_LBUTTON_DOWN, self.OnSortByName, self)
+    self:AddCallback("header_count", ui_events.WINDOW_LBUTTON_DOWN, self.OnSortByCount, self)
+    self:AddCallback("header_ratio", ui_events.WINDOW_LBUTTON_DOWN, self.OnSortByRatio, self)
+end
+
+--///////////////////////////
+function barter:ClearItemsMenu()
+    if self.oItemsMenuList:GetSize() ~= 0 then
+        self.oItemsMenuList:RemoveAll()
+    end
+end
+
+--///////////////////////////
+function barter:CreateItemsMenu(tbl, sItemSect, lv)
+    if lv == nil then lv = 0 end
+    local oTopItemSect = nil
+
+    for i = 1, #tbl do
+        local oItem = tbl[i]
+        if isString(oItem) then
+            cItemState[oItem] = {}
+            cItemState[oItem].lv = lv
+            cItemState[oItem].st = 0
+            cItemState[oItem].top = 0
+
+            if sItemSect and cItemState[sItemSect] then
+                cItemState[sItemSect].top = 1
+            end
+
+            oTopItemSect = oItem
+        else
+            self:CreateItemsMenu(oItem, oTopItemSect, (lv + 1))
+            oTopItemSect = nil
+        end
+    end
+end
+
+--///////////////////////////
+function barter:UpdateItemsMenu(tbl, lv)
+    local out_menu = 0
+
+    for i = 1, #tbl do
+        local oItem = tbl[i]
+        if isTable(oItem) then
+            if out_menu == 1 then
+                self:UpdateItemsMenu(oItem, (lv + 1))
+                out_menu = 0
+            end
+        else
+            local sItemSect = oItem
+            local sPref     = ""
+
+            local sItemName = self:Translate(sItemSect)
+
+            local _itm      = spawn_item()
+
+            _itm.itm:SetText(sItemName)
+            _itm.sct:SetText(sItemSect)
+
+            local iTemState = cItemState[sItemSect]
+
+            _itm.itm:SetTextX(12 --[[* iTemState.lv]])
+
+            if iTemState.top == 1 then
+                _itm.itm:SetTextColor(255, 238, (123 + iTemState.lv * 15), 26 + iTemState.lv * 15)
+                if iTemState.lv > 0 then
+                    _itm.itm:SetFont(GetFontLetterica16Russian())
+                end
+            else
+                self:Register(_itm, "spawn_item_" .. sItemSect)
+                self:AddCallback(
+                    "spawn_item_" .. sItemSect, ui_events.STATIC_FOCUS_RECEIVED,
+                    function()
+                        self:UpdateTooltip(sItemSect, 1)
+                    end
+                )
+                self:AddCallback(
+                    "spawn_item_" .. sItemSect, ui_events.STATIC_FOCUS_LOST,
+                    function()
+                        self:UpdateTooltip(nil, 1)
+                    end
+                )
+
+                _itm.itm:SetFont(GetFontLetterica16Russian())
+                _itm.itm:SetTextColor(255, 216, 186, 140)
+            end
+
+            self.oItemsMenuList:AddItem(_itm)
+
+            if (iTemState.top == 1) --[[and (iTemState.st == 1)]] then
+                out_menu = 1
+            end
+        end
+    end
+end
+
+--///////////////////////////
+function barter:OnListItemClicked()
+    if self.oItemsMenuList:GetSize() == 0 then return end
+
+    local nItemIndex = self.oItemsMenuList:GetSelectedItem()
+
+    if nItemIndex == -1 then return end
+
+    local oItem = self.oItemsMenuList:GetItem(nItemIndex)
+    local oSect = oItem.sct:GetText()
+
+    if not cItemState[oSect] then return end
+
+    if cItemState[oSect].top == 1 then
+    else
+        if sCurrItemIndex == nItemIndex then return end
+
+        sCurrItemIndex = nItemIndex
+        sCurrBrtItemIndex = -1
+        self.result_str:SetTextColor(255, 255, 255, 182)
+        self.result_str:SetText("...")
+
+        self.oBtnOk:Enable(false)
+        self.oBrtItemsMenuList:SetSelectedItem(-1)
+        self:OnListChildItemClicked(oSect)
+    end
+end
+
+--///////////////////////////
+function barter:OnListChildItemClicked(sItemSect)
+    local sItemDescText = ""
+
+    if iniSectionExistSimple(sItemSect) then
+        self:UpdateBarterItemsMenu(sItemSect)
+    end
+end
+
+--///////////////////////////
+function barter:SortBarterItems(items_data)
+    local sort_func
+
+    if sort_mode == "name" then
+        sort_func = function(a, b)
+            local name_a = self:Translate(a.section)
+            local name_b = self:Translate(b.section)
+            if sort_ascending then
+                return name_a < name_b
+            else
+                return name_a > name_b
+            end
+        end
+    elseif sort_mode == "count" then
+        sort_func = function(a, b)
+            local count_a = self.actor_items[a.section] or 0
+            local count_b = self.actor_items[b.section] or 0
+            if sort_ascending then
+                return count_a < count_b
+            else
+                return count_a > count_b
+            end
+        end
+    elseif sort_mode == "ratio" then
+        sort_func = function(a, b)
+            local ratio_a = a.data.t / a.data.g
+            local ratio_b = b.data.t / b.data.g
+            if sort_ascending then
+                return ratio_a < ratio_b
+            else
+                return ratio_a > ratio_b
+            end
+        end
+    end
+
+    table.sort(items_data, sort_func)
+    
+    return items_data
+end
+
+--///////////////////////////
+function barter:OnSortByName()
+    if sort_mode == "name" then
+        sort_ascending = not sort_ascending
+    else
+        sort_mode = "name"
+        sort_ascending = true
+    end
+    self:RefreshBarterList()
+    self:UpdateSortIndicators()
+end
+
+--///////////////////////////
+function barter:OnSortByCount()
+    if sort_mode == "count" then
+        sort_ascending = not sort_ascending
+    else
+        sort_mode = "count"
+        sort_ascending = true
+    end
+    self:RefreshBarterList()
+    self:UpdateSortIndicators()
+end
+
+--///////////////////////////
+function barter:OnSortByRatio()
+    if sort_mode == "ratio" then
+        sort_ascending = not sort_ascending
+    else
+        sort_mode = "ratio"
+        sort_ascending = true
+    end
+    self:RefreshBarterList()
+    self:UpdateSortIndicators()
+end
+
+--///////////////////////////
+function barter:UpdateSortIndicators()
+    -- Индикация сортировки отключена, чтобы не ломать текстуры заголовков
+    -- Сортировка работает прозрачно для пользователя
+end
+
+--///////////////////////////
+function barter:RefreshBarterList()
+    if sCurrItemIndex == -1 then
+        return
+    end
+
+    local oItem = self.oItemsMenuList:GetItem(sCurrItemIndex)
+    if not oItem then
+        return
+    end
+
+    local oSect = oItem.sct:GetText()
+    if not cItemState[oSect] then
+        return
+    end
+
+    self:UpdateBarterItemsMenu(oSect)
+end
+
+--///////////////////////////
+function barter:UpdateBarterItemsMenu(sItemSect)
+    if self.oBrtItemsMenuList:GetSize() ~= 0 then
+        self.oBrtItemsMenuList:RemoveAll()
+    end
+
+    if not barter_items[self.trader_name] then return end
+
+    local oBarterItems = barter_items[self.trader_name][sItemSect]
+    if not oBarterItems then return end
+
+    -- Собираем данные для сортировки
+    local items_data = {}
+    for oSect, v in pairs(oBarterItems) do
+        if v.t and v.g then
+            table.insert(items_data, {section = oSect, data = v})
+        end
+    end
+
+    -- Сортируем данные
+    items_data = self:SortBarterItems(items_data)
+
+    -- Создаём элементы списка
+    for _, item_info in ipairs(items_data) do
+        local oSect = item_info.section
+        local v = item_info.data
+        local shown_t = apply_trader_factor(v.t, self.trader_name, sItemSect)
+
+        local _itm = spawn_barter_item(self.xml)
+
+            _itm:SetText(self:Translate(oSect))
+            _itm:SetTextColor(0, 0, 0, 0)
+            _itm:EnableTextHighlighting(false)
+
+            _itm.itm:SetText(self:Translate(oSect))
+            _itm.itm:SetTextColor(255, 216, 186, 140)
+
+            _itm_rel_str = "%c[255,0,255,255]" .. shown_t .. translate("barter_ratio_for") .. "%c[255,0,255,255]" .. v.g
+            _itm.rel:SetText(_itm_rel_str)
+
+            _itm.cnt:SetText("x%c[255,0,255,255]" .. (self.actor_items[oSect] or 0) .. "%c[default]")
+            _itm.sct:SetText(oSect)
+
+            _itm.gn:SetText(v.g)
+            _itm.tn:SetText(shown_t)
+
+            _itm.itm_t:SetText(sItemSect)
+
+            self:Register(_itm, "spawn_barter_item" .. oSect)
+            self:AddCallback(
+                "spawn_barter_item" .. oSect, ui_events.STATIC_FOCUS_RECEIVED,
+                function()
+                    self:UpdateTooltip(oSect, 2)
+                end
+            )
+            self:AddCallback(
+                "spawn_barter_item" .. oSect, ui_events.STATIC_FOCUS_LOST,
+                function()
+                    self:UpdateTooltip(nil, 2)
+                end
+            )
+
+            self.oBrtItemsMenuList:AddItem(_itm)
+    end
+end
+
+--///////////////////////////
+function barter:OnListBarterItemClicked()
+    if self.skip_control_barter_click then
+        self.skip_control_barter_click = nil
+        self.last_control_barter_click = nil
+        return
+    end
+
+    self.last_control_barter_click = nil
+    if self.oBrtItemsMenuList:GetSize() == 0 then return end
+
+    local nItemIndex = self.oBrtItemsMenuList:GetSelectedItem()
+    if nItemIndex == -1 then return end
+    local oItem  = self.oBrtItemsMenuList:GetItem(nItemIndex)
+
+    local oSect  = oItem.sct:GetText()
+    local oTSect = oItem.itm_t:GetText()
+
+    sCurrBrtItemIndex = nItemIndex
+
+    local oGNum       = oItem.gn:GetText()
+    local oTNum       = oItem.tn:GetText()
+
+    cBarterParams.gs  = oSect
+    cBarterParams.ts  = oTSect
+    cBarterParams.g   = tonumber(oGNum)
+    cBarterParams.t   = tonumber(oTNum)
+
+    if cBarterParams.g ~= 0 and cBarterParams.t ~= 0 then
+        self.oBtnOk:Enable(true)
+        if GetShift() and iniSectionExistSimple(cBarterParams.gs)
+            and clsid_utils():is_artefact(sys_ini:r_clsid(cBarterParams.gs, "class"))
+        then
+            self.last_control_barter_click = true
+            self:OnButtonOkClicked(true)
+        end
+    else
+        self.oBtnOk:Enable(false)
+        self.oBrtItemsMenuList:SetSelectedItem(-1)
+    end
+end
+
+--///////////////////////////
+function barter:OnListBarterItemDbClicked()
+    if GetShift() or self.last_control_barter_click then
+        self.skip_control_barter_click = true
+    end
+end
+
+--///////////////////////////
+function barter:OnButtonOkClicked(exchange_all)
+    if not iniSectionExistSimple(cBarterParams.gs) then
+        self.result_str:SetText(translate("barter_err_section"))
+        return
+    end
+
+    local exchange_count = 1
+    if exchange_all then
+        exchange_count = math.floor(get_eligible_item_count(cBarterParams.gs, 0.75) / cBarterParams.g)
+        if exchange_count < 1 then exchange_count = 1 end
+    end
+
+    local give_count = cBarterParams.g * exchange_count
+    local take_count = cBarterParams.t * exchange_count
+
+    -- ВАЖНО: ammo проверяем поштучно и ДО inventory_search
+    if string.find(cBarterParams.gs, "^ammo_") then
+        local available_ammo = get_actor_ammo_units(cBarterParams.gs)
+
+        if available_ammo >= give_count and delete_actor_ammo_units(cBarterParams.gs, give_count) then
+            if string.find(cBarterParams.ts, "^ammo_") then
+                amk.spawn_ammo_in_inv(cBarterParams.ts, take_count, db.actor)
+            else
+                amk.spawn_item_in_inv(cBarterParams.ts, db.actor, take_count)
+            end
+
+            self.result_str:SetTextColor(255, 0, 255, 255)
+            self.result_str:SetText(translate("barter_item_received_prefix") .. "%c[255,0,255,255]" .. self:Translate(cBarterParams.ts) .. "(" .. take_count .. ")")
+
+            dsh.exec_on_update(
+                function()
+                    self:UpdateActorItems()
+
+                    local nItemIndex = self.oBrtItemsMenuList:GetSelectedItem()
+                    if nItemIndex == -1 then return end
+
+                    local oItem = self.oBrtItemsMenuList:GetItem(nItemIndex)
+                    oItem.cnt:SetText("x%c[255,0,255,255]" .. (self.actor_items[cBarterParams.gs] or 0) .. "%c[default]")
+                end
+            )
+        else
+            self.result_str:SetTextColor(255, 255, 0, 0)
+            self.result_str:SetText(translate("barter_err_not_enough_ammo"))
+        end
+
+        return
+    end
+
+    -- Для НЕ ammo оставляем старую логику
+    if amk_utils.inventory_search(cBarterParams.gs, give_count) == true then
+        if amk_utils.check_item_count(cBarterParams.gs, give_count, 0.75) == 1 then
+            if not amk_utils.delete_item_count(cBarterParams.gs, give_count, 0.75, true) then
+                self.result_str:SetTextColor(255, 255, 0, 0)
+                self.result_str:SetText(translate("barter_err_not_enough_items"))
+                return
+            end
+
+            if string.find(cBarterParams.ts, "^ammo_") then
+                amk.spawn_ammo_in_inv(cBarterParams.ts, take_count, db.actor)
+            else
+                amk.spawn_item_in_inv(cBarterParams.ts, db.actor, take_count)
+            end
+
+            self.result_str:SetTextColor(255, 0, 255, 255)
+            self.result_str:SetText(translate("barter_item_received_prefix") .. "%c[255,0,255,255]" .. self:Translate(cBarterParams.ts) .. "(" .. take_count .. ")")
+
+            dsh.exec_on_update(
+                function()
+                    self:UpdateActorItems()
+
+                    local nItemIndex = self.oBrtItemsMenuList:GetSelectedItem()
+                    if nItemIndex == -1 then return end
+
+                    local oItem = self.oBrtItemsMenuList:GetItem(nItemIndex)
+                    oItem.cnt:SetText("x%c[255,0,255,255]" .. (self.actor_items[cBarterParams.gs] or 0) .. "%c[default]")
+                end
+            )
+        else
+            self.result_str:SetTextColor(255, 255, 0, 0)
+            self.result_str:SetText(translate("barter_err_items_damaged"))
+        end
+    else
+        self.result_str:SetTextColor(255, 255, 0, 0)
+        self.result_str:SetText(translate("barter_err_not_enough_items"))
+    end
+end
+
+--///////////////////////////
+function barter:Translate(item)
+    local sItemNameShort = ""
+    if iniSectionExistSimple(item) then
+        sItemNameShort = get_inv_name(item)
+    else
+        sItemNameShort = barter_translate_table[item] and translate(barter_translate_table[item]) or item
+    end
+    return sItemNameShort
+    --return barter_translate_table[ item ] or item
+end
+
+--///////////////////////////
+function barter:OnMouse(x, y, action)
+    CUIScriptWnd.OnMouse(self, x, y, action)
+
+    if action == ui_events.WINDOW_LBUTTON_DOWN then
+        -- Получаем позицию самого окна barter на экране
+        local wnd_pos = self:GetWndPos()
+
+        -- Переводим координаты клика из экранных в локальные координаты окна
+        local local_x = x - wnd_pos.x
+        local local_y = y - wnd_pos.y
+
+        -- Получаем позицию bart_frame относительно окна barter
+        local frame_pos = self.bart_frame:GetWndPos()
+
+        -- Получаем позиции заголовков относительно bart_frame
+        local name_pos = self.header_name:GetWndPos()
+        local name_size = self.header_name:GetWndSize()
+
+        -- Абсолютные координаты заголовка относительно окна barter
+        local abs_name_x = frame_pos.x + name_pos.x
+        local abs_name_y = frame_pos.y + name_pos.y
+
+        if local_x >= abs_name_x and local_x <= abs_name_x + name_size.x and local_y >= abs_name_y and local_y <= abs_name_y + name_size.y then
+            self:OnSortByName()
+            return true
+        end
+
+        local count_pos = self.header_count:GetWndPos()
+        local count_size = self.header_count:GetWndSize()
+        local abs_count_x = frame_pos.x + count_pos.x
+        local abs_count_y = frame_pos.y + count_pos.y
+
+        if local_x >= abs_count_x and local_x <= abs_count_x + count_size.x and local_y >= abs_count_y and local_y <= abs_count_y + count_size.y then
+            self:OnSortByCount()
+            return true
+        end
+
+        local ratio_pos = self.header_ratio:GetWndPos()
+        local ratio_size = self.header_ratio:GetWndSize()
+        local abs_ratio_x = frame_pos.x + ratio_pos.x
+        local abs_ratio_y = frame_pos.y + ratio_pos.y
+
+        if local_x >= abs_ratio_x and local_x <= abs_ratio_x + ratio_size.x and local_y >= abs_ratio_y and local_y <= abs_ratio_y + ratio_size.y then
+            self:OnSortByRatio()
+            return true
+        end
+    end
+
+    return false
+end
+
+--///////////////////////////
+function barter:OnKeyboard(dik, keyboard_action)
+    CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+    if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+        if dik == DIK_keys.DIK_ESCAPE then
+            self:on_quit()
+        end
+    end
+    return true
+end
+
+--///////////////////////////
+function barter:on_quit()
+    self.tooltip:clean_up()
+    DesibleBarterMenu()
+    self:GetHolder():start_stop_menu(self, true)
+end
+
+--///////////////////////////
+function EnableBarterMenu(first_speaker, second_speaker)
+    oScreen = { r = 1, c = 1, w = g_dev.width, h = g_dev.height }
+    oScreen.r = oScreen.h / oScreen.w
+    oScreen.c = oScreen.r / (768 / 1024)
+
+    oBarter = barter(first_speaker, second_speaker)
+    level.start_stop_menu(oBarter, true)
+
+    --ui_barter_menu_new.show(first_speaker, second_speaker)
+end
+
+--///////////////////////////
+function DesibleBarterMenu()
+    oBarter = nil
+
+    oItemList = nil
+
+    cItemState = nil
+    sCurrItemIndex = nil
+    sCurrBrtItemIndex = nil
+
+    cBarterParams.gs = nil
+    cBarterParams.ts = nil
+
+    sort_mode = "name"
+    sort_ascending = true
+
+    oScreen = {}
+end
+
+local id_to_name =
+{
+    ["price_sidor"]            = "escape_trader",
+    ["price_kuznezov"]         = "esc_kuznetsov",
+    ["price_voron"]            = "amk_vitek_voron",
+    ["price_barman"]           = "bar_barman",
+    ["price_petrenko"]         = "bar_dolg_petrenko",
+    ["price_sakharov"]         = "yantar_ecolog_general",
+    ["price_scraga"]           = "mil_freedom_member0021",
+    ["price_sak"]              = "Sak",
+    ["price_sherstuk"]         = "sak_military_stalker",
+    ["price_doktor"]           = "for_vell",
+    ["price_maks"]             = "mil_freedom_member0018",
+    ["price_grib_marsh_xolod"] = "marsh_barman",
+    ["price_clear_scy_leader"] = "clear_scy_leader",
+    ["price_esc_akim"]         = "esc_akim",
+    ["price_adrenalin"]        = "agro_adrenalin",
+    ["price_jup_barman"]       = "jup_barman",
+    ["price_jup_bonesetter"]   = "jup_bonesetter",
+}
+
+local id_to_header =
+{
+    ["price_sidor"]            = "barter_header_price_sidor",
+    ["price_kuznezov"]         = "barter_header_price_kuznezov",
+    ["price_voron"]            = "barter_header_price_voron",
+    ["price_barman"]           = "barter_header_price_barman",
+    ["price_petrenko"]         = "barter_header_price_petrenko",
+    ["price_sakharov"]         = "barter_header_price_sakharov",
+    ["price_scraga"]           = "barter_header_price_scraga",
+    ["price_sak"]              = "barter_header_price_sak",
+    ["price_sherstuk"]         = "barter_header_price_sherstuk",
+    ["price_doktor"]           = "barter_header_price_doktor",
+    ["price_maks"]             = "barter_header_price_maks",
+    ["price_grib_marsh_xolod"] = "barter_header_price_grib_marsh_xolod",
+    ["price_clear_scy_leader"] = "barter_header_price_clear_scy_leader",
+    ["price_esc_akim"]         = "barter_header_price_esc_akim",
+    ["price_adrenalin"]        = "barter_header_price_adrenalin",
+    ["price_jup_barman"]       = "barter_header_price_jup_barman",
+    ["price_jup_bonesetter"]   = "barter_header_price_jup_bonesetter",
+}
+
+local nl = "\\n"
+local f = GetFontLetterica18Russian()
+
+function article_functor(id, text)
+    --log1("id="..id)
+    local name = id_to_name[id]
+    if not name then
+        return game.translate_string(text)
+    end
+
+    local menu = barter_menu[name]
+    local items = barter_items[name]
+
+    local r = translate(id_to_header[id]) .. nl
+
+    local function build_text(lv, m)
+        for k, v in pairs(m) do
+            if isString(v) then
+                if lv == 0 then
+                    r = r .. " " .. nl
+                end
+
+                local nm
+                if sys_ini:section_exist(v) then
+                    nm = get_inv_name(v)
+                else
+                    nm = barter_translate_table[v] and translate(barter_translate_table[v]) or barter_translate_table[v]
+                end
+                if lv == 0 then
+                    nm = "%c[255,1,255,255]" .. nm .. ":%c[default] "
+                    r = r .. nm .. nl
+                elseif sys_ini:section_exist(v) then
+                    nm = "%c[255,1,255,1]" .. nm .. ":%c[default] "
+                    r = r .. nm .. nl
+                end
+                if sys_ini:section_exist(v) then
+                    -- выводим цены
+                    local prices = items[v]
+                    if prices then
+                        local items = {}
+
+                        for p_k, p_p in pairs(prices) do
+                            local get = apply_trader_factor(p_p.t, name, v)
+
+                            local give = p_p.g
+                            local inv_name = get_inv_name(p_k)
+
+                            if not items[get] then
+                                items[get] = {}
+                            end
+                            table.insert(items[get], string.format("%s x%d", inv_name, give))
+                        end
+
+                        --local pref2 = string.rep(" ", (lv + 1) * 6)
+                        --r = string.format("%s%sx%d за x%d %s%s", r, pref2, get, give, inv_name, nl)
+
+                        local pref = string.rep(" ", 4)
+                        local max_w = 720
+
+                        local sortedKeys = getKeysSorted(items, function(a, b) return a > b end)
+                        for _, key in ipairs(sortedKeys) do
+                            local i = items[key]
+
+                            --r = string.format("%s%d за %s%s", r, key, table.concat(i, ", "), nl)
+                            r = r .. key .. translate("barter_article_for_colon") .. nl
+
+                            local val = ""
+
+                            for i, v in ipairs(i) do
+                                if f:SizeOf(val) < max_w then
+                                    if val ~= "" then val = val .. ", " end
+                                    val = val .. v
+                                else
+                                    r = string.format("%s%s%s%s", r, pref, val, nl)
+                                    val = v
+                                end
+                            end
+
+                            r = string.format("%s%s%s.%s", r, pref, val, nl)
+                        end
+                    end
+                end
+            else
+                build_text(lv + 1, v)
+            end
+        end
+    end
+
+    build_text(0, menu)
+
+    return r
+end

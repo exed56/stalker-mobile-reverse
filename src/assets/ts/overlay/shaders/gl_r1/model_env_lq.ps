@@ -1,0 +1,10 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	float3	t_env	= texCUBE(s_env,v_t1.xyz).rgb;
+	float3	base	= lerp(t_env,t_base.rgb,t_base.a);
+	SV_Target	= r1_out(float4(v_c0.rgb*base*2.0, t_base.a));
+}

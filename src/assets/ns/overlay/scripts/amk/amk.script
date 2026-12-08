@@ -1,0 +1,957 @@
+-- Idler: файл из мода 'Народная солянка 2.0'. Адаптирован для мода 'Метки с хабаром 2.1.2' 30.09.2008 0:08:52
+-- добавлена fenechka by TAG
+
+function save_variable(variable_name, value)
+    --записываю переменную
+    ogse.save_or_delete_var(variable_name, value)
+end
+
+function load_variable(variable_name, value_if_not_found)
+    --загружаю переменную
+    local r = ogse.load_var_safe(variable_name)
+    if r == nil then
+        r = value_if_not_found
+    end
+    return r
+end
+
+function del_variable(variable_name)
+    --удаляю переменную
+    ogse.delete_var(variable_name)
+end
+
+function load_table(name)
+    local var = load_variable(name)
+    if isTable(var) then
+        return var
+    end
+    return {}
+end
+
+function save_table(name, tbl)
+    save_variable(name, tbl)
+end
+
+function update_table(name, id, val)
+    local tbl = load_table(name)
+    tbl[id] = val
+    save_table(name, tbl)
+    return tbl
+end
+
+function dump_table(tbl, lvl, tbl_name)
+    if not lvl or lvl < 1 then lvl = 1 end
+    if tbl_name then log1(string_format("~~~ dump_table '%s':", tbl_name)) end
+    if type(tbl) ~= "table" then
+        log1("~~~ is not table. This is " .. type(tbl))
+        return
+    end
+    for k, v in pairs(tbl) do
+        if type(v) == "table" then
+            log1(string_format("~~~ %s%s (%s) => (%s)", string_rep(".", lvl),
+                (type(k) == "string" or type(k) == "number" or type(k) == "boolean" or type(k) == "string" or type(k) == "nil" or type(k) == "function") and
+                tostring(k) or "~" .. type(k) .. "~", type(k), type(v)))
+            dump_table(v, lvl + 1)
+        elseif type(v) == "string" or type(v) == "number" or type(v) == "boolean" or type(v) == "function" then
+            str = string_format("~~~ %s%s (%s) => %s (%s)", string_rep(".", lvl),
+                (type(k) == "string" or type(k) == "number" or type(k) == "boolean" or type(k) == "string" or type(k) == "nil" or type(k) == "function") and
+                tostring(k) or "~" .. type(k) .. "~", type(k),
+                (type(k) == "string" and "\"" or "") .. tostring(v) .. (type(k) == "string" and "\"" or ""), type(v))
+            if string_len(str) > 200 then str = string_sub(str, 1, 200) end
+            log1(str)
+        elseif type(v) == "userdata" then
+            log1(string_format("~~~ %s%s => (%s)", string_rep(".", lvl), "~~~", type(v)))
+        else
+            log1(string_format("~~~ %s%s (%s) => (%s)", string_rep(".", lvl), "~~~", "неизвестно", type(v)))
+        end
+    end
+end
+
+--показываем типс
+function send_tip(...)
+    local news_text, header, timeout, showtime, sender, sound, id = ...
+    local argc = select("#", ...)
+
+    if type(header) == "number" then
+        -- SMS с inline-цветами (%c[...]) — не legacy send_tip: он добавляет st_tip = «Сообщение»
+        if type(news_text) == "string" and news_text:sub(1, 3) == "%c[" then
+            if sender == nil and type(timeout) ~= "string" then
+                sender = "sent_new_message"
+            elseif type(timeout) == "string" then
+                sender = timeout
+            end
+            return news_manager.send_tip_amk(news_text, nil, header, showtime, sender, sound, id)
+        end
+        return news_manager.send_tip(news_text, header, timeout, showtime, sender)
+    end
+
+    if type(showtime) == "string" then
+        if argc == 4 then
+            sender = showtime
+            showtime = nil
+        elseif header == nil and type(sender) == "number" then
+            sender, showtime = showtime, sender
+        end
+    end
+
+    return news_manager.send_tip_amk(news_text, header, timeout, showtime, sender, sound, id)
+end
+
+function add_spot_on_map(obj_id, type, text)
+    if obj_id then
+        if text == nil then text = " " end
+        level.map_add_object_spot_ser(obj_id, type, text)
+    end
+end
+
+function remove_spot_from_map(obj_id, type)
+    if obj_id and level.map_has_object_spot(obj_id, type) ~= 0 then
+        level.map_remove_object_spot(obj_id, type)
+    end
+end
+
+local timers_id_name = amk_timers_data.timers_id_name
+local timers_name_id = amk_timers_data.timers_name_id
+local func_by_string = amk_timers_data.func_by_string
+
+local timers = nil
+
+-- функция сравнения для сортировки таймеров
+-- в конце таблицы таймеры с самым маленьким временем
+function timersSort(t1, t2)
+    return t1[2] > t2[2]
+end
+
+--старт таймера в реальном времени
+--function start_timer(name,delay,action)
+function start_timer(name, delay, parameters)
+    if not delay then return false end
+    if not parameters then parameters = "" end
+    if not timers then timers = load_table("timers") end
+    table_insert(timers,
+        {
+            timers_name_id[name],
+            math_floor(game_milliseconds() + delay * 1000 * getIniValueFloatSimple("alife", "time_factor", 5)),
+            parameters
+        })
+
+    -- сортируем для оптимизации дальнейшего поиска по таймерам
+    -- таймеры с меньшим временем будут в конце таблицы
+    table_sort(timers, timersSort)
+    save_table("timers", timers)
+    return true
+end
+
+--старт таймера в игровом времени
+--function g_start_timer(name,delay_d,delay_h,delay_m,action)
+function g_start_timer(name, delay_d, delay_h, delay_m, parameters)
+    if delay_d == nil or delay_h == nil or delay_m == nil then return false end
+    if not parameters then parameters = "" end
+    if not timers then timers = load_table("timers") end
+    table_insert(timers,
+        {
+            timers_name_id[name],
+            math_floor(game_milliseconds() + (delay_d * 60 * 24 + delay_h * 60 + delay_m) * 60 * 1000),
+            parameters
+        })
+
+    -- сортируем для оптимизации дальнейшего поиска по таймерам
+    -- таймеры с меньшим временем будут в конце таблицы
+    table_sort(timers, timersSort)
+    save_table("timers", timers)
+    return true
+end
+
+function has_timer(name)
+    for i = 1, #timers do
+        if timers[i][1] == timers_name_id[name] then
+            return true, timers[i][2], timers[i][3]
+        end
+    end
+    return false, ""
+end
+
+function remove_timer(name)
+    if not timers then timers = load_table("timers") end
+
+    for i = #timers, 1, -1 do
+        if timers[i][1] == timers_name_id[name] then table_remove(timers, i) end
+    end
+
+    -- сортируем для оптимизации дальнейшего поиска по таймерам
+    -- таймеры с меньшим временем будут в конце таблицы
+    table_sort(timers, timersSort)
+    save_table("timers", timers)
+end
+
+--проверка таймеров
+function check_timers(milliseconds)
+    if not timers then timers = load_table("timers") end
+
+    local delay              -- задержка в игровых миллисекундах
+    local parameters         -- параметры действия
+
+    local timersToStart = {} -- список таймеров на запуск, которые запустятся после очистки таблицы, так как таблица может одновременно чистится и заполнятся в процессе запуска действий
+
+    --log3("-----TIMERS IS: %s", timers)
+
+    for i = #timers, 1, -1 do -- идём с хвоста по таймерам с наименьшим временем срабатывания
+        local id         = timers[i][1]
+        local name       = timers_id_name[id]
+
+        --log3("timers_id_name[%s] = %s", id, name)
+
+        local delay      = timers[i][2]
+        local parameters = timers[i][3]
+
+        if delay <= milliseconds then
+            table_insert(timersToStart, { name, parameters })
+            table_remove(timers) -- сначала чистим таблицу, а то ещё в __do_timer_action() она может быть дополнена
+        else
+            break                -- таймеров с временем меньшим за текущее уже нет, так как таблица была отсортирована
+        end
+    end
+
+    if #timersToStart > 0 then -- какие-то таймеры сработали и были удалены из таблицы
+        --log3("-----TIMERS to start IS: %s", timersToStart)
+
+        -- перезаписываем таблицу
+        save_table("timers", timers)
+
+        local sw = stop_watch("amk check_timers")
+        --sw:disable()
+        sw:mark("update start")
+
+        -- запуск действий на выполнение
+        for i = 1, #timersToStart do
+            local name       = timersToStart[i][1]
+            local parameters = timersToStart[i][2]
+
+            if func_by_string[name] then
+                --log1("~ call timer [%s]", name)
+                func_by_string[name](parameters)
+            end
+
+            sw:mark("update timer=" .. name)
+        end
+
+        sw:dump_if(10, string.format("! too long check_timers"))
+    end
+end
+
+
+function get_lv_gv(level_name, pos)
+    local lg = level_graph()
+    local ct = cross_table()
+
+    if level.name() ~= level_name then
+        lg = level_graph(level_name)
+        ct = cross_table(level_name)
+    end
+
+    local lv = lg:vertex_id(pos)
+    if not lg:valid_vertex_id(lv) then
+        lv = lg:nearest_vertex_id(pos)
+    end
+    local gv = ct:vertex(lv):game_vertex_id()
+    return lv, gv
+end
+
+function alife_create(section, level_name, pos, name)
+    local cls = sys_ini:r_clsid(section, "class")
+    local is_alive = IAmAStalker[cls] or IAmAMonster[cls]
+
+    local lv, gv
+    if is_alive then
+        -- spawn on valid lv \ gv for any alive
+        lv, gv = get_lv_gv(level_name, pos)
+    else
+        -- spawn all else on first lv \ gv of level
+        local lv_params = ex_level.vertex_setting_by_name[level_name]
+        lv, gv = 0, lv_params[1]
+    end
+
+    local sobj
+    if name then
+        sobj = g_alife:create_named(section, name, pos, lv, gv)
+    else
+        sobj = g_alife:create(section, pos, lv, gv)
+    end
+    -- порт: 03.12 — предмет, тайник и прочее неживое ставится в точку из сценария как есть. Без этого движок при
+    -- появлении опускал объект на высоту ближайшей под ним точки ИИ (узел 0 и подгонка в CGameObject::net_Spawn):
+    -- записка Стрелка в колоннах над Монолитом оказывалась на полу зала (на 39 м ниже), «Ежедневник Доктора»
+    -- с полки в Припяти — этажом ниже, тайники Кости «на высоте» — уровнем ниже (так делает и сам мод в _g.script,
+    -- dsh_fixes.script: used_ai_locations(false); у предметов, разложенных в all.spawn, этот флаг тоже снят).
+    -- Живность не трогаем: и сталкеров, и всех монстров («AI_*», «SM_*» — крысы, кабаны и прочие, которых нет
+    -- в IAmAMonster) — им точки ИИ нужны для хождения.
+    local cname = sys_ini:r_string(section, "class") or ""
+    if sobj and not is_alive and not string.find(cname, "^AI_") and not string.find(cname, "^SM_") then
+        local so = g_alife:object(sobj.id)
+        if so and so.used_ai_locations then
+            so:used_ai_locations(false)
+        end
+    end
+    return sobj
+end
+
+function alife_teleport(id, level_name, pos)
+    local lv, gv = get_lv_gv(level_name, pos)
+    g_alife:teleport_object(id, pos, lv, gv)
+end
+
+--Спавним предметы в инвентарь актора, НПС, монстров, ящиков (поддерживаются и клиентские, и серверные объекты)
+function spawn_item_in_inv(section, npc, num)
+    local npc = npc or db.actor
+    local num = num or 1
+
+    local pos, lvi, gvi, pid
+    if isFunction(npc.id) then
+        pos, lvi, gvi, pid = npc:position(), npc:level_vertex_id(), npc:game_vertex_id(), npc:id()
+    else
+        pos, lvi, gvi, pid = npc.position, npc.m_level_vertex_id, npc.m_game_vertex_id, npc.id
+    end
+
+    local sobj
+    for i = 1, num do
+        sobj = g_alife:create(section, pos, lvi, gvi, pid)
+    end
+    if num == 1 and sobj then
+        --log1("return sobj with id="..sobj.id)
+        return g_alife:object(sobj.id)
+    end
+end
+
+function spawn_item_at(section, npc, num)
+    local npc = npc or db.actor
+    local num = num or 1
+
+    local pos, lvi, gvi
+    if isFunction(npc.id) then
+        pos, lvi, gvi = npc:position(), npc:level_vertex_id(), npc:game_vertex_id()
+    else
+        pos, lvi, gvi = npc.position, npc.m_level_vertex_id, npc.m_game_vertex_id
+    end
+
+    local sobj
+    for i = 1, num do
+        sobj = g_alife:create(section, pos, lvi, gvi)
+    end
+    if num == 1 and sobj then
+        --log1("return sobj with id="..sobj.id)
+        return g_alife:object(sobj.id)
+    end
+end
+
+--Спавним патроны в инвентарь актора, НПС, монстров, ящиков (поддерживаются и клиентские, и серверные объекты)
+function spawn_ammo_in_inv(section, num, npc)
+    if num < 0 then return end
+
+    local npc = npc or db.actor
+
+    local pos, lvi, gvi, pid
+    if isFunction(npc.id) then
+        pos, lvi, gvi, pid = npc:position(), npc:level_vertex_id(), npc:game_vertex_id(), npc:id()
+    else
+        pos, lvi, gvi, pid = npc.position, npc.m_level_vertex_id, npc.m_game_vertex_id, npc.id
+    end
+
+    return create_ammo(section, pos, lvi, gvi, pid, num)
+end
+
+-- удаляем объект из игры
+-- Удаление предмета из инвентаря, не учитывая его как использованный (спасибо Dennis Chikin)
+function remove_item(remove_item)
+    local id = remove_item and (isNumber(remove_item) and remove_item or isFunction(remove_item.id) and remove_item:id() or remove_item.id)
+    local obj = id and g_alife:object(id)
+    if obj then
+        g_alife:release(obj, true)
+        return true
+    end
+    return false
+end
+
+--удаляем предмет из инвентаря по имени
+function remove_item_from_inventory_by_name(remove_item_name, npc)
+    return remove_item_from_inventory(npc:object(remove_item_name), npc)
+end
+
+--удаляем предмет из инвентаря
+function remove_item_from_inventory(item)
+    return remove_item(item)
+end
+
+--очищаем инвентарь непися, можно ГГ, использует следующую фунцию для удаления предмета
+function clear_npc_inventory(npc)
+    function __del_item(npc, item)
+        local section = item:section()
+        if section == "device_torch" then return false end
+        remove_item_from_inventory(item, npc)
+    end
+
+    npc:iterate_inventory(__del_item, npc)
+end
+
+-- выбрасываем объект из инвентаря, применимо к ГГ
+function drop_item(npc, item)
+    if item then npc:drop_item(item) end
+end
+
+function release_by_section(sect)
+    for i = 1, INVALID_ID - 1 do
+        local sobj = g_alife:object(i)
+        if sobj and sobj:section_name() == sect then
+            remove_item(sobj)
+            break
+        end
+    end
+end
+
+function object_by_section_offline(section)
+    for i = 1, INVALID_ID - 1 do
+        local obj = g_alife:object(i)
+        if obj and obj:section_name() == section then
+            return obj
+        end
+    end
+end
+
+local function release(obj_guess) -- удаление неписей
+    local sobj = ((isString(obj_guess)) and g_alife:object(obj_guess)) or
+        ((isNumber(obj_guess)) and g_alife:story_object(obj_guess))
+
+    if sobj then
+        if IsMonster(sobj) or IsStalker(sobj) then
+            set_offline(sobj)
+            local strn_id = sobj.smart_terrain_id and sobj:smart_terrain_id()
+            local strn = strn_id and strn_id ~= INVALID_ID and g_alife:object(strn_id)
+            if strn then
+                strn:unregister_npc(sobj)
+            end
+            amk.start_timer("release_by_time", 1, sobj:name())
+        else
+            g_alife:release(sobj, true)
+        end
+
+        return true
+    end
+    return false
+end
+
+-----------------------------------------------------------
+-- Удаление объекта по имени
+-----------------------------------------------------------
+function del_obj_by_name(obj_name)
+    return release(obj_name)
+end
+
+-----------------------------------------------------------
+-- Удаление объекта по иду
+-----------------------------------------------------------
+function del_obj_by_sid(story_id, news_str, icon)
+    local se_obj = g_alife:story_object(story_id)
+    if se_obj then
+        if news_str then
+            amk.send_tip(news_str, nil, nil, 25000, icon)
+        end
+    end
+    return release(story_id)
+end
+
+---------------------------
+
+--убиваем непися
+function make_suicide(npc)
+    npc:kill(npc)
+end
+
+--узнаем отношение одного непися к другому
+function get_npc_relation(obj, target)
+    local rel = obj:relation(target)
+    local relation
+    if rel == game_object.neutral then
+        return "neutral"
+    elseif rel == game_object.friend then
+        return "friend"
+    elseif rel == game_object.enemy then
+        return "enemy"
+    end
+    return false
+end
+
+--задаем отношение одного непися к другому
+function set_npc_relation(obj, target, relation)
+    local rel
+    if relation == "neutral" then
+        rel = game_object.neutral
+    elseif relation == "friend" then
+        rel = game_object.friend
+    elseif relation == "enemy" then
+        rel = game_object.enemy
+    else
+        return false
+    end
+    sol_utils.setRelation(obj, rel, target)
+    return true
+end
+
+-- узнаем группировку непися, применимо к ГГ, только ОНЛАЙН
+function get_npc_community(npc)
+    return npc:character_community()
+end
+
+--проверка запущена ли игра
+function check_game()
+    return level.present() and db.actor and db.actor:alive()
+end
+
+--определяем находится ли ГГ в определенной зоне
+function check_npc_in_box(npc, p1, p2, p3)
+    local pos
+    if npc.name then pos = npc:position() else pos = npc end
+    if p3 == nil then
+        if is_point_inside_interval(pos.x, p1.x, p2.x)
+            and is_point_inside_interval(pos.y, p1.y, p2.y)
+            and is_point_inside_interval(pos.z, p1.z, p2.z) then
+            return true
+        else
+            return false
+        end
+    else
+        local v1, v2, r, proj1, proj2, dv1, dv2
+        v1, v2 = sub(p2, p1), sub(p3, p2)
+        v1.y, v2.y = 0, 0
+        dv1 = v1:magnitude()
+        dv2 = v2:magnitude()
+        v1:normalize()
+        v2:normalize()
+        r = sub(pos, p1)
+        local v1p = vector():set(v1.z, 0, -v1.x)
+        proj2 = v1p:dotproduct(r) / v1p:dotproduct(v2)
+        proj1 = v1:dotproduct(r) - v1:dotproduct(v2) * proj2
+        if proj1 > 0 and proj1 < dv1 and proj2 > 0 and proj2 < dv2
+            and pos.y > p1.y and pos.y < p3.y then
+            return true
+        else
+            return false
+        end
+    end
+end
+
+function is_point_inside_interval(x, p1, p2)
+    if p1 > p2 then p1, p2 = p2, p1 end
+    if x > p1 and x < p2 then
+        return true
+    else
+        return false
+    end
+end
+
+function sub(v1, v2)
+    local newvec = vector()
+    newvec.x = v1.x - v2.x
+    newvec.y = v1.y - v2.y
+    newvec.z = v1.z - v2.z
+    return newvec
+end
+
+function add(v1, v2)
+    local nv = vector()
+    nv.x = v1.x + v2.x
+    nv.y = v1.y + v2.y
+    nv.z = v1.z + v2.z
+    return nv
+end
+
+function set_len(v, num)
+    local cl = math_sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
+    cl = num / cl
+    v.x = v.x * cl
+    v.y = v.y * cl
+    v.z = v.z * cl
+    return v
+end
+
+----------------------------
+
+local pack_type_num = 1
+local pack_type_string = 2
+local pack_type_bool = 3
+local pack_type_table = 4
+local pack_val_endtable = 5
+
+function pack_new(tbl)
+    local ret = ""
+    for k, v in pairs(tbl) do
+        local ty = type(k)
+        if ty == "number" then
+            ret = string_format("%s\001%s", ret, k)
+        elseif ty == "string" then
+            ret = string_format("%s\002%s", ret, k)
+        end
+        ty = type(v)
+        if ty == "number" then
+            ret = string_format("%s\001%s", ret, v)
+        elseif ty == "string" then
+            ret = string_format("%s\002%s", ret, v)
+        elseif ty == "boolean" then
+            if v then
+                ret = string_format("%s\0031", ret)
+            else
+                ret = string_format("%s\0030", ret)
+            end
+        elseif ty == "table" then
+            ret = string_format("%s\004%s\005", ret, pack_new(v))
+        end
+    end
+    return ret
+end
+
+function parse_new(str, idx)
+    local ret = {}
+    local idx = idx or 1
+    local strlen = string_len(str)
+    local key, value, vtype, idx1 --, v
+    while idx <= strlen do
+        vtype, idx = string_byte(string_sub(str, idx, idx)), idx + 1
+        if vtype == pack_type_num then
+            idx1 = idx
+            while idx1 <= strlen do
+                if string_byte(string_sub(str, idx1, idx1)) < 32 then break end
+                idx1 = idx1 + 1
+            end
+            key, idx = string_sub(str, idx, idx1 - 1) + 0, idx1
+        elseif vtype == pack_type_string then
+            idx1 = idx
+            while idx1 <= strlen do
+                if string_byte(string_sub(str, idx1, idx1)) < 32 then break end
+                idx1 = idx1 + 1
+            end
+            key, idx = string_sub(str, idx, idx1 - 1), idx1
+        elseif vtype == pack_val_endtable then
+            return ret, idx
+        end
+
+        vtype, idx = string_byte(string_sub(str, idx, idx)), idx + 1
+        if vtype == pack_type_num then
+            idx1 = idx
+            while idx1 <= strlen do
+                if string_byte(string_sub(str, idx1, idx1)) < 32 then break end
+                idx1 = idx1 + 1
+            end
+            value, idx = string_sub(str, idx, idx1 - 1) + 0, idx1
+        elseif vtype == pack_type_string then
+            idx1 = idx
+            while idx1 <= strlen do
+                if string_byte(string_sub(str, idx1, idx1)) < 32 then break end
+                idx1 = idx1 + 1
+            end
+            value, idx = string_sub(str, idx, idx1 - 1), idx1
+        elseif vtype == pack_type_bool then
+            value = string_sub(str, idx, idx) == "1"
+            idx = idx + 1
+        elseif vtype == pack_type_table then
+            value, idx = parse_new(str, idx)
+        end
+        ret[key] = value
+    end
+    return ret, idx
+end
+
+function get_byte(str, idx)
+    return string_byte(string_sub(str, idx, idx)), idx + 1
+end
+
+function get_string(str, idx)
+    local idx1 = string_len(str) + 1
+    for i = idx, string_len(str), 1 do
+        if string_byte(string_sub(str, i, i)) < 32 then
+            idx1 = i
+            break
+        end
+    end
+    return string_sub(str, idx, idx1 - 1), idx1
+end
+
+function get_num(str, idx)
+    local st, idx1 = get_string(str, idx)
+    return st + 0, idx1
+end
+
+function get_bool(str, idx)
+    local st, idx1 = get_string(str, idx)
+    return st == "1", idx1
+end
+
+-- Внимание! Строки в структуре не должны содержать символов с кодами 0-31.
+function pack_array_to_string(array)
+    return string_format("\001%s", pack_new(array))
+end
+
+function unpack_array_from_string(str)
+    if str ~= "" then
+        log1("! unpack_array_from_string call!!!")
+--      log1(lua_dump())
+        return parse_new(string_sub(str, 2, -1)) -- новый формат упаковки тэгирован символом c кодом 1.    end
+    end
+    return {}
+end
+
+---------------------------------------------
+--callback section
+---------------------------------------------
+local timer_trigger = nil
+
+function on_actor_update()
+    local milliseconds = game_milliseconds()
+
+    --не удалять! библиотечная конструкция
+    if not timer_trigger then
+        timer_trigger = milliseconds
+    end
+
+    if timer_trigger <= milliseconds then
+        timer_trigger = milliseconds + 250
+
+        check_timers(milliseconds)
+
+        if sol_item_take and sol_item_take.prizrak_marsh_on_actor_update then
+            sol_item_take.prizrak_marsh_on_actor_update(milliseconds)
+        end
+    end
+end
+
+function set_offline(sobj)
+    local id = sobj and sobj.id
+    local obj = id and level.object_by_id(id)
+    if obj and obj:is_custom_monster() then
+        if obj:alive() then
+            if not IAmAMonster[sobj:clsid()] then
+                obj:stop_talk()
+            end
+        end
+        obj:clear_animations()
+    end
+    switch_offline(id)
+end
+
+function set_online(sobj)
+    local id = sobj and sobj.id
+    local obj = id and level.object_by_id(id)
+    if obj and obj:is_custom_monster() then
+        if obj:alive() then
+            if not IAmAMonster[sobj:clsid()] then
+                obj:stop_talk()
+            end
+        end
+        obj:clear_animations()
+    end
+    switch_online(id)
+end
+
+--колбэк на смерть непися
+function on_death(victim, who)
+    news_main.on_death(victim, who)
+
+    if sol_item_take and sol_item_take.prizrak_marsh_on_npc_death then
+        sol_item_take.prizrak_marsh_on_npc_death(victim, who)
+    end
+
+    amk_mod.firebated(victim, 1, nil, who, 14)
+    amk_mod.zomby_blow(victim)
+
+    if babah then
+        babah.onDeath(victim, who)
+    end
+end
+
+function on_npc_hit(obj, amount, local_direction, who, bone_index)
+    amk_mod.firebated(obj, amount, local_direction, who, bone_index)
+
+    if babah then
+        babah.onHit(obj, amount, local_direction, who, bone_index)
+    end
+end
+
+function on_monster_hit(obj, amount, local_direction, who, bone_index)
+    amk_mod.firebated(obj, amount, local_direction, who, bone_index)
+
+    if babah then
+        babah.onHit(obj, amount, local_direction, who, bone_index)
+    end
+end
+
+-- проверка на видимость производится раз в секунду
+function enemy_see_actor(obj, typ)
+    local onj_n10 = string_sub(obj:name(), 1, 10)
+    if obj_n10 == "ferma_band" and not has_alife_info("sveeblov_ferma_have") then
+        db.actor:give_info_portion("sveeblov_ferma_fail")
+    end
+end
+
+--загружаем все переменные, которые нужно, вызывается загрузке игры, автоматически; вручную не вызывать
+function on_game_load()
+    if db.storage[db.actor:id()].pstor == nil then
+        db.storage[db.actor:id()].pstor = {}
+    end
+
+    amk_mod.check_spawn()
+
+    -- порт: 03.12 — старые сохранения: вернуть на место предметы/тайники, сдвинутые к точкам ИИ (см. alife_create)
+    if ns_port_spawn_fix then
+        local ok, err = pcall(ns_port_spawn_fix.run)
+        if not ok then log3("! [ns_port_spawn_fix] %s", tostring(err)) end
+    end
+
+    if ex_hoard_sync_blocked_task then
+        ex_hoard_sync_blocked_task()
+    end
+end
+
+--записываем все переменные, которые нужно, вызывается присохранении игры, автоматически; вручную не вызывать
+function on_game_save()
+end
+
+-- Эта функция вызывается самой первой. Онлайновые объекты недоступны! db.actor недоступен!
+function on_game_start()
+end
+
+function point_in_poly(pts, x, y)
+    local cnt, k, j
+    local ret = false
+    cnt = #pts
+    j = cnt
+    for k = 1, cnt do
+        if ((pts[k].y <= y) and (y < pts[j].y)) or ((pts[j].y <= y) and (y < pts[k].y)) then
+            if (x < (pts[j].x - pts[k].x) * (y - pts[k].y) / (pts[j].y - pts[k].y) + pts[k].x) then
+                ret = not ret
+            end
+            j = k
+        end
+    end
+    return ret
+end
+
+local parse_ini_section_to_array_cached = {}
+
+function parse_ini_section_to_array_new(iniFileName, section)
+    local tmp = {}
+
+    local iniName = iniFileName or "system_ini"
+    if parse_ini_section_to_array_cached[iniName] and parse_ini_section_to_array_cached[iniName][section] then
+        return table_copy(parse_ini_section_to_array_cached[iniName][section])
+    end
+
+    if parse_ini_section_to_array_cached[iniName] == nil then
+        parse_ini_section_to_array_cached[iniName] = {}
+    end
+
+    if iniFileName then
+        local ini = g_ini_file(iniFileName)
+        if ini:section_exist(section) then
+            local result, id, value = nil, nil, nil
+            for a = 0, ini:line_count(section) - 1 do
+                result, id, value = ini:r_line(section, a, "", "")
+                if id and trim(id) ~= "" and trim(id) then
+                    tmp[trim(id)] = trim(value)
+                end
+            end
+        end
+    else -- system_ini
+        if iniSectionExistSimple(section) then
+            local result, id, value = nil, nil, nil
+            for a = 0, iniLinesCountSimple(section) - 1 do
+                result, id, value = getIniLineSimple(section, a, "", "")
+                if id and trim(id) ~= "" and trim(id) then
+                    tmp[trim(id)] = trim(value)
+                end
+            end
+        end
+    end
+
+    parse_ini_section_to_array_cached[iniName][section] = tmp
+
+    return table_copy(tmp)
+end
+
+local gameStartTime
+
+local function getStartTime()
+    if gameStartTime == nil then
+        local t = Parse_StrToTbl(getIniValueStringSimple("alife", "start_time"), ":")
+        local d = Parse_StrToTbl(getIniValueStringSimple("alife", "start_date"), ".")
+        gameStartTime = game.CTime()
+        gameStartTime:set(d[3], d[2], 1, 0, 0, 0, 0)
+        local temp = game.CTime()
+        temp:setHMS(24, 0, 0)
+        gameStartTime = gameStartTime - temp
+    end
+end
+
+getStartTime()
+
+function game_milliseconds()
+    local gtime = game.get_game_time()
+    local seconds = gtime:diffSec(gameStartTime)
+    local y, m, d, h, min, sec, ms = gtime:get()
+    return (seconds * 1000 + ms)
+end
+
+function game_seconds()
+    return game.get_game_time():diffSec(gameStartTime)
+end
+
+function game_minutes()
+    return math_floor(game_seconds() / 60)
+end
+
+function game_hours()
+    return math_floor(game_seconds() / 3600)
+end
+
+function game_days()
+    return math_floor(game_seconds() / 86400)
+end
+
+function kill_actor(delay)
+    local cameffs, sounds
+    cameffs = { "head_shot", "fusker" }
+    sounds = { "pain_4", "pain_1", "hit_5", "hit_6" }
+
+    --cameffs = { "shell_shock", "hit_front", "hit_right", "hit_back", "hit_left", "hit_front_left", "hit_back_left", "hit_front_right", "hit_back_right" }
+    --sounds = { "pain_2", "pain_3", "pain_5", "pain_6", "pain_7", "pain_8" }
+
+    dsh.timeout(delay or 500, function()
+        level.add_cam_effector("camera_effects\\" .. cameffs[math_random(#cameffs)] .. ".anm", 999, false, "")
+        local snd_obj = xr_sound.get_safe_sound_object("actor\\" .. sounds[math_random(#sounds)])
+        snd_obj:play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 1.0)
+
+        level.disable_input()
+        level.hide_indicators()
+
+        dsh.timeout(500, function() db.actor:kill(db.actor) end)
+    end)
+end
+
+-- list of level changer
+lc = {}
+
+function attach(sm)
+    sm:subscribe({ signal = "gameobject_on_spawn", fun = this.gameobject_on_spawn })
+    sm:subscribe({ signal = "gameobject_on_destroy", fun = this.gameobject_on_destroy })
+end
+
+function gameobject_on_spawn(id, obj)
+    if obj and obj:section() == "level_changer" then
+        table.insert(lc, obj)
+    end
+end
+
+function gameobject_on_destroy(id, obj)
+    if obj and obj:section() == "level_changer" then
+        for i = #lc, 1, -1 do
+           if lc[i] and lc[i]:id() == id then
+               table.remove(lc, i)
+           end
+        end
+    end
+end

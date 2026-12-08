@@ -1,0 +1,51 @@
+.class public final Lorg/libtorrent4j/alerts/PeerBlockedAlert;
+.super Lorg/libtorrent4j/alerts/TorrentAlert;
+.source "PeerBlockedAlert.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lorg/libtorrent4j/alerts/PeerBlockedAlert$Reason;
+    }
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lorg/libtorrent4j/alerts/TorrentAlert<",
+        "Lorg/libtorrent4j/swig/peer_blocked_alert;",
+        ">;"
+    }
+.end annotation
+
+
+# direct methods
+.method constructor <init>(Lorg/libtorrent4j/swig/peer_blocked_alert;)V
+    .locals 0
+
+    .line 21
+    invoke-direct {p0, p1}, Lorg/libtorrent4j/alerts/TorrentAlert;-><init>(Lorg/libtorrent4j/swig/torrent_alert;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public reason()Lorg/libtorrent4j/alerts/PeerBlockedAlert$Reason;
+    .locals 1
+
+    .line 30
+    iget-object v0, p0, Lorg/libtorrent4j/alerts/PeerBlockedAlert;->alert:Lorg/libtorrent4j/swig/alert;
+
+    check-cast v0, Lorg/libtorrent4j/swig/peer_blocked_alert;
+
+    invoke-virtual {v0}, Lorg/libtorrent4j/swig/peer_blocked_alert;->getReason()I
+
+    move-result v0
+
+    invoke-static {v0}, Lorg/libtorrent4j/alerts/PeerBlockedAlert$Reason;->fromSwig(I)Lorg/libtorrent4j/alerts/PeerBlockedAlert$Reason;
+
+    move-result-object v0
+
+    return-object v0
+.end method

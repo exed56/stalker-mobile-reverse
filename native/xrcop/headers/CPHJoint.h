@@ -1,0 +1,64 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CPHJoint {
+public:
+    auto Activate();
+    CPHJoint(CPhysicsJoint::enumType, CPhysicsElement*, CPhysicsElement*);
+    auto CalcAxis(int, _vector3<float>&, float&, float&, Fmatrix const&, Fmatrix const&);
+    auto CalcAxis(int, _vector3<float>&, float&, float&, Fmatrix const&, Fmatrix const&, Fmatrix const&);
+    auto ClearDestroyInfo();
+    auto Create();
+    auto CreateBall();
+    auto CreateFullControl();
+    auto CreateHinge();
+    auto CreateHinge2();
+    auto CreateSlider();
+    auto Deactivate();
+    auto GetAnchorDynamic(_vector3<float>&);
+    auto GetAxesNumber();
+    auto GetAxisAngle(int);
+    auto GetAxisAngleRate(int);
+    auto GetAxisDir(int, _vector3<float>&, CPhysicsJoint::eVs&);
+    auto GetAxisDirDynamic(int, _vector3<float>&);
+    auto GetAxisSDfactors(float&, float&, int);
+    auto GetJointSDfactors(float&, float&);
+    auto GetLimits(float&, float&, int);
+    auto GetMaxForceAndVelocity(float&, float&, int);
+    auto IsHingeJoint();
+    auto IsWheelJoint();
+    auto LimitAxisNum(int&);
+    auto PFirst_element();
+    auto PSecond_element();
+    auto ReattachFirstElement(CPHElement*);
+    auto RunSimulation();
+    auto SetAnchor(float, float, float);
+    auto SetAnchorVsFirstElement(float, float, float);
+    auto SetAnchorVsSecondElement(float, float, float);
+    auto SetAxis(CPHJoint::SPHAxis const&, int);
+    auto SetAxisDir(float, float, float, int);
+    auto SetAxisDirDynamic(_vector3<float> const&, int);
+    auto SetAxisDirVsFirstElement(float, float, float, int);
+    auto SetAxisDirVsSecondElement(float, float, float, int);
+    auto SetAxisSDfactors(float, float, int);
+    auto SetAxisSDfactorsActive(int);
+    auto SetBackRef(CPhysicsJoint**);
+    auto SetBreakable(float, float);
+    auto SetForce(float, int);
+    auto SetForceActive(int);
+    auto SetForceAndVelocity(float, float, int);
+    auto SetHiLimitDynamic(int, float);
+    auto SetJointFudgefactorActive(float);
+    auto SetJointSDfactors(float, float);
+    auto SetJointSDfactorsActive();
+    auto SetLimits(float, float, int);
+    auto SetLimitsActive(int);
+    auto SetLimitsSDfactorsActive();
+    auto SetLimitsVsFirstElement(float, float, int);
+    auto SetLimitsVsSecondElement(float, float, int);
+    auto SetLoLimitDynamic(int, float);
+    auto SetShell(CPHShell*);
+    auto SetVelocity(float, int);
+    auto SetVelocityActive(int);
+    ~CPHJoint();
+};

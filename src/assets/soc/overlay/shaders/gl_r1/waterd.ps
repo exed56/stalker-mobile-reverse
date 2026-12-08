@@ -1,0 +1,15 @@
+#include "common.h"
+#include "r1_ps.h"
+#include "shared\waterconfig.h"
+uniform sampler2D s_distort0;
+uniform sampler2D s_distort1;
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	float2	t_d0	= tex2D(s_distort0,v_t1.xy).xy;
+	float2	t_d1	= tex2D(s_distort1,v_t2.xy).xy;
+	float2	distort	= (t_d0+t_d1)*0.5;
+	float2	faded	= lerp(distort,float2(0.5,0.5),t_base.a);
+	SV_Target	= r1_out(float4(faded,0.0,0.5));
+}

@@ -1,0 +1,77 @@
+-- Магазин лаунчера в «Аномалии»: услуги по механике самой игры (mobile_shop_service.cpp вызывает эти функции).
+-- Тайники в «Аномалии» не лежат с начала игры, их наполняет treasure_manager (задания, обыск тел) — «Наводка на тайники»
+-- наполняет три свободных тайника поблизости и отмечает их на КПК; у оружия есть детали (item_parts), у героя — жажда
+-- и сонливость (actor_status_thirst / actor_status_sleep), отношения группировок к герою ведёт game_relations.
+
+-- Сколько тайников сейчас наполнено и ждёт героя.
+local function filled()
+	local n = 0
+	for _, v in pairs(treasure_manager.caches or {}) do
+		if type(v) == "string" then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+-- svc:stash — число новых тайников; 0 — свободных тайников рядом нет, заказ подождёт следующего уровня.
+function stashes()
+	if not (db.actor and treasure_manager and treasure_manager.create_random_stash) then
+		return 0
+	end
+	local before = filled()
+	for i = 1, 3 do
+		treasure_manager.create_random_stash(nil, nil, nil, true)
+	end
+	return math.max(0, filled() - before)
+end
+
+-- svc:heal — движок уже вылечил раны, радиацию, голод и усталость; здесь жажда и сонливость.
+function heal()
+	if actor_status_thirst and actor_status_thirst.load_state then
+		actor_status_thirst.load_state({ drink = { last_drink = 0 } })
+		if actor_status_thirst.test_blur then
+			actor_status_thirst.test_blur()
+		end
+	end
+	if actor_status_sleep and actor_status_sleep.load_state then
+		actor_status_sleep.load_state({ sleep = { last_sleep = 0 } })
+		if actor_status_sleep.test_blur then
+			actor_status_sleep.test_blur()
+		end
+	end
+	return true
+end
+
+-- svc:repair — предмет уже как новый; детали оружия и брони пересчитаются от нового состояния (все целые).
+function repaired(id)
+	if item_parts and item_parts.clear_parts_con then
+		item_parts.clear_parts_con(id)
+	end
+	return true
+end
+
+-- svc:peace:<группировка> — отношение группировки героя и этой группировки не ниже нейтрального (в обе стороны, с записью
+-- в сохранение, как это делает game_relations); дальше движок поднимает личное отношение группировки к герою.
+function peace(faction)
+	if not (db.actor and game_relations and game_relations.save_relation) then
+		return false
+	end
+	local comm = character_community(db.actor)
+	if not comm or comm == "" or comm:gsub("^actor_", "") == faction then
+		return true
+	end
+	if relation_registry.community_relation(comm, faction) < 0 or relation_registry.community_relation(faction, comm) < 0 then
+		game_relations.save_relation(comm, faction, 0)
+	end
+	return true
+end
+
+-- Сохраняться ли после доставки: в режимах с ограниченным сохранением (по таймеру, «агония») — нет.
+function can_save()
+	local st = alife_storage_manager and alife_storage_manager.get_state and alife_storage_manager.get_state()
+	if st and (st.enable_timer_mode or st.enable_conditions_mode) then
+		return false
+	end
+	return true
+end

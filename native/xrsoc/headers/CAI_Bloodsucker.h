@@ -1,0 +1,61 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CAI_Bloodsucker {
+public:
+    auto ActivateVampireEffector();
+    auto BoneCallback(CBoneInstance*);
+    CAI_Bloodsucker();
+    auto CheckSpecParams(unsigned int);
+    auto Die(IGameObject*);
+    auto Hit(SHit*);
+    auto HitEntity(CEntity const*, float, float, _vector3<float>&, ALife::EHitType, bool);
+    auto Load(char const*);
+    auto LoadVampirePPEffector(char const*);
+    auto LookDirection(_vector3<float>, float);
+    auto SatisfyVampire();
+    auto UpdateCL();
+    auto WantVampire();
+    auto animation_end_jump(CBlend*);
+    auto check_start_conditions(ControlCom::EControlType);
+    auto done_enough_hits_before_vampire();
+    auto force_stand_sleep_animation(unsigned int);
+    auto force_visibility_state(int);
+    auto get_full_visibility_radius();
+    auto get_partial_visibility_radius();
+    auto get_visibility_state() const;
+    auto get_visibility_state_change_min_delay();
+    auto in_solid_state();
+    auto is_animated();
+    auto is_collision_off();
+    auto is_drag_anim_jump();
+    auto jump(_vector3<float> const&, float);
+    auto manual_activate();
+    auto manual_deactivate();
+    auto move_actor_cam(float);
+    auto net_Spawn(CSE_Abstract*);
+    auto on_attack_on_run_hit();
+    auto post_fsm_update();
+    auto predator_freeze();
+    auto predator_start();
+    auto predator_stop();
+    auto predator_unfreeze();
+    auto reinit();
+    auto release_stand_sleep_animation();
+    auto reload(char const*);
+    auto renderable_Render(unsigned int, IRenderable*);
+    auto script_register(lua_State*);
+    auto set_alien_control(bool);
+    auto set_collision_off(bool);
+    auto set_drag_jump(CEntityAlive*, char const*, _vector3<float> const&, float);
+    auto set_invis();
+    auto set_vis();
+    auto set_visibility_state(CAI_Bloodsucker::visibility_t);
+    auto shedule_Update(unsigned int);
+    auto start_drag();
+    auto start_invisible_predator();
+    auto stop_invisible_predator();
+    auto update_invisibility();
+    auto vfAssignBones();
+    ~CAI_Bloodsucker();
+};

@@ -1,0 +1,11 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform samplerCube s_sky0;
+uniform samplerCube s_sky1;
+
+void main()
+{
+	float3	s0	= texCUBE(s_sky0,v_t0.xyz).rgb;
+	float3	s1	= texCUBE(s_sky1,v_t1.xyz).rgb;
+	SV_Target	= float4(v_c0.rgb*lerp(s0,s1,v_c0.w),1.0);
+}

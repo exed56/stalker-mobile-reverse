@@ -1,0 +1,30 @@
+#include "common.h"
+
+#ifndef ISAMPLE
+#define ISAMPLE uint(0)
+#endif
+
+uniform float3x4 m_v2w;
+Texture2D s_half_depth;
+#include "ssao.ps"
+#include "iostructs\p_ssao_calc.h"
+
+#ifndef MSAA_OPTIMIZATION
+float4 _main(_input I)
+#else
+float4 _main(_input I, uint iSample)
+#endif
+{
+    // Sample and reconstruct the same full-resolution pixel. Multiplying
+    // gl_FragCoord by two fails for odd-sized targets and offset G-buffer reads.
+    float2 sourcePixel = floor(I.tc0.xy * pos_decompression_params2.xy) + 0.5;
+    float2 sourceTC = sourcePixel * pos_decompression_params2.zw;
+    float4 sourcePos = float4(sourcePixel, I.pos2d.zw);
+    gbuffer_data gbd = gbuffer_load_data(GLD_P(sourceTC, sourcePos, ISAMPLE));
+    float occ = 1.0;
+    if (gbd.P.z >= 0.01)
+        occ = calc_ssao(CS_P(gbd.P, gbd.N, sourceTC, I.tcJ.xy, sourcePos, ISAMPLE));
+
+    // The bilateral upsample needs view-space depth in G, never a copy of AO.
+    return float4(occ, max(gbd.P.z, 0.0), 0.0, 0.0);
+}

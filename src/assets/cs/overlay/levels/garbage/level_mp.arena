@@ -1,0 +1,27 @@
+[arena]
+points = 3
+tick = 5
+blowout_first = 420
+blowout_every = 480
+blowout_warn = 60
+blowout_len = 24
+shelter = 18
+base1 = -107.80, 0.34, -53.90
+base2 = 90.30, 3.20, -20.30
+base_radius = 32
+heart = -14.00, 0.40, -6.30
+
+[point0]
+; A Sever
+pos = 0.70, 4.45, 102.90
+radius = 10
+
+[point1]
+; B Perekrestok
+pos = -14.70, 0.37, -4.90
+radius = 12
+
+[point2]
+; V Yug
+pos = -31.50, 2.33, -148.40
+radius = 10

@@ -1,0 +1,12 @@
+#include "common.h"
+#include "r1_ps.h"
+#include "img_corrections.h"
+
+uniform sampler2D	s_image;
+
+void main()
+{
+	float3	img	= tex2D(s_image,v_t0.xy).rgb;
+	img	= img_corrections(img);
+	SV_Target	= float4(img,1.0);
+}

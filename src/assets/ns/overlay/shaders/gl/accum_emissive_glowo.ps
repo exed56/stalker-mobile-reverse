@@ -1,0 +1,17 @@
+#include "common.h"
+#include "sload.h"
+
+// «Народная солянка»: accum_emissive_glowo.ps мода (DX11) на GL — слабое свечение химсвета по его текстуре.
+// Проход свечения пишет один цвет, поэтому вход описан здесь, без iostructs\p_flat.h (там выход в G-буфер).
+#if defined(USE_R2_STATIC_SUN) && !defined(USE_LM_HEMI)
+layout(location = TEXCOORD0) in float4 p_flat_tcdh;
+#else
+layout(location = TEXCOORD0) in float2 p_flat_tcdh;
+#endif
+out vec4 SV_Target;
+
+void main()
+{
+	float3 D = tbase(p_flat_tcdh.xy).rgb;
+	SV_Target = float4(D, 1.0) * 0.1;
+}

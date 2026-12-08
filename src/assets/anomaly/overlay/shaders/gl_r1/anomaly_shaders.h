@@ -1,0 +1,6 @@
+#ifndef ANOMALY_SHADERS_H
+#define ANOMALY_SHADERS_H
+
+#define LUMINANCE_VECTOR	float3(0.2125, 0.7154, 0.0721)
+
+#endif

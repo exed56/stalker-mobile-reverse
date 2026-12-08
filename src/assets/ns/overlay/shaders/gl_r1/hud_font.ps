@@ -1,0 +1,8 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float	glyph	= tex2D(s_base,v_t0.xy).r;
+	SV_Target	= float4(v_c0.rgb, glyph*v_c0.a);
+}

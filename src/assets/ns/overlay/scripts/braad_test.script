@@ -1,0 +1,802 @@
+function marsh_kalmyak_ruk_spawn()
+    amk.alife_create("m_inventory_box118", "marsh", vector():set(-3.481797, 3.3647267818451, 12.3242))
+end
+
+function main_friend(npc)
+    sol_utils.setRelation(npc, game_object.friend, db.actor)
+end
+
+function zombie_blow()
+    amk.alife_create("burer_strong", "l08u_brainlab", vector():set(-108.363, 21.564, -35.483))
+    amk.alife_create("burer_strong", "l08u_brainlab", vector():set(-108.363, 21.564, -35.483))
+    amk.alife_create("bloodsucker_sky", "l08_yantar", vector():set(-146.986, -19.088, -72.524))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-85.379, -19.090, -49.233))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-85.379, -19.090, -49.233))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-85.379, -19.090, -49.233))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-85.379, -19.090, -49.233))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-86.602, -19.090, -171.465))
+    amk.alife_create("cat_strong", "l08_yantar", vector():set(-86.602, -19.090, -171.465))
+end
+
+function radar_man()
+    amk.alife_create("controller_strong", "l10u_bunker", vector():set(-61.979244232178, -21.8962020874, 35.8896102905))
+    amk.alife_create("controller_strong", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_babka_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_babka_strong", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_blow", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+    amk.alife_create("zombie_normal", "l10u_bunker", vector():set(0.86928582191467, -23.69577599, 1.777916193))
+end
+
+-- гавр становится врагом
+function killactor(sid)
+    local sidEnemy = { 9623, 9624, 9625, 9905 }
+    local npc
+    for i = 1, #sidEnemy do
+        npc = level_object_by_sid(sidEnemy[i])
+        if npc and npc:alive() then
+            sol_utils.setRelation(npc, game_object.enemy, db.actor)
+        end
+    end
+end
+
+function killactor_spawn()
+    amk.alife_create("killer_boevik2", "l07_military", vector():set(43.09783554, -8.13079166, 14.410468))
+    amk.alife_create("killer_boevik1", "l07_military", vector():set(59.50757599, -8.5839643, 9.3478708))
+    amk.alife_create("killer_boevik3", "l07_military", vector():set(59.52076721, -8.7670116, 22.850177765))
+    amk.alife_create("killer_boevik4", "l07_military", vector():set(40.780555725, -8.319325447, 19.2897949))
+    amk.alife_create("killer_boevik5", "l07_military", vector():set(46.9849434, -8.1420059, 20.492004))
+    amk.alife_create("killer_boevik6", "l07_military", vector():set(51.40478897, -8.08700466, 13.5054283))
+end
+
+function sorok_pda()
+    return amk_utils.inventory_search("device_pda_npc", 40) ~= false
+end
+
+function sorok_pda_sdal(first_speaker, second_speaker)
+    amk_utils.delete_item_count("device_pda_npc", 40)
+end
+
+function chern_dogs()
+    amk.alife_create("psy_dog_strong", "l10_radar", vector():set(338.74279785, -46.47824478, -163.8179168))
+    amk.alife_create("psy_dog_strong", "l10_radar", vector():set(338.74279785, -46.47824478, -163.8179168))
+    amk.alife_create("psy_dog_strong", "l10_radar", vector():set(354.486083984, -45.66619491577, -213.2041015625))
+    amk.alife_create("psy_dog_strong", "l10_radar", vector():set(354.486083984, -45.66619491577, -213.2041015625))
+end
+
+function new_comp()
+    amk.alife_create("computer_new", "l04u_labx18", vector():set(27.945556640625, -6.619695186615, -14.894629478455))
+end
+
+function release_actor_money()
+    local num = db.actor:money()
+    db.actor:give_money(-num)
+    game_stats.money_quest_update(-num)
+end
+
+function friendactor(community1, community2)
+    relation_registry.set_community_goodwill("stalker", db.actor:id(), 2000)
+end
+
+function zahar_naemnik_have(task, info)
+    if db.actor and db.actor:has_info("naem_zahar1_dead") and
+        db.actor:has_info("naem_zahar2_dead") and
+        db.actor:has_info("naem_zahar3_dead") and
+        db.actor:has_info("naem_zahar4_dead") and
+        db.actor:has_info("naem_zahar5_dead") and
+        db.actor:has_info("naem_zahar6_dead") then
+        return db.actor:give_info_portion("zahar_naemnik_have")
+    end
+    return false
+end
+
+function sms_new1()
+    db.actor:give_info_portion("sms_new_dan2")
+end
+
+function delete_smart()
+    local se_obj = g_alife:object("esc2_bloodsucker1")
+    if se_obj then
+        g_alife:release(se_obj, true)
+    end
+end
+
+function spawn_church_band()
+    amk.alife_create("add_church_ban1", "marsh", vector():set(294.5813, 7.1353683, -153.27551))
+    amk.alife_create("add_church_ban2", "marsh", vector():set(294.5813, 7.1353683, -153.27551))
+    amk.alife_create("add_church_ban3", "marsh", vector():set(294.5813, 7.1353683, -153.27551))
+end
+
+function remove_village()
+    local obj = g_alife:object("marsh_small_nebo")
+    if obj then
+        level.map_remove_object_spot(obj.id, "blue_location")
+    end
+end
+
+function sed_dyak()
+    local obj = g_alife:object("dyak")
+    if obj then
+        amk.add_spot_on_map(obj.id, "blue_location", game.translate_string("dyak_name"))
+    end
+end
+
+function remove_dyak()
+    local obj = g_alife:object("dyak")
+    if obj then
+        level.map_remove_object_spot(obj.id, "blue_location")
+    end
+end
+
+function mina_band()
+    local actor_pos = db.actor:position()
+    local dist, id, item, obj, obj_pos, sobj
+    for i = 1, INVALID_ID - 1 do
+        obj = level.object_by_id(i)
+        if obj and obj:section() == "m_inventory_box118" then
+            obj_pos = obj:position()
+            dist = actor_pos:distance_to(obj_pos)
+            sobj = g_alife:object(obj:id())
+            amk_particle.amk_particle({ particle = "explosions\\explosion_fuelcan", pos = actor_pos, sound = [[weapons\t_rgd5_explosion]] })
+
+            if dist < 10 then
+                local h = hit()
+                h.draftsman = db.actor
+                h.direction = vector():set(0, 0, 0)
+                h:bone("bip01_spine")
+                h.type = hit.explosion
+                h.power = 0.8
+                h.impulse = 500
+                db.actor:hit(h)
+            end
+
+            if obj and obj:section() == "m_inventory_box118" then
+                if sobj then
+                    g_alife:release(sobj)
+                end
+                return
+            end
+        end
+    end
+end
+
+function kalmyak_tele()
+    db.actor:set_actor_position(patrol("kalmyak_tele_walk"):point(0))
+    local dir = patrol("kalmyak_tele_look"):point(0):sub(patrol("kalmyak_tele_look"):point(0))
+    db.actor:set_actor_direction(-dir:getH())
+end
+
+function spawn_havan_restr2()
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-4.2143630981445, 3.3634412288666, 12.2967))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\marsh_havan_restr2.ltx", 3.0)
+end
+
+local out_object
+local in_object
+
+local function transfer_object_item(item)
+    out_object:transfer_item(item, in_object)
+end
+
+function ograblen_kalm(actor, npc)
+    local inv_box_1 = level_object_by_sid(14003)
+    in_object = inv_box_1
+    out_object = db.actor
+    out_object:inventory_for_each(transfer_object_item)
+end
+
+function vozvrat_kalm(actor, npc)
+    local inv_box_1 = level_object_by_sid(14003)
+    in_object = db.actor
+    out_object = inv_box_1
+    out_object:inventory_for_each(transfer_object_item)
+end
+
+function kalmyak_vrag(actor, npc)
+    xr_gulag.setGulagEnemy("kalmyak_marsh", actor)
+end
+
+function kalmyak_spawn()
+    local obj = amk.alife_create("m_inventory_box119", "marsh", vector():set(-199.24903869629, 0.60609865188599, 130.58129))
+    create_kalmyak_restr()
+    set_kalmyak_ruk()
+end
+
+function create_kalmyak_restr()
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-194.6745300293, 0.58615601062775, 133.2268))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr1.ltx", 3.0)
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-190.16891479492, -0.44136956334114, 125.738))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr2.ltx", 3.0)
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-192.65054321289, -0.32059952616692, 119.033))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr3.ltx", 3.0)
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-201.21597290039, 0.26242354512215, 116.694))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr4.ltx", 3.0)
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-206.72094726563, -0.32424575090408, 123.919))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr5.ltx", 3.0)
+    local se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-203.21374511719, -0.32538011670113, 137.027))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kalmyak_restr6.ltx", 3.0)
+end
+
+function set_kalmyak_ruk()
+    for a = 1, INVALID_ID - 1 do
+        local obj = g_alife:object(a)
+        if obj then
+            if obj:section_name() == "box_kalmyak" then
+                amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("box_kalmyak_hint"))
+                break
+            end
+        end
+    end
+end
+
+function remove_kalmyak_ruk()
+    for a = 1, INVALID_ID - 1 do
+        local obj = g_alife:object(a)
+        if obj then
+            if obj:section_name() == "box_kalmyak" then
+                level.map_remove_object_spot(obj.id, "crlc_big")
+                break
+            end
+        end
+    end
+end
+
+function set_kalmyak()
+    local obj = g_alife:object("kalmyak_marsh")
+    if obj then
+        amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("kalmyak_hint"))
+    end
+end
+
+function remove_kalmyak()
+    local obj = g_alife:object("kalmyak_marsh")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+end
+
+function kontr_marsh_restr()
+    local custom, se_obj
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-171.56242370605, 0.78741002082825, 391.19))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr1.ltx", 53.0)
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-170.94248962402, 1.1991214752197, 404.29232))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr2.ltx", 53.0)
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-192.83070373535, 1.0270764827728, 396.1445))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr3.ltx", 53.0)
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-204.17848205566, 0.53202784061432, 404.1797))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr4.ltx", 53.0)
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-189.07986450195, 1.2418839931488, 418.6262))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr5.ltx", 53.0)
+    se_obj = amk.alife_create("space_restrictor", "marsh", vector():set(-175.13674926758, 1.3927493095398, 423.0242))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\kontr_marsh_restr6.ltx", 53.0)
+end
+
+function set_red_contr()
+    local obj = g_alife:object("mar_controller3")
+    if not obj then
+        obj =  amk.alife_create("controller_yazva", "marsh", vector():set(-203.85, 0.727112, 402.728))
+    end
+    amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("braad_controller_hint"))
+end
+
+function remove_red_contr()
+    local obj = g_alife:object("mar_controller3")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+    local sobj = g_alife:story_object(7710)
+    if sobj then
+        g_alife:release(sobj)
+    end
+end
+
+function red_contr_check_mozg()
+    local obj = g_alife:object("mar_controller3")
+    if obj then
+        local npc_sitems = {}
+        g_alife:iterate_object(
+            obj.id,
+            function(sobj)
+                npc_sitems[sobj:section_name()] = true
+            end
+        )
+        if not npc_sitems["red_mozg"] then
+            amk.spawn_item_in_inv("red_mozg", obj)
+        end
+    end
+end
+
+function kashei_spawn()
+    amk.alife_create("m_inventory_box117", "marsh", vector():set(406.22711181641, 3.4233021736145, 236.834))
+end
+
+function set_kashei()
+    local obj = g_alife:object("kashei")
+    if obj then
+        amk.add_spot_on_map(obj.id, "blue_location", game.translate_string("kashei_name"))
+    end
+end
+
+function remove_kashei()
+    local obj = g_alife:object("kashei")
+    if obj then
+        level.map_remove_object_spot(obj.id, "blue_location")
+    end
+end
+
+function reregistr_kashei()
+    local obj = g_alife:object("kashei")
+    if obj then
+        g_alife:assign_story_id(obj.id, 14100)
+        obj.custom_data = "[logic]\ncfg = scripts\\new\\nebo\\kashei_new.ltx"
+    end
+end
+
+function friendactornebo(community1, community2)
+    relation_registry.set_community_goodwill("nebo", db.actor:id(), 400)
+end
+
+function kot_krovosos()
+    local position = db.actor:position()
+    position.x = position.x + 25
+    g_alife:create("bloodsucker_strong", position, db.actor:level_vertex_id(), db.actor:game_vertex_id())
+    g_alife:create("burer_strong", position, db.actor:level_vertex_id(), db.actor:game_vertex_id())
+end
+
+function set_televizor()
+    local tbl_targ = { "mar_neutral2", "mar_chimera", "mar_flesh1", "mar_bibliotekar", "marsh_zombi_hutor" }
+    for i = 1, #tbl_targ do
+        local obj = g_alife:object(tbl_targ[i])
+        if obj then
+            amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("braad_monolith_hint") .. i)
+        end
+    end
+end
+
+function remove_televizor_tag()
+    local tbl_targ = { "mar_neutral2", "mar_chimera", "mar_flesh1", "mar_bibliotekar", "marsh_zombi_hutor" }
+    for i = 1, #tbl_targ do
+        local sobj = g_alife:object(tbl_targ[i])
+        if sobj then
+            level.map_remove_object_spot(sobj.id, "crlc_big")
+        end
+    end
+end
+
+function set_kot()
+    local obj = g_alife:object("kot")
+    if obj then
+        amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("pri_kot_name"))
+    end
+end
+
+function remove_kot()
+    local obj = g_alife:object("kot")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+end
+
+function set_giant()
+    local obj = g_alife:object("gigant_red_strong1")
+    if obj then
+        amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("unique_pseudogiant_hint"))
+    end
+end
+
+function remove_giant()
+    local obj = g_alife:object("gigant_red_strong1")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+end
+
+function luis_killself()
+    local snd_obj
+    if sol_utils.kill_npc_by_name("brat_luis") then
+        snd_obj = xr_sound.get_safe_sound_object([[weapons\hpsa\hpsa_shoot]])
+        snd_obj:play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 1.0)
+    end
+end
+
+function francuz_killself()
+    local snd_obj
+    if sol_utils.kill_npc_by_name("francuz") then
+        snd_obj = xr_sound.get_safe_sound_object([[weapons\svu_new\svu_shoot]])
+        snd_obj:play_no_feedback(db.actor, sound_object.s2d, 0, vector(), 1.0)
+    end
+end
+
+function start_kalmyak(first_speaker, second_speaker)
+    local gtime = amk.game_minutes()
+    amk.save_variable("kalmyak_lekar", gtime + math.random(11, 12) * 60)
+end
+
+function is_lekar_ready(first_speaker, second_speaker)
+    local gtime = amk.game_minutes()
+    local ftime = amk.load_variable("kalmyak_lekar", 0)
+    if gtime >= ftime then
+        return true
+    else
+        return false
+    end
+end
+
+function is_lekar_not_ready(first_speaker, second_speaker)
+    local gtime = amk.game_minutes()
+    local ftime = amk.load_variable("kalmyak_lekar", 0)
+    if gtime <= ftime then
+        return true
+    else
+        return false
+    end
+end
+
+function clear_lekar(first_speaker, second_speaker)
+    amk.del_variable("kalmyak_lekar")
+end
+
+function drink_vodka()
+    db.actor:eat(db.actor:object("vodka"))
+end
+
+function eat_aptec()
+    db.actor:eat(db.actor:object("medkit_scientic"))
+end
+
+function eat_antirad()
+    db.actor:eat(db.actor:object("antirad"))
+end
+
+function rabi_mad()
+    -- local npc,obj
+    local level_object_by_id = level.object_by_id
+    local npc
+    for i = 1, INVALID_ID - 1 do
+        npc = level_object_by_id(i)
+        if npc and npc:alive() and npc:name() == "rabi" then
+            -- obj = g_alife:object(npc:id())
+            sol_utils.setCharacterCommunity(i, "zombied")
+            break
+        end
+    end
+end
+
+function spawn_prohod_lim()
+    if not db.actor:has_info("info_spawn_lim_teleport") then
+        local se_obj = amk.alife_create("lim_zone_teleport2", "limansk", vector():set(61.7455, 3.3956, 329.9637))
+        ogse.save_var("lim_zone_teleport2", se_obj.id)
+        db.actor:give_info_portion("info_spawn_lim_teleport")
+    end
+end
+
+function kurier_dead()
+    local npc, obj
+    for i = 1, INVALID_ID - 1 do
+        npc = level.object_by_id(i)
+        if npc and npc:name() == "nebo_kurier" then
+            obj = g_alife:object(npc:id())
+            npc:kill(npc)
+        end
+    end
+end
+
+function kurier_health(obj)
+    if db.actor and db.actor.health and db.actor.health < 1 then db.actor.health = db.actor.health + 0.6 end
+end
+
+function actor_sleep_in_do()
+    ogse_sleep_mgr.begin_sleep(5)
+end
+
+function doctor_dal()
+    amk.spawn_item_in_inv("medkit_scientic", db.actor, 1)
+    amk.spawn_item_in_inv("antirad", db.actor, 1)
+end
+
+function spawn_prohod_hos()
+    if not db.actor:has_info("info_spawn_hos_teleport") then
+        amk.alife_create("hos_zone_teleport2", "hospital", vector():set(-104.113, 34.25, 615.65))
+        amk.alife_create("hos_zone_teleport3", "hospital", vector():set(-92.780, 33.493, 719.939))
+        db.actor:give_info_portion("info_spawn_hos_teleport")
+    end
+end
+
+function delete_black_doctor()
+    local sobj = g_alife:story_object(14008)
+    if sobj then
+        g_alife:release(sobj)
+    end
+end
+
+function test_kolmogor()
+end
+
+--------------------------------------------------------ГРИБЫ---------------------------------------------------------------
+local points = {
+    l07_military = {
+    { position = { x = -284.4497, y = -18.2044, z = 193.8524 },    },
+    { position = { x = -355.6864, y = -3.100588, z = 151.18237 },  },
+    },
+    l01_escape = {
+    { position = { x = -269.84619, y = -11.2427, z = -71.7646 },   },
+    { position = { x = -201.4213, y = -7.3733, z = -45.88 },       },
+    { position = { x = -174.16, y = -3.36, z = -13.652 },          },
+    { position = { x = -100.404, y = 3.5878, z = 77.947 },         },
+    { position = { x = -52.189, y = 4.272, z = 250.807 },          },
+    { position = { x = 32.6452, y = 1.899, z = 383.063 },          },
+    },
+    marsh = {
+    { position = { x = 465.1087, y = 1.222, z = -178.309 },        },
+    { position = { x = 399.41339, y = 0.3934, z = -169.761 },      },
+    { position = { x = 342.558, y = 8.3023, z = -108.475 },        },
+    { position = { x = 272.111, y = 0.548, z = -43.373 },          },
+    { position = { x = 291.1808, y = 0.548, z = 36.855 },          },
+    { position = { x = 367.14099, y = 1.8678, z = 161.486 },       },
+    { position = { x = 387.748, y = 3.5888, z = 287.368 },         },
+    { position = { x = 297.117, y = 1.696, z = 288.828 },          },
+    { position = { x = 205.688, y = 0.727, z = 285.857 },          },
+    { position = { x = 173.0422, y = 1.435, z = 355.277 },         },
+    { position = { x = 214.362, y = 0.6504, z = 412.3115 },        },
+    { position = { x = 217.9902, y = 7.394, z = 516.679 },         },
+    },
+    l03_agroprom = {
+    { position = { x = 142.997, y = 0.535, z = -248.0656 },        },
+    { position = { x = 70.2182, y = -0.972, z = -234.066 },        },
+    { position = { x = 63.0578, y = -1.14418, z = -149.503 },      },
+    { position = { x = -74.09, y = 0.466, z = 58.15 },             },
+    { position = { x = -29.9080, y = 2.2372, z = 103.523 },        },
+    { position = { x = 12.6909, y = 2.3448, z = 92.3616 },         },
+    { position = { x = 81.1135, y = 16.0997, z = 132.682 },        },
+    { position = { x = 106.297, y = 13.690, z = 125.696 },         },
+    { position = { x = 123.6996, y = 10.369, z = 165.9576 },       },
+    { position = { x = 85.8348, y = 10.5479, z = 188.9713 },       },
+    },
+    l10_radar = {
+    { position = { x = 319.6008, y = -47.9699, z = -195.063 },     },
+    { position = { x = 316.0666, y = -48.0291, z = -133.312 },     },
+    { position = { x = 307.758, y = -50.2595, z = -245.0376 },     },
+    { position = { x = 308.800, y = -49.135, z = -315.755 },       },
+    { position = { x = 372.8744, y = -51.6907, z = -344.82 },      },
+    { position = { x = 419.1445, y = -49.5586, z = -310.8674 },    },
+    { position = { x = 352.3292, y = -47.796, z = -115.3638 },     },
+    { position = { x = 395.896, y = -52.4274, z = -92.122 },       },
+    { position = { x = 440.01821, y = -49.07274, z = -55.515 },    },
+    { position = { x = 380.7494, y = -48.7936, z = -231.103 },     },
+    { position = { x = 422.2033, y = -55.075, z = -259.047 },      },
+    { position = { x = 466.6009, y = -48.3848, z = -219.513 },     },
+    { position = { x = 487.1975, y = -49.9339, z = -185.659 },     },
+    },
+    l04_darkvalley = {
+    { position = { x = 109.0610, y = -0.6083, z = 23.1811 },       },
+    { position = { x = 161.0832, y = 6.02887, z = -9.5908 },       },
+    { position = { x = 177.67697, y = 0.0723, z = -80.587 },       },
+    { position = { x = 140.8797, y = 0.14625, z = -210.068 },      },
+    { position = { x = 174.1159, y = 8.4689, z = -420.6929 },      },
+    { position = { x = 156.46878, y = 4.2590, z = -467.606 },      },
+    { position = { x = 93.6686, y = 1.662, z = -469.5579 },        },
+    { position = { x = 18.3328, y = 1.2652, z = -453.902 },        },
+    { position = { x = -76.9337, y = -0.73359, z = -395.521 },     },
+    { position = { x = -129.5605, y = 0.86102, z = -344.974 },     },
+    { position = { x = -131.9178, y = -0.8644, z = -276.884 },     },
+    },
+    puzir = {
+    { position = { x = 203.9575, y = 4.3727, z = 203.835 },        },
+    { position = { x = 182.1907, y = 14.3156, z = 168.909 },       },
+    { position = { x = 106.863, y = 4.8457, z = 141.5648 },        },
+    { position = { x = 60.0144, y = -0.001477, z = 108.286 },      },
+    { position = { x = 46.0673, y = -0.0032, z = 57.7905 },        },
+    { position = { x = -9.9488, y = 11.51488, z = -12.7767 },      },
+    { position = { x = 54.212, y = 8.6488, z = -83.8907 },         },
+    { position = { x = 99.8832, y = 0.12282, z = -94.3717 },       },
+    { position = { x = 102.5485, y = -0.00115, z = -136.3648 },    },
+    },
+    aver = {
+    { position = { x = -310.1566, y = -8.9571, z = 30.3318 },      },
+    { position = { x = -249.7383, y = -27.5183, z = 127.1921 },    },
+    { position = { x = -254.2902, y = 11.043003, z = -3.8713 },    },
+    { position = { x = -165.4225, y = 26.00623, z = 6.20755 },     },
+    { position = { x = -94.820632, y = 17.82067, z = 39.2792 },    },
+    { position = { x = 4.8559, y = -45.3861, z = 111.9942 },       },
+    { position = { x = 43.3978, y = -39.5448, z = 166.2731 },      },
+    { position = { x = 109.7717, y = -40.9248, z = 260.0759 },     },
+    { position = { x = 217.1144, y = 1.8175, z = 186.544 },        },
+    },
+    red_forest = {
+    { position = { x = -27.02234, y = -0.8796, z = -294.626 },     },
+    { position = { x = 17.7548, y = 1.2997, z = -98.825 },         },
+    { position = { x = -4.83979, y = 0.2346, z = -155.3056 },      },
+    { position = { x = 7.52476, y = -2.52619, z = -265.6032 },     },
+    { position = { x = 100.37268, y = -1.5567, z = -290.506 },     },
+    { position = { x = 177.61671, y = -1.304368, z = -290.01339 }, },
+    { position = { x = 179.43177, y = -1.16113, z = -46.8759 },    },
+    { position = { x = 193.84136, y = -4.73345, z = 10.9854 },     },
+    { position = { x = 215.8037, y = 1.2874, z = 102.9057 },       },
+    { position = { x = 194.8108, y = -1.7354, z = 62.4528 },       },
+    },
+}
+
+function grib_respawn()
+    local timeh = level.get_time_hours()
+    local times = level.get_time_minutes()
+    if (timeh == 22 and times == 1) then
+        if db.actor:dont_has_info("info_respawn_grib") then
+            del_mushroom()
+            spawn_grib()
+            db.actor:give_info_portion("info_respawn_grib")
+        end
+    end
+    if (timeh == 23 and times == 1) then
+        db.actor:disable_info_portion("info_respawn_grib")
+    end
+end
+
+function spawn_grib()
+    local rnd = math.random
+
+    for level, pos in pairs(points) do
+        if rnd() > 0.5 then
+            local n = math.min(rnd(1, 2), #pos)
+            local used = {}
+
+            for _ = 1, n do
+                local idx
+                repeat
+                    idx = rnd(#pos)
+                until not used[idx]
+                used[idx] = true
+
+                local a = pos[idx]
+                local count = math.max(1, math.floor(rnd(1, 5) * (4 / 3) + 0.5))
+
+                for i = 1, count do
+                    amk.alife_create("mushroom", level, vector():set(a.position.x, a.position.y, a.position.z))
+                end
+            end
+        end
+    end
+end
+
+function del_mushroom()
+    local actorpos = db.actor:position()
+    for a = 1, INVALID_ID - 1 do
+        local obj = g_alife:object(a)
+        if obj then
+            if string_find(obj:section_name(), "mushroom") and obj.parent_id == INVALID_ID then
+                local posobj = obj.position
+                if posobj:distance_to(actorpos) > 30 then
+                    g_alife:release(obj, true)
+                end
+            end
+        end
+    end
+end
+
+--------------------------------------------------------ГРИБЫ---------------------------------------------------------------
+
+function set_green()
+    local obj = g_alife:object("green_forest")
+    if obj then
+        amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("green_stat"))
+    end
+end
+
+function remove_green()
+    local obj = g_alife:object("green_forest")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+end
+
+function spawn_green()
+    amk.alife_create("m_inventory_box116", "red_forest", vector():set(228.335338, -7.298178, 67.8218))
+end
+
+function friendactorstalker(community1, community2)
+    relation_registry.set_community_goodwill("stalker", db.actor:id(), 400)
+    relation_registry.set_community_goodwill("green", db.actor:id(), 100)
+end
+
+function actor_has_money_10000()
+    return db.actor:money() >= 10000
+end
+
+function give_money_10000(t1, t2)
+    local npc = t1
+    if npc:id() == db.actor:id() then
+        npc = t2
+    end
+    dialogs.relocate_money(npc, 10000, "out")
+end
+
+function spawn_zombi_forest()
+    if not db.actor:has_info("info_contr_spawn") then
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-139.66778564453, -6.2611632347107, -57.55558013916))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-139.66778564453, -6.2611632347107, -57.55558013916))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-139.66778564453, -6.2611632347107, -57.55558013916))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-166.70251464844, 2.2021112442017, -43.638122558594))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-166.70251464844, 2.2021112442017, -43.638122558594))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-166.70251464844, 2.2021112442017, -43.638122558594))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-150.7121887207, 2.2457160949707, -32.752670288086))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-150.7121887207, 2.2457160949707, -32.752670288086))
+        amk.alife_create("zombie_beee", "red_forest", vector():set(-150.7121887207, 2.2457160949707, -32.752670288086))
+        db.actor:give_info_portion("info_contr_spawn")
+    end
+end
+
+function spawn_denis()
+    amk.alife_create("killer_denis1", "red_forest", vector():set(-154.03199768066, 2.179135799408, -29.984512329102))
+    amk.alife_create("killer_denis2", "red_forest", vector():set(-168.93768310547, 2.1791498661041, -25.87652015686))
+    amk.alife_create("killer_denis3", "red_forest", vector():set(-153.88787841797, 2.1781146526337, -38.099498748779))
+    amk.alife_create("killer_denis4", "red_forest", vector():set(-150.86233520508, 2.3751785755157, -45.025329589844))
+    amk.alife_create("killer_denis5", "red_forest", vector():set(-157.27326965332, 2.2941052913666, -50.785617828369))
+    amk.alife_create("killer_denis6", "red_forest", vector():set(-115.58462524414, 2.3102631568909, -55.957679748535))
+    amk.alife_create("killer_denis7", "red_forest", vector():set(-112.0415725708, 2.3187811374664, -54.043090820313))
+    amk.alife_create("killer_denis8", "red_forest", vector():set(-103.67635345459, 2.3016946315765, -56.758888244629))
+    amk.alife_create("killer_denis9", "red_forest", vector():set(-164.65612792969, 2.2453947067261, -42.774707794189))
+end
+
+function set_tunel()
+    local obj = g_alife:object("contr_forest_restr")
+    if obj then
+        amk.add_spot_on_map(obj.id, "crlc_big", game.translate_string("braad_set_tunel_hint"))
+    end
+end
+
+function remove_tunel()
+    local obj = g_alife:object("contr_forest_restr")
+    if obj then
+        level.map_remove_object_spot(obj.id, "crlc_big")
+    end
+end
+
+function spawn_ag_restr()
+    local se_obj = amk.alife_create("space_restrictor", "l03_agroprom", vector():set(-163.7038269043, 0.33191874623299, -299.45358276367))
+    spawn_restrictor.rewrite_restrictor(se_obj, "scripts\\new\\nebo\\ag_restr.ltx", 60.0)
+end
+
+function free_yakut_agro2_start()
+    for _, info in ipairs({
+        "yakut_true_done", "yakut_treasure_done", "yakut_biznes1_done",
+        "kot_find_rabi_djoker_vodka", "raritet_ykut"
+    }) do
+        if db.actor:dont_has_info(info) then return end
+    end
+    ogse_st_mgr.start_on_signal(
+        "braad_test.free_yakut_agro2",
+        "on_spawn_another_level", "braad_test.free_yakut_agro2"
+    )
+end
+
+function free_yakut_agro2()
+    local sobj = g_alife:story_object(story_ids.yakut_agro2)
+    if sobj then
+        dsh.release_mob(sobj)
+    end
+end
+
+function free_djoker()
+    local sobj = g_alife:object("djoker")
+    if sobj then
+        dsh.release_mob(sobj)
+    end
+    ogse_st_mgr.start_on_signal(
+        "braad_test.free_scromnyi",
+        "on_spawn_another_level", "braad_test.free_scromnyi"
+    )
+end
+
+function free_scromnyi()
+    local sobj = g_alife:object("scromnyi")
+    if sobj then
+        dsh.release_mob(sobj)
+    end
+end
+
+-- порт: функции не было (сведения klyak_forest_doc_next, «рюкзак у нас»); по имени — отладочная проверка
+-- озвучки, ход задания от неё не зависит. Пустая заглушка, чтобы не было ошибки в журнале.
+function speech_test()
+end

@@ -1,0 +1,1175 @@
+local translate = game.translate_string
+
+function attach(sm)
+    sm:subscribe({ signal = "on_hit", fun = this.attack_to_predatel_2 })
+    sm:subscribe({ signal = "on_npc_spawn", fun = this.on_npc_spawn })
+    sm:subscribe({ signal = "on_take", fun = this.on_take_items })
+    sm:subscribe({ signal = "on_before_first_update", fun = this.on_load })
+    sm:subscribe({ signal = "on_save_after_all", fun = this.on_save })
+    sm:subscribe({ signal = "on_monster_spawn", fun = this.on_monster_spawn })   
+end
+
+shepot_id = nil
+shepot = nil
+natasha = nil
+shepot_online = nil
+shepot_temp = nil
+
+local tbl_group_1
+local tbl_group_2
+local tbl_group_3
+local tbl_group_4
+
+local tbl_of_agents = {
+    ["agent1"] = true,
+    ["agent2"] = true,
+    ["agent3"] = true,
+    ["agent4"] = true
+}
+
+function on_save()
+    ogse.save_var("natasha_tbl_of_agents", tbl_of_agents)
+end
+
+function on_load()
+    tbl_of_agents = ogse.load_var_safe("natasha_tbl_of_agents") or tbl_of_agents
+    shepot_id = ogse.load_var_safe("natasha_shepot_id")
+    shepot_temp = ogse.load_var_safe("shepot_temp")
+    if shepot_id then shepot = g_alife:object(shepot_id) end
+    load_at_start()
+end
+
+function init_next_dialog_natasha()
+    
+    amk.alife_teleport(natasha_home.natasha_id, "l01_escape", vector():set(23.868356704712, 16.555830001831, 679.92791748047))
+    dsh.timeout(2000, function() local natasha_online = level.object_by_id(natasha_home.natasha_id) db.actor:run_talk_dialog(natasha_online) end)
+end
+
+function check_dolg_quest()
+if db.actor:has_info("voronin_predatel_first_razgovor_done") and db.actor:dont_has_info("natasha_gg_pri_sam_dialog_shepot_done") then
+    return false
+end
+return true
+end
+
+function play_les_heli_sound()
+    local nata = level.object_by_id(natasha_home.natasha_id)
+    if nata then dialogs.companion_beh_walk_simple(db.actor, level.object_by_id(natasha_home.natasha_id)) end
+    if db.actor:dont_has_info("les_heli_fly_away") then
+        sol_sound.play_sound_on_actor("scene\\les_heli_to_targets", 0, false, nil)
+        db.actor:give_info_portion("les_heli_fly_away")
+        db.actor:disable_info_portion("block_save")
+    end
+end
+
+function collect_info_shepot()
+    if shepot_id then return g_alife:object(shepot_id) end
+end
+
+function spawn_fake_dolg()
+    local sobj = amk.alife_create("dolg_predatel", "l05_bar", vector():set(221.14215087891, 0.061540395021439, -1.7600471973419))
+    ogse.save_var("dolg_predatel", sobj.id)
+    spawn_restrictor.create_restrictor([[scripts\bar\rest_predatel.ltx]], 8, vector():set(224.82388305664, -0.01185205578804, 16.88748550415), "l05_bar", "pred1")
+    spawn_restrictor.create_restrictor([[scripts\bar\rest_predatel.ltx]], 8, vector():set(223.78146362305, -0.010336518287659, -25.770477294922), "l05_bar", "pred2")
+end
+
+function attack_to_gg()
+    local smart = "bar_zastava"
+end
+
+local state
+function attack_to_predatel()
+    local obj = level.object_by_id(ogse.load_var_safe("dolg_predatel"))
+    if obj and not state then
+        obj:set_relation(game_object.enemy, db.actor)
+        sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\dolg\\fight\\friendly_fire\\friendly_fire_6", 0, false, nil, ogse.load_var_safe("dolg_predatel"))
+        state = true
+    end
+end
+
+function sound_racia_agent_spalili()
+local sobj = g_alife:object("natasha_garri")
+if db.actor:dont_has_info("garri_raciya") then 
+    sol_sound.direct_play_sound_on_npc_by_id("scene\\someone_following_us", 15, false, nil, sobj.id)
+    db.actor:give_info_portion("garri_raciya")
+end
+end
+
+function attack_to_predatel_2(v1, v2, v3, v4)
+    if db.actor:dont_has_info("info_natasha_story_start") or db.actor:has_info("natasha_dolg_dialog_open") then return end
+    local smart = "bar_zastava"
+    local obj = level.object_by_id(ogse.load_var_safe("dolg_predatel"))
+    if not obj then return end
+    if obj:id() == v4:id() and obj:id() ~= 0 then
+        xr_gulag.setGulagEnemy(smart, obj)
+    end
+end
+
+function play_sound_napadenie_na_dolg()
+    local sound = xr_sound.get_safe_sound_object("scene\\napadenie_na_dolg")
+    if not sound:playing() then
+        sol_sound.play_sound_on_actor("scene\\napadenie_na_dolg", 0, false, nil)
+        db.actor:give_info_portion("natasha_dolg_dialog_open")
+    end
+end
+
+function unknown_sms()
+ --Отключим старт этой сюжетной линии т.к. она еще не доделана
+ 
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_unknown_sms"), nil, 15, 15000)
+    shepot_start()
+    if not natasha_home.natasha_is_companion() then
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_chess_jaiia_2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_unknown_sms_2"), nil, 25, 15000)
+        db.actor:give_info_portion("natasha_not_with_us")
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_personal_message_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_unknown_sms_3"),
+            nil, 35, 15000)
+    end
+end
+
+function update_for_quests()
+    if db.actor:has_info("natasha_unknown_sms_dialog_done") and db.actor:dont_has_info("natasha_unknown_sms_first_meet") then
+        first_shepot_meet()
+    end
+end
+
+function first_shepot_meet()
+    local gtime = game.get_game_time()
+    local y, m, d, h, min, sec, ms = gtime:get()
+    if h == 23 then
+        if not natasha or level.name() == "l11_pripyat" then return end
+        db.actor:give_info_portion("natasha_ne_uspevaem")
+        db.actor:run_talk_dialog(natasha)
+    end
+end
+
+function shepot_start() --тут заспавним шёпота
+    shepot = amk.alife_create("shepot", "l11_pripyat", vector():set(105.19115447998, 3.999728679657, 113.29972839355), "shepot_main")
+    ogse.save_var("natasha_shepot_id", shepot.id)
+    spawn_restrictor.create_restrictor([[scripts\natasha\shepot_centr.ltx]], 2, vector():set(105.28684997559, 3.9985609054565, 115.21829986572), "l11_pripyat", "shepot_centr_rest")
+    if not natasha_home.natasha_is_companion() then
+        amk.alife_teleport(natasha_home.natasha_id, "l11_pripyat", vector():set(104.59194946289, 3.9987926483154, 112.72068786621))
+        db.actor:disable_info_portion("nata_go_dc")
+        db.actor:disable_info_portion("nata_go_home")
+        db.actor:give_info_portion("natasha_gg_pri_sam")
+        db.actor:give_info_portion("natasha_unknown_sms_dialog_done")
+        se_smart_terrain.unregister_npc(g_alife:object(natasha_home.natasha_id))
+    end
+end
+
+function relocate_natasha()
+    if db.actor:has_info("shepot_gg_na_meste") then return end
+    if natasha_home.natasha_is_companion() then amk.alife_teleport(natasha_home.natasha_id, "l11_pripyat", vector():set(105.33627319336, 4.03844165802, 117.10382080078)) end
+    db.actor:give_info_portion("shepot_gg_na_meste")
+    sol_sound.direct_play_sound_on_npc_by_id("scene\\stay_out", 0, false, nil, shepot_id)
+    if natasha_home.natasha_is_companion() then sol_sound.direct_play_sound_on_npc_by_id("scene\\natasha_dont_shoot", 3, false, nil, natasha_home.natasha_id) end
+end
+
+function on_npc_spawn(obj)
+    if string.find(obj:name(), "verb") then
+        local natasha = level.object_by_id(natasha_home.natasha_id)
+        if natasha_home.natasha_is_companion() or (natasha and db.actor:position():distance_to(natasha:position())<30) then
+            relation_registry.set_community_goodwill(obj:character_community(), db.actor:id(), 2000)
+            obj:set_relation(game_object.enemy, db.actor)
+            --relation_registry.set_personal_goodwill(obj:id(), db.actor:id(), -12000 )
+            --relation_registry.set_personal_goodwill(obj:id(), natasha_home.natasha_id, -12000 )
+        end
+    end
+
+
+    --if natasha and string.find(obj:name(), "verb") and (natasha_home.natasha_is_companion() or (db.actor:position():distance_to(natasha:position())<50)) then   --natasha_home.natasha_is_companion() then
+    --    obj:set_relation(game_object.enemy, db.actor)
+    --end
+end
+
+function create_verbs1()
+--    local shepot = g_alife:object("shepot")
+    amk.alife_teleport(shepot.id, "l05_bar", vector():set(150.4714050293, 7.9617268562317, 113.16430664063))
+    amk.alife_create("natasha_story_verb1", "l01_escape", vector():set(21.33310508728, 2.5877470970154, 107.94638824463))
+    amk.alife_create("natasha_story_verb2", "l01_escape", vector():set(21.33310508728, 2.5877470970154, 107.94638824463))
+    amk.alife_create("natasha_story_verb3", "l01_escape", vector():set(21.33310508728, 2.5877470970154, 107.94638824463))
+    amk.alife_create("natasha_story_verb4", "l01_escape", vector():set(21.33310508728, 2.5877470970154, 107.94638824463))
+end
+
+function create_verbs2()
+    amk.alife_create("natasha_story_verb5", "l07_military", vector():set(84.52872467041, -13.149317741394, 49.81196975708))
+    amk.alife_create("natasha_story_verb6", "l07_military", vector():set(84.52872467041, -13.149317741394, 49.81196975708))
+    amk.alife_create("natasha_story_verb7", "l07_military", vector():set(84.52872467041, -13.149317741394, 49.81196975708))
+    amk.alife_create("natasha_story_verb8", "l07_military", vector():set(84.52872467041, -13.149317741394, 49.81196975708))
+
+end
+
+--первая пачка врагов
+function create_verbs3()
+    amk.alife_create("natasha_story_verb9",  "marsh", vector():set(7.4279046058655, 3.105082988739, 14.866394042969))
+    amk.alife_create("natasha_story_verb10", "marsh", vector():set(7.4279046058655, 3.105082988739, 14.866394042969))
+    amk.alife_create("natasha_story_verb11", "marsh", vector():set(7.4279046058655, 3.105082988739, 14.866394042969))
+    amk.alife_create("natasha_story_verb12", "marsh", vector():set(7.4279046058655, 3.105082988739, 14.866394042969))
+end
+
+function create_verbs4()
+    amk.alife_create("natasha_story_verb13", "aver", vector():set(-345.87393188477, -9.2407550811768, -2.3111085891724))
+    amk.alife_create("natasha_story_verb14", "aver", vector():set(-345.87393188477, -9.2407550811768, -2.3111085891724))
+    amk.alife_create("natasha_story_verb15", "aver", vector():set(-345.87393188477, -9.2407550811768, -2.3111085891724))
+    amk.alife_create("natasha_story_verb16", "aver", vector():set(-345.87393188477, -9.2407550811768, -2.3111085891724))
+end
+
+function on_take_items(item) 
+
+    if string.find(item:section(), "pda_freedom_svaznoy") and db.actor:dont_has_info("got_pda_freedom_svaznoy") then
+        sol_sound.play_sound_on_actor("scene\\freedom_svaznoy_finded", 3, false, nil)
+        db.actor:give_info_portion("got_pda_freedom_svaznoy")
+    end
+    if string.find(item:name(), "fake_pda") and db.actor:dont_has_info("les_spawn_lovushka") then
+        local sobj1 = amk.alife_create("les_aster_btr1", "red_forest", vector():set(-86.282119750977, 2.7429280281067, -301.04022216797), "shepot_btr_1")
+        sobj1.angle = vector():set(0, 0.5, 0)     
+        local sobj2 = amk.alife_create("les_aster_btr2", "red_forest", vector():set(-117.93745422363, -0.64114260673523, -233.02877807617), "shepot_btr_2")
+        sobj2.angle = vector():set(0, 3, 0)
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-101.89654541016, 0.025117784738541, -241.88473510742), "forest_badguy_1")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-101.1311340332, 0.046596884727478, -242.40093994141), "forest_badguy_2")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-101.71675109863, 0.055285483598709, -235.65972900391), "forest_badguy_3")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-124.33514404297, -0.55605709552765, -241.89921569824), "forest_badguy_4")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-114.51387023926, -0.25040876865387, -286.58786010742), "forest_badguy_5")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-97.077674865723, 0.16098806262016, -262.76019287109), "forest_badguy_6")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-99.532852172852, 0.26304545998573, -271.24600219727), "forest_badguy_7")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-108.08993530273, 1.3719117641449, -234.50103759766), "forest_badguy_8")
+        amk.alife_create("forest_naem_badguy", "red_forest", vector():set(-95.04167175293, 0.062373340129852, -272.15472412109), "forest_badguy_9")
+        local sobj = amk.alife_create("forest_kot_badguy", "red_forest", vector():set(-95.384071350098, -0.0019337832927704, -234.08079528809), "forest_badguy_kot")
+        g_alife:assign_story_id(sobj.id, 7618)
+        db.actor:give_info_portion("les_spawn_lovushka")
+        db.actor:give_info_portion("block_save")
+        sol_sound.play_sound_on_actor("scene\\shepot_zasada", 3, false, nil)
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_shepot_agent2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_on_take_items") , nil, 3, 10000)
+        amk.alife_create("dog_normal", "red_forest", vector():set(-106.46519470215, -0.03534534573555, -238.24491882324), "forest_badguy_1")
+        local gulag = se_smart_terrain.get_smart_terrain_by_name("for_burer").gulag
+            for k, v in ipairs(gulag.Job) do
+                if v.object then
+                    obj = level.object_by_id(v.object)
+                    if obj then obj:kill(obj) end
+                end
+            end     
+    end
+end
+
+function kot_scena_next(value)
+    if db.actor:dont_has_info("kot_scene_next") then
+        sol_sound.play_sound_on_actor("scene\\strelok_eto_kot", 1, false, nil)
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_pri_kot_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_kot_scena_next") , nil, 0, 15000)
+        db.actor:give_info_portion("kot_scene_next")
+    end
+end
+-- порт: функции не было (bar_natasha_shepot_agent, фраза 6_1 — та же ветка, что 6, но с Наташей-спутницей).
+-- Ветка 6 без неё работает, сведения обеих веток одинаковы — пустая заглушка, чтобы не было ошибки в журнале.
+function agent_barman_meet()
+end
+
+local smska1
+function sms1()
+if not smska1 then
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_shepot_agent2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms1") , nil, 3, 13000)
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_shepot_agent2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms1_2") , nil, 15, 6000)
+    smska1 = true
+end
+end
+local smska2
+function sms2()
+if not smska2 then
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_shepot_agent2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms2") , nil, 11, 19000)
+    smska2 = true
+end
+end
+local smska3
+function sms3()
+if not smska3 then 
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_shepot_agent2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms3") , nil, 6, 9000)
+    smska3 = true
+end
+end
+
+function kot_scena_next_otvet()
+    local nata = level.object_by_id(natasha_home.natasha_id)
+    if nata then dialogs.companion_beh_hide_simple(db.actor, nata) end
+    db.actor:give_info_portion("spawn_les_vert")
+    sol_sound.play_sound_on_actor("scene\\zapros_prinyat", 0, false, nil)
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_golfstrim_7_2_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_kot_scena_next_otvet") , nil, 0, 9000)
+    local obj = amk.alife_create("les_aster_heli2", "red_forest", vector():set(-128.27685546875,9.0889902114868,-687.76837158203), "red_forest_shepot_heli")
+    g_alife:assign_story_id(obj.id, 7617)
+    obj:get_helicopter().engine_sound = "alexmx\\helicopter2.ogg"
+end
+
+function delete_les_vert()
+
+end
+
+function precond_meet_shepot()
+    for i = 1, 16 do
+        if db.actor:object("pda_verb" .. i) then
+            return true
+        end
+    end
+    return db.actor:has_info("shepot_find_2_freedoms")   --добавить закрывающее инфо
+end
+
+function call_to_shepot(value)
+    local timeout = 15
+    if value and type(value)== "number" then timeout = value end
+    local in_pos = translate("st_natasha_story_in_pos_stay")
+    local where = news_main.get_point_description(news_main.get_object_levelname(shepot), news_main.get_object_position(shepot))
+    glg = xr_gulag.get_npc_gulag(shepot)
+    if glg then
+    local smart = se_smart_terrain.smart_terrains_by_name[glg.name]
+        if not glg.Object_begin_job[shepot.id] then in_pos = translate("st_natasha_story_in_pos_walk") end
+        where = news_main.get_point_description(news_main.get_object_levelname(smart), news_main.get_object_position(smart))
+    end
+    local gtime = game.get_game_time():diffSec(glg.npc_info[shepot.id].stay_end)
+    local can_go = ((math.ceil((dsh_walking_stalkers.FRIENDS_MAX_STAY - 50400 - gtime) / 3600) > 0) and math.ceil((dsh_walking_stalkers.FRIENDS_MAX_STAY - 50400 - gtime) / 3600)) or translate("st_natasha_story_hours_two") 
+    where = where .. translate("st_natasha_story_meet_invite") .. in_pos .. can_go .. translate("st_natasha_story_hours_suffix")
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. translate("st_natasha_story_shepot_meet_label") .. where, nil, tonumber(timeout), 15000)
+    dsh.start_gtimerDHMS("delete_shepot_meet_letsgo", 0, 0, 10, 0, script_name() .. ".delete_shepot_meet_letsgo")
+end
+
+function shepot_podskazka_timer()
+    --запускаем таймер на следующую подсказку
+    if db.actor:has_info("shepot_can_podskazki") and db.actor:dont_has_info("shepot_can_podskazki_done") then
+        rnd_h = math.random(1, 5)
+        dsh.start_gtimerDHMS("shepot_podskazka_timer", 0, rnd_h, math.random(1, 59), 0, script_name() .. ".shepot_podskazka_verb")
+    end
+end
+
+function shepot_podskazka_verb()
+    local targets = {}
+    local rests = {}
+    local count = 0
+    for id, sobj in g_alife:objects() do
+        if string.find(sobj:name(), "^rest_natasha_story_verb") then
+            rests[id] = sobj
+        elseif string.find(sobj:name(), "^natasha_story_verb") then
+            targets[id] = sobj
+        end
+    end
+    for id, sobj in pairs(rests) do
+        g_alife:release(sobj, true)
+    end
+    --amk.send_tip(game.translate_string("sms_shepot_podskazka_verb"), "%c[255,255,128,128]Er:087:user_unknown", 0, 10)
+    
+    for id, sobj in pairs(targets) do
+        count = count + 1
+        position = sobj.position
+        section = sobj:section_name()
+        rest_name = "rest_"..section
+        rest = spawn_restrictor.create_restrictor([[scripts\natasha\restrictors\rest_dynamic_position_verbs.ltx]], 20, position, sobj.level_name, rest_name)
+        level.map_add_object_spot_ser(rest.id, "red_location", translate("st_natasha_story_verbed_agent"))
+    end
+    if count > 0 then
+        if db.actor:dont_has_info("shepot_first_verb_podskazki") then
+            amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_shepot_podskazka_verb_2"), nil, 0, "system_message", 47000)
+            sol_sound.play_sound_on_actor("scene\\shepot_verb_intro", 0, false, nil)
+            db.actor:give_info_portion("shepot_first_verb_podskazki")
+        else
+            amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_shepot_podskazka_verb_3"), nil, 0, 15000)
+        end
+    end
+    shepot_podskazka_timer()
+end
+
+function delete_verb_rest()
+    log3("HERE")
+end
+
+function delete_shepot_meet_letsgo()
+db.actor:disable_info_portion("shepot_meet_letsgo")
+end
+
+local init_dialog = { "st_natasha_story_pda_give_1", "st_natasha_story_pda_give_2" } -- В будущем добавить фразы
+local shepot_otvet = { "st_natasha_story_pda_take_1" }
+local shepot_otvet1_1 = { "st_natasha_story_pda_take_all" }
+local shepot_otvet_2 = { "st_natasha_story_pda_wait_old" }
+
+function init_dialog_peredacha_pda(dlg)
+    dlg:AddPhrase(translate(init_dialog[math.random(1, table.getn(init_dialog))]), "0", "", -10000)
+    dlg:AddPhrase(translate(shepot_otvet[math.random(1, table.getn(shepot_otvet))]), "1", "0", -10000):GetPhraseScript():AddPrecondition("natasha_story.addition_options_for_shepot_dialog('check_da')")
+    dlg:AddPhrase(translate(shepot_otvet1_1[math.random(1, table.getn(shepot_otvet1_1))]), "1_1", "1", -10000):GetPhraseScript():AddAction("natasha_story.addition_options_for_shepot_dialog('otvet_pda')")
+    dlg:AddPhrase(translate(shepot_otvet_2[math.random(1, table.getn(shepot_otvet_2))]), "2", "0", -10000):GetPhraseScript():AddPrecondition("natasha_story.addition_options_for_shepot_dialog('check_net')")
+end
+
+function addition_options_for_shepot_dialog(value)
+    local test = "nihya"
+    local suffix
+    if value == "otvet_pda" then
+        shepot_online = level.object_by_id(shepot_id)
+        for i = 1, 16 do
+            if db.actor:object("pda_verb" .. i) then
+                dialogs.relocate_item_section(shepot_online, "pda_verb" .. i, "out")
+                suffix = i
+                db.actor:disable_info_portion("shepot_meet_letsgo")
+                db.actor:give_info_portion("shepot_already_try_decode")
+            end
+        end
+        se_smart_terrain.unregister_npc(g_alife:object(shepot_id))
+        dsh.start_gtimerDHMS("shepot_sms_about_pda" .. suffix, 0, 12, 0, 0, script_name() .. ".shepot_sms_about_pda")
+    elseif value == "check_pda" then
+        for i = 1, 16 do
+            if db.actor:object("pda_verb" .. i) then
+                return true
+            end
+        end
+        return false
+    elseif value == "check_da" then
+        return db.actor:dont_has_info("shepot_already_try_decode")
+    elseif value == "check_net" then
+        return db.actor:has_info("shepot_already_try_decode")
+    end
+end
+
+function shepot_sms_about_pda()
+local tbl_group_1 = 0
+local tbl_group_2 = 0
+local tbl_group_3 = 0
+local tbl_group_4 = 0
+    local text = translate("st_natasha_story_shepot_pda_default")
+    if db.actor:dont_has_info("first_info_pda_verb") then
+        text = translate("st_natasha_story_shepot_pda_intro")
+        db.actor:give_info_portion("first_info_pda_verb")
+        db.actor:disable_info_portion("shepot_already_try_decode")
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. text, nil, 0, 50000)
+        -- сюда таймер?
+        dsh.start_gtimerDHMS("shepot_sms_about_pda_restart", 0, 1, 30, 0, script_name() .. ".shepot_sms_about_pda")
+        return
+    end
+    for i = 1, 16 do
+        if i >= 1 and i <= 4 and db.actor:has_info("got_pda_verb" .. i) and not db.actor:object("pda_verb" .. i) then --с нейтралов
+            tbl_group_1 = tbl_group_1 + 1
+            if tbl_group_1 > 4 then tbl_group_1 = 4 end
+        elseif i >= 5 and i <= 8 and db.actor:has_info("got_pda_verb" .. i) and not db.actor:object("pda_verb" .. i) then --со свободовцев
+            tbl_group_2 = tbl_group_2 + 1
+            if tbl_group_2 > 4 then tbl_group_2 = 4 end
+        elseif i >= 9 and i <= 12 and db.actor:has_info("got_pda_verb" .. i) and not db.actor:object("pda_verb" .. i) then --с ЧНовцев
+            tbl_group_3 = tbl_group_3 + 1
+            if tbl_group_3 > 4 then tbl_group_3 = 4 end
+        elseif i >= 13 and i <= 16 and db.actor:has_info("got_pda_verb" .. i) and not db.actor:object("pda_verb" .. i) then -- С нейтралов опытных
+            tbl_group_4 = tbl_group_4 + 1
+            if tbl_group_4 > 4 then tbl_group_4 = 4 end
+        end
+    end
+    if tbl_group_1 == 4 and db.actor:dont_has_info("natasha_1_leader_group_finded") then
+        db.actor:disable_info_portion("shepot_agent1_can_attack")
+        db.actor:give_info_portion("natasha_1_leader_group_finded")
+        text = translate("st_natasha_story_shepot_group1_found")
+        spawn_agent1_shaika() --спавним шайку первого агента и самого агента
+    elseif tbl_group_2 == 4 and db.actor:dont_has_info("natasha_2_leader_group_finded") then
+        db.actor:give_info_portion("natasha_2_leader_group_finded")
+        db.actor:give_info_portion("close_opr_homedolg_gulag")
+        text = translate("st_natasha_story_shepot_group2_found")
+        spawn_shepot_and_rest_pri() --спавн Шёпота и рестриктора для инициации сценария в Восточной Припяти
+        db.actor:give_info_portion("shepot_can_podskazki_done")
+    elseif tbl_group_3 == 4 and db.actor:dont_has_info("natasha_3_leader_group_finded")  then
+        db.actor:give_info_portion("natasha_3_leader_group_finded")
+        text = translate("st_natasha_story_shepot_group3_found")
+        spawn_restrictor.create_restrictor([[scripts\natasha\rest_brain_lab.ltx]], 4, vector():set(146.34033203125, 31.507474899292, -13.457281112671), "l08u_brainlab")
+    elseif tbl_group_4 == 4 and db.actor:dont_has_info("natasha_4_leader_group_finded") then
+        text = translate("st_natasha_story_shepot_group4_found")
+        db.actor:give_info_portion("natasha_4_leader_group_finded")
+        amk.alife_create("natasha_agent_4", "l05_bar", vector():set(116.81881713867, 0.036345452070236, 35.776805877686), "natasha_garri")
+        se_smart_terrain.unregister_npc(g_alife:object(shepot_id))
+    end
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. text, nil, 0, "default", 50000)
+    db.actor:disable_info_portion("shepot_already_try_decode")
+end
+
+function spawn_shepot_and_rest_pri()
+local obj = amk.alife_create("shepot_agent2", "pripyat", vector():set(3.8448610305786, 5.4338531494141, 123.5467376709), "shepot_pri")
+level.map_add_object_spot_ser(obj.id, "red_location", translate("st_natasha_story_shepot_name")) 
+ogse.save_var("shepot_temp", obj.id)
+shepot_temp = obj.id
+spawn_restrictor.create_restrictor([[scripts\natasha\rest_v_pri_shepot.ltx]], 2, vector():set(10.51251411438, 5.4743847846985, 123.26721191406), "pripyat", "shepot_agent_2_rest")
+spawn_restrictor.create_restrictor(nil, 2, vector():set(-43.975551605225, 0.39986398816109, 108.64334869385), "pripyat", "nata_story_pri_look_target")
+end
+
+function inside_rest_pri_freedom()
+    db.actor:give_info_portion("pri_gg_shepot_meet")
+    db.actor:give_info_portion("block_save")
+    amk.alife_create("killer_pri_svaznoy", "pripyat",vector():set(-41.427192687988, 0.40170487761497, 108.86331939697), "quest_killer_pri_svaznoy")
+    amk.alife_create("freedom_pri_svaznoi", "pripyat",vector():set(-107.79114532471, -0.50734376907349, 109.86507415771), "quest_freedom_pri_svaznoy")
+    xr_sound.set_sound(level.object_by_id(shepot_temp), "shepot_poyasnenie")
+end
+
+function play_sound_svoboda()
+if db.actor:dont_has_info("shepot_svoboda_sound") then 
+    local obj = level.object_by_id(shepot_temp)
+    if obj then 
+        xr_sound.set_sound(obj, "shepot_svoboda") end
+        db.actor:give_info_portion("shepot_svoboda_sound")
+    end
+end
+
+function spawn_kot()
+if db.actor:dont_has_info("spawn_pri_kot") then 
+    amk.alife_create("pri_kot", "pripyat", vector():set(12.740589141846, 5.3093190193176, 123.52798461914), "natasha_pri_kot")
+end
+db.actor:give_info_portion("spawn_pri_kot")
+db.actor:disable_info_portion("block_save")
+end
+
+function spawn_agent1_shaika()
+    if se_smart_terrain.smart_terrains_by_name["for_killer_most"].gulag:get_population() <= 7 then
+       amk.alife_create("killer1_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+       amk.alife_create("killer2_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+       amk.alife_create("killer3_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+       amk.alife_create("killer4_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+       amk.alife_create("killer5_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+       amk.alife_create("killer6_agent_1", "red_forest", vector():set(-107.86396789551, -0.1842722594738, -256.08038330078))
+    end
+    local sobj = amk.alife_create("kyrator1", "red_forest",  vector():set(-117.96967315674, 4.7164769172668, -256.29281616211), "kyrator1")
+    ogse.save_var("natasha_orlan_id", sobj.id)
+    db.actor:give_info_portion("shadowman_in_trap")
+end
+
+function spawn_agent2_shaika()
+    amk.alife_create("killer1_agent_1", "l08u_brainlab", vector():set(126.75604248047, 30.64040184021, -19.504220962524))
+    amk.alife_create("killer1_agent_1", "l08u_brainlab", vector():set(126.75604248047, 30.64040184021, -19.504220962524))
+    amk.alife_create("killer3_agent_1", "l08u_brainlab", vector():set(41.268878936768, 5.5799055099487, 2.6517720222473))
+    amk.alife_create("killer4_agent_1", "l08u_brainlab", vector():set(41.268878936768, 5.5799055099487, 2.6517720222473))
+    amk.alife_create("killer5_agent_1", "l08u_brainlab", vector():set(41.268878936768, 5.5799055099487, 2.6517720222473))
+    amk.alife_create("killer6_agent_1", "l08u_brainlab", vector():set(41.268878936768, 5.5799055099487, 2.6517720222473))
+    amk.alife_create("killer1_agent_1", "l08u_brainlab", vector():set(41.268878936768, 5.5799055099487, 2.6517720222473))
+    amk.alife_create("killer_nauch_agent_1", "l08u_brainlab", vector():set(33.110240936279, 5.5753574371338, 17.183311462402))
+    amk.alife_create("killer_nauch_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer_nauch_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer_nauch_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer5_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer6_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer1_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer2_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer3_agent_1", "l08u_brainlab", vector():set(-26.300186157227, 11.560785293579, -10.446767807007))
+    amk.alife_create("killer4_agent_1", "l08u_brainlab", vector():set(-43.86254119873, 19.180698394775, 4.7467050552368))
+    amk.alife_create("killer4_agent_1", "l08u_brainlab", vector():set(-43.86254119873, 19.180698394775, 4.7467050552368))
+    amk.alife_create("killer4_agent_1", "l08u_brainlab", vector():set(-43.86254119873, 19.180698394775, 4.7467050552368))
+    
+    local sobj = amk.alife_create("kyrator2", "l08u_brainlab", vector():set(-43.86254119873, 19.180698394775, 4.7467050552368), "kyrator2")
+    ogse.save_var("natasha_falcon_id", sobj.id)
+end
+
+function inside_rest_start()
+    spawn_restrictor.create_restrictor([[scripts\natasha\rest_brain_lab_2.ltx]], 4, vector():set(-23.445377349854, -4.1089081764221, -12.324495315552), "l08u_brainlab")
+    spawn_restrictor.create_restrictor([[scripts\natasha\rest_brain_lab_4.ltx]], 3, vector():set(-62.253952026367, 19.181335449219, -9.3334617614746), "l08u_brainlab")
+    spawn_agent2_shaika() --спавним шайку Фэлкона в брейнлабе
+    db.actor:give_info_portion("falcon_actor_here")
+    sol_sound.play_sound_on_actor("scene\\falcon_we_got_company", 0, false, nil)
+    sol_sound.play_sound_on_actor("scene\\who_is_it", 3, false, nil)
+    sol_sound.play_sound_on_actor("scene\\to_much_mutants", 20, false, nil)
+    sol_sound.play_sound_on_actor("scene\\hack_alarm_system", 50, false, nil)
+end
+function inside_rest_start_2()
+    db.actor:give_info_portion("falcon_actor_here_2")
+    sol_sound.play_sound_on_actor("scene\\all energy", 0, false, nil)
+    sol_sound.play_sound_on_actor("scene\\caskades surges", 15, false, nil)
+    sol_sound.play_sound_on_actor("scene\\energy surges", 30, false, nil)
+    sol_sound.play_sound_on_actor("scene\\overcharge", 50, false, nil)
+    lampa.lampa(5, true)
+    level.add_pp_effector("yantar_underground_psi.ppe", 2010, false )
+    level.add_pp_effector("psy_antenna.ppe", 395, false)
+    db.actor.psy_health = 0.6
+end
+
+function create_rest3()
+spawn_restrictor.create_restrictor([[scripts\natasha\rest_brain_lab_3.ltx]], 4, db.actor:position(), level.name())
+end
+
+function lab_natasha()
+local natasha_online = level.object_by_id(natasha_home.natasha_id)
+dialogs.companion_start_following(natasha_online, db.actor)
+end
+
+function inside_rest_start_3()
+amk.alife_teleport(natasha_home.natasha_id, level.name(), db.actor:position())
+se_smart_terrain.unregister_npc()
+if natasha_home.natasha_is_companion() then
+    --dialogs.companion_beh_hide_simple(db.actor, level.object_by_id(natasha_home.natasha_id))
+else
+    dsh.timeout(5000, natasha_story.lab_natasha)
+    --local natasha_online = level.object_by_id(natasha_home.natasha_id)
+    --if natasha_online then 
+    --    dialogs.companion_start_following(natasha_online, db.actor)
+    --end
+    --dialogs.companion_beh_hide_simple(db.actor, level.object_by_id(natasha_home.natasha_id))
+end
+local falcon_id = ogse.load_var_safe("natasha_falcon_id")
+local falcon = falcon_id ~= 0 and level.object_by_id(falcon_id)
+if falcon then falcon:kill(falcon) end
+db.actor:give_info_portion("agent3_die")
+create_verbs4()
+for k, v in pairs(db.creatures) do
+    if string.find(v:name(), "killer") and v:alive() then
+        v:kill(v)
+    end
+end
+db.actor:give_info_portion("spawn_shepot_brain")
+local sobj_natasha = g_alife:object(natasha_home.natasha_id)
+local obj = amk.alife_create("shepot_agent1", level.name(), sobj_natasha.position)
+ogse.save_var("shepot_agent1_id", obj.id)
+
+natasha_home.natasha_relationship = natasha_home.natasha_relationship + 10
+news_manager.send_tip(game.translate_string("sms_inside_rest_start_3"), 2, nil, 5)
+
+end
+
+function load_at_start()
+    local rf_agent = ogse.load_var_safe("shepot_agent1_id")
+    db.actor:disable_info_portion("shepot_agent1_can_attack")
+    if level.name() == "red_forest" and db.actor:has_info("natasha_1_leader_group_finded") and db.actor:dont_has_info("agent_1_sms_meet1") then
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_load_at_start"), nil, 10, 50000)
+        db.actor:give_info_portion("agent_1_sms_meet1")
+        local obj = amk.alife_create("shepot_agent1", "red_forest", vector():set(-80.501159667969, 2.7495088577271, -298.9501953125)) --копия Шёпота с индивидуальной логикой для квеста
+        level.map_add_object_spot_ser(obj.id, "red_location", translate("st_natasha_story_shepot_name"))
+        ogse.save_var("shepot_agent1_id", obj.id)
+    end
+    if (level.name() ~= "red_forest" and level.name() ~= "l08u_brainlab") and rf_agent then
+        local shepot = g_alife:object(rf_agent, true)
+        if shepot then g_alife:release(shepot, true) end
+    end
+    if level.name() == "pripyat" then
+        local sobjs
+        if db.actor:has_info("natasha_2_leader_group_finded") and db.actor:dont_has_info("pri_killer_svaznoi_end") then
+        end
+    end
+end
+
+function on_monster_spawn(monster)
+    if level.name() == "pripyat" then
+        if db.actor:has_info("natasha_2_leader_group_finded") and db.actor:dont_has_info("pri_killer_svaznoi_end") then
+--            local gulag = xr_gulag.get_npc_gulag(monster)
+                if IAmAMonster[monster:clsid()] and not xr_gulag.get_npc_gulag(monster) then
+                    log3("Удалён к хуям собачьим монстр: %s", monster:name())
+                    local sobj = g_alife:object(monster:id())
+                    if sobj then
+                        se_smart_terrain.unregister_npc(sobj)
+                        g_alife:release(sobj, true)
+                    end
+                end
+        end
+    end
+end
+
+function natasha_hide()
+    if natasha_home.natasha_is_companion() then
+        dialogs.companion_beh_hide_ignore(db.actor, level.object_by_id(natasha_home.natasha_id))
+    end
+end
+
+function natasha_bye()
+    if natasha_home.natasha_is_companion() then
+        local obj = level.object_by_id(natasha_home.natasha_id)
+        local sobj = g_alife:object(natasha_home.natasha_id)
+        if obj then
+            dialogs.companion_stop_following(obj, db.actor)
+        elseif sobj then
+            xr_companion.offline_unregister_companion(sobj, true)
+        end
+    end
+end
+
+function create_restrictor_talk()
+    dialogs.relocate_item_section(level:get_second_talker(), "pda_verb1", "in")
+    spawn_restrictor.create_restrictor([[scripts\natasha\agent_talk_raciya.ltx]], 15, vector():set(-105.38760375977, 0.31371983885765, -271.27795410156), "red_forest")
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_create_restrictor_talk"), nil, 5, 50000)
+    if natasha_home.natasha_is_companion() then
+        dialogs.companion_beh_hide_simple(db.actor, level.object_by_id(natasha_home.natasha_id))
+    end
+end
+
+function raciya_agent1_playsound()
+    sol_sound.play_sound_on_actor("scene\\natasha_agent1", 0, false, nil)
+end
+
+function explode_kyrator1()
+    -- local obj = level.object_by_id(ogse.load_var_safe("shepot_agent1_id"))
+    if db.actor:dont_has_info("kyrator1_babah") then
+        -- rx_sound.set_sound_play(31834, "enemy_hit") --aster
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_explode_kyrator1"), nil, 14, "default", 25000)
+        db.actor:give_info_portion("kyrator1_babah")
+        -- sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\dolg\\fight\\friendly_fire\\friendly_fire_6", 0, false, nil, ogse.load_var_safe("dolg_predatel"))
+        local rst = g_alife:object("for_freed_nebo2")
+        local snd = xr_sound.get_safe_sound_object("scene\\pda_explode")
+        -- snd:play_at_pos(level.object_by_id(rst.id), vector():set(-105.20938873291, 0.32937291264534, -271.63641357422), 1, sound_object.s3d)
+        sol_sound.direct_play_sound_on_npc_by_id("scene\\pda_explode", 15, false, nil, rst.id)
+        dsh.start_gtimerDHMS("agent_orlan_die", 0, 0, 1, 40, script_name() .. ".agent_orlan_die")
+    end
+end
+
+function agent_orlan_die()
+
+    local orlan_id = ogse.load_var_safe("natasha_orlan_id")
+    local orlan = orlan_id ~= 0 and level.object_by_id(orlan_id)
+    if orlan then orlan:kill(orlan) end
+
+    db.actor:give_info_portion("shepot_agent1_can_attack")
+    db.actor:give_info_portion("agent1_die")
+    create_verbs2()
+    if natasha_home.natasha_is_companion() then
+        dialogs.companion_beh_walk_simple(db.actor, level.object_by_id(natasha_home.natasha_id))
+    end
+    natasha_home.natasha_relationship = natasha_home.natasha_relationship + 10
+    news_manager.send_tip(game.translate_string("sms_agent_orlan_die"), 2, nil, 5)
+end
+
+function orlan_alternative_die()
+    if db.actor:dont_has_info("kyrator1_babah") then
+        create_verbs2()
+        if natasha_home.natasha_is_companion() then
+            dialogs.companion_beh_walk_simple(db.actor, level.object_by_id(natasha_home.natasha_id))
+        end
+        natasha_home.natasha_relationship = natasha_home.natasha_relationship + 10
+        news_manager.send_tip(game.translate_string("sms_orlan_alternative_die"), 2, nil, 5)    
+    end
+end
+
+function otdal_pda_orlan()
+    --dialogs.relocate_item_section(level:get_second_talker(), "pda_verb1", "out")
+    amk_utils.delete_item_count("pda_verb1", 1)
+end
+
+local tbl_of_text_shepot_agent_die = {
+    [1] = { "st_natasha_story_agent_die_1_1", "st_natasha_story_agent_die_1_2", "st_natasha_story_agent_die_1_3", "st_natasha_story_agent_die_1_4" },
+    [2] = { "test1", "test2", "test3", "test4" },
+    [3] = { "st_natasha_story_agent_die_3_1", "st_natasha_story_agent_die_3_2", "st_natasha_story_agent_die_3_3", "st_natasha_story_agent_die_3_4" },
+    [4] = { "st_natasha_story_agent_die_4_1", "st_natasha_story_agent_die_4_2", "st_natasha_story_agent_die_4_3", "st_natasha_story_agent_die_4_4" }
+}
+
+function agent_killed(dlg) --доделать
+local index
+    for i = 1, 4 do
+        if db.actor:has_info("agent" .. i .. "_die") and tbl_of_agents["agent" .. i] then
+            index = i
+            dlg:AddPhrase(translate(tbl_of_text_shepot_agent_die[i][1]), "0", "", -10000)
+            dlg:AddPhrase(translate(tbl_of_text_shepot_agent_die[i][2]), "1", "0", -10000)
+            dlg:AddPhrase(translate(tbl_of_text_shepot_agent_die[i][3]), "2", "1", -10000)
+            dlg:AddPhrase(minus_agent_after_dialog("otvet"), "3", "2", -10000)
+            dlg:AddPhrase(translate(tbl_of_text_shepot_agent_die[i][4]), "4", "3", -10000):GetPhraseScript():AddAction("natasha_story.minus_agent_after_dialog('minus')")
+            break
+        end
+    end
+end
+
+function minus_agent_after_dialog(value)
+    local index = 0
+    local text
+    for i = 1, 4 do
+        if value == "check" and db.actor:has_info("agent" .. i .. "_die") and tbl_of_agents["agent" .. i] and db.actor:dont_has_info("agent2_die") then
+            return true
+        elseif value == "minus" and db.actor:has_info("agent" .. i .. "_die") and tbl_of_agents["agent" .. i] then
+            tbl_of_agents["agent" .. i] = false
+            on_save()
+            if level:name() == "l05_bar" and db.actor:dont_has_info("shepot_agent4_bar_talk") and not tbl_of_agents["agent4"] then db.actor:give_info_portion("shepot_agent4_bar_talk") end
+            if level:name() == "red_forest" and db.actor:dont_has_info("shepot_agent1_forest_talk") and not tbl_of_agents["agent1"] then db.actor:give_info_portion("shepot_agent1_forest_talk") end
+        end
+        if db.actor:has_info("agent" .. i .. "_die") then
+            index = index + 1
+            if index == 3 then
+                text = translate("st_natasha_story_agents_one_left")
+            else
+                text = translate("st_natasha_story_agents_remaining_prefix")
+            end
+            --break
+        end
+    end
+    if value == "otvet" and index ~= 3 then return text .. (4 - index) .. translate("st_natasha_story_agents_remaining_suffix")
+    elseif value == "otvet" and index == 3 then return text
+    end
+end
+
+function natasha_otvet1()
+    if db.actor:dont_has_info("natasha_otvet1_end") then
+        local natasha_online = level.object_by_id(natasha_home.natasha_id)
+        natasha_home.play_sound_talk("natasha_uh_ty")
+        db.actor:give_info_portion("natasha_otvet1_end")
+        db.actor:disable_info_portion("spawn_shepot_brain")
+    end
+end
+
+function pri_kot_razborka()
+    if db.actor:has_info("pri_shepot_kot_razborka_end") then return end
+    sol_sound.play_sound_on_actor("scene\\eto_ty_bros", 0, false, nil)
+    db.actor:give_info_portion("pri_shepot_kot_razborka_end")
+end
+
+function timer_of_lukash_sms()
+dsh.start_gtimerDHMS("lukash_sms_natasha", 0, 8, 0, 0, script_name() .. ".lukash_sms_natasha_script")
+end
+
+function lukash_sms_natasha_script()
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_mil_Svoboda_leader_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_lukash_sms_natasha_script"), nil, 0, 15000)
+db.actor:give_info_portion("gg_recive_message_from_lukash_natasha")
+db.actor:give_info_portion("pri_killer_svaznoi_end")
+end
+
+function spawn_rest_lukash_raciya()
+amk.alife_create("freedom_pri_svaznoi_mil", level:name(), vector():set(105.65365600586, -13.206847190857, 50.393314361572), "freedom_pri_svaznoi_military")
+spawn_restrictor.create_restrictor([[scripts\natasha\restrictors\natasha_rest_lukash_raciya.ltx]], 3, vector():set(-15.982889175415, -7.3641867637634, -23.951644897461), "l07_military", "natasha_rest_lukash_raciya")
+end
+
+function lukash_play_random_sound()
+local tbl_of_freedoms = {}
+local dst
+local distance_to_npc
+local index =  math.random()
+local switch
+local target_mil_svaznoy 
+    for k, v in pairs(db.creatures) do
+        if IAmAStalker[v:clsid()] and v:character_community() == "freedom" and v:alive() then
+            table.insert(tbl_of_freedoms, v)
+            if not target_mil_svaznoy then 
+                if v:name() == "freedom_pri_svaznoi_military" then target_mil_svaznoy = v log3("v_targ") end
+            end
+        end
+    end
+    if #tbl_of_freedoms > 0 and level.name() == "l07_military" then 
+        local obj = tbl_of_freedoms[math.random(#tbl_of_freedoms)]
+        if index <= 0.7 then
+            switch = 0
+            dst = db.actor:position():distance_to(obj:position())
+        else
+            switch = 1
+            if target_mil_svaznoy and target_mil_svaznoy:alive() then
+                dst = db.actor:position():distance_to(target_mil_svaznoy:position())
+            else
+                dst = 199
+            end
+        end
+        log3("!!! switch = %s", switch)
+        if dst >= 180 then distance_to_npc = 1
+        elseif dst < 180 and dst >= 140 then distance_to_npc = 0.9
+        elseif dst < 140 and dst >= 80 then distance_to_npc = 0.8
+        elseif dst < 80 and dst >= 50 then distance_to_npc = 0.7
+        elseif dst < 50 and dst >= 35 then distance_to_npc = 0.5
+        elseif dst < 35 and dst >= 15 then distance_to_npc = 0.3
+        elseif dst < 15 then 
+            distance_to_npc = 0.1
+            if switch == 1 then 
+                if db.actor:dont_has_info("got_pda_freedom_svaznoy") then
+                    sol_sound.play_sound_on_actor("scene\\freedom_svaznoy_finded", 3, false, nil)
+                    db.actor:give_info_portion("got_pda_freedom_svaznoy")
+                end
+            end
+        end
+
+        if switch == 0 then
+            log3("обычный")
+            local sound_voice = xr_sound.get_safe_sound_object("scene\\lukash_quest_random_sounds\\lukash_quest_sound_"..math.random(1,17))
+            local sound_noise = xr_sound.get_safe_sound_object("scene\\lukash_quest_random_sounds\\noises\\noise_"..math.random(1,4))
+            sound_voice:play(db.actor, 0, sound_object.s2d)
+            sound_voice.volume = 1 - distance_to_npc
+            log3("distance = %s", dst)
+            sound_noise:play(db.actor, 0, sound_object.s2d)
+            sound_noise.volume = distance_to_npc
+            amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_signal_noise_level_name") .. ":" .. "\\n" .. "%c[255,255,128,128]-"..math.ceil(dst).. translate("st_natasha_story_signal_dbm_suffix"), nil, 0, "system_message", 5000)
+        else
+            log3("квестовый")
+            if not target_mil_svaznoy or not target_mil_svaznoy:alive() then
+                if db.actor:dont_has_info("got_pda_freedom_svaznoy") then dsh.start_gtimerDHMS("natasha_lukash_quest_play_random_sound", 0, 0, math.random(1, 2), 0, script_name() .. ".lukash_play_random_sound") end
+                return 
+            end
+            local sound_voice = xr_sound.get_safe_sound_object("scene\\lukash_quest_random_sounds\\lukash_quest_target_sound_"..math.random(1,4))
+            local sound_noise = xr_sound.get_safe_sound_object("scene\\lukash_quest_random_sounds\\noises\\noise_"..math.random(1,4))
+            sound_voice:play(db.actor, 0, sound_object.s2d)
+            sound_voice.volume = 1 - distance_to_npc
+            log3("distance = %s", dst)
+            sound_noise:play(db.actor, 0, sound_object.s2d)
+            sound_noise.volume = distance_to_npc
+            amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_unauthorized_signal_name") .. ":" .. "\\n" .. "%c[255,255,128,128]-"..math.ceil(dst).. translate("st_natasha_story_signal_dbm_suffix"), nil, 0, "system_message", 5000)
+        end
+    end
+    log3("REINIT TIMER")
+    if db.actor:dont_has_info("got_pda_freedom_svaznoy") then dsh.start_gtimerDHMS("natasha_lukash_quest_play_random_sound", 0, 0, math.random(1, 2), 0, script_name() .. ".lukash_play_random_sound") end
+end
+
+function garri_restrictor1()
+spawn_restrictor.create_restrictor([[scripts\bar\garri_restrictor1.ltx]], 9, vector():set(88.566741943359, -0.0020464360713959, 141.99229431152), "l05_bar", "garri_restrictor1")
+end
+
+function garri_racia_1()
+sol_sound.play_sound_on_actor("scene\\shepot_mecheniy_kpp", 5, false, nil)
+end
+
+function garri_racia_2()
+amk.send_tip("%c[255,0,255,0]" .. game.translate_string("sms_actor_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_garri_racia_2"), nil, 5, 10000)
+sol_sound.play_sound_on_actor("scene\\shepot_mecheniy_kpp_2", 10, false, nil)
+--sol_sound.play_sound_on_actor("scene\\shepot_mecheniy_kpp_2", 10, false, nil)
+db.actor:give_info_portion("find_garri_bar")  --Обернуть поршень в таск!!!
+spawn_rest_garri_final()
+end
+
+function spawn_rest_garri_final()
+spawn_restrictor.create_restrictor([[scripts\bar\spawn_rest_garri_final.ltx]], 3, vector():set(156.21691894531, 10.082583427429, 109.79277038574), "l05_bar", "spawn_rest_garri_final")
+end
+
+function garri_fire()
+    local sobj = g_alife:object("natasha_garri")
+    local obj = sobj and level.object_by_id(sobj.id)
+    if obj then
+        --obj:set_relation(game_object.enemy, db.actor)
+        relation_registry.set_personal_goodwill(obj:id(), db.actor:id(), -6000 )
+    end
+end
+
+function natasha_lukash_find_quest_start()
+db.actor:give_info_portion("natasha_lukash_find_quest_start")
+dsh.start_gtimerDHMS("natasha_lukash_quest_play_random_sound", 0, 0, math.random(1,2), 0, script_name() .. ".lukash_play_random_sound")
+end
+
+local pri_svaznoy = g_alife:object("freedom_pri_svaznoi_military")
+
+function natasha_drugs_story_3_dialog(dlg)
+local svyaz_name 
+if pri_svaznoy then svyaz_name = pri_svaznoy.character_name else svyaz_name = translate("st_natasha_story_svyaz_name_unknown") end
+dlg:AddPhrase(translate("st_natasha_story_dlg_found_goat"), "0", "", -10000)
+dlg:AddPhrase(translate("st_natasha_story_dlg_opa_na"), "1", "0", -10000)
+dlg:AddPhrase(svyaz_name .. translate("st_natasha_story_dlg_svyaz_dead_suffix"), "2_0", "1", -10000):GetPhraseScript():AddPrecondition("natasha_story.check_svyaznoi_alive('no')")
+dlg:AddPhrase(svyaz_name .. translate("st_natasha_story_dlg_svyaz_who"), "2_1", "1", -10000):GetPhraseScript():AddPrecondition("natasha_story.check_svyaznoi_alive('yes')")
+dlg:AddPhrase(translate("st_natasha_story_dlg_svyaz_dead_reply"), "3_0", "2_0", -10000)
+dlg:AddPhrase(translate("st_natasha_story_dlg_svyaz_alive_reply"), "3_1", "2_1", -10000)
+dlg:AddPhrase(translate("st_natasha_story_dlg_give_pda"), "4_0", "3_0", -10000):GetPhraseScript():AddAction("natasha_story.w8_for_info_from_lukash('pda')")
+dlg:AddPhrase(translate("st_natasha_story_dlg_wait_lukash"), "4_1", "3_1", -10000):GetPhraseScript():AddAction("natasha_story.w8_for_info_from_lukash")
+end
+
+function w8_for_info_from_lukash(value)
+if value and value == "pda" then dialogs.relocate_item_section(level:get_second_talker(), "pda_freedom_svaznoy", "out") end
+dialogs.give_info("natasha_drugs_story_3_done")
+dsh.start_gtimerDHMS("w8_for_info_from_lukash", 0, 8, 0, 0, script_name() .. ".play_sound_sms_shepot")
+end
+
+function play_sound_sms_shepot()
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_private_message_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_play_sound_sms_shepot"), nil, 0, 50000)
+if check_svyaznoi_alive("yes") then sol_sound.play_sound_on_actor("scene\\shepot_verish_alive", 20, false, nil) end
+if check_svyaznoi_alive("no") then sol_sound.play_sound_on_actor("scene\\shepot_verish_dead", 20, false, nil) end
+dialogs.give_info("shepot_find_2_freedoms")
+call_to_shepot(140)
+end
+
+function check_svyaznoi_alive(value)
+pri_svaznoy = g_alife:object("freedom_pri_svaznoi_military")
+    if value == "yes" then return pri_svaznoy and pri_svaznoy:alive()
+    elseif value == "no" then return (not pri_svaznoy or not pri_svaznoy:alive()) end
+end
+
+function give_freedom_detector()
+amk.alife_create("freedom_first_svyaznoy", "l01_escape", vector():set(-208.53205871582, -20.624143600464, -148.59687805176), "freedom_first_svyaznoy_npc")
+amk.alife_create("freedom_second_svyaznoy", "l01_escape", vector():set(-208.53205871582, -20.624143600464, -148.59687805176), "freedom_second_svyaznoy_npc")
+dialogs.relocate_item_section(db.actor, "freedom_detector", "in")
+dsh.start_gtimerDHMS("timer_freedom_detector", 0, 0, 1, 0, script_name() .. ".freedom_detector_timer")
+end
+
+function freedom_detector_timer()
+local dst
+--тело функции поиска свободовцев
+for k, v in pairs(db.creatures) do
+    if v:alive() and IAmAStalker[v:clsid()] and (v:name() == "freedom_first_svyaznoy_npc" or v:name() == "freedom_second_svyaznoy_npc") then
+        dst = math.ceil(db.actor:position():distance_to(v:position()))
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_information_message_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. translate("st_natasha_story_freedom_signal_prefix") .. dst .. translate("st_natasha_story_freedom_signal_suffix"), nil, 0, "system_message", 10000)
+    end
+end
+
+if db.actor:dont_has_info("shepot_svyaznoy_second_dialog_soglas_done") then dsh.start_gtimerDHMS("timer_freedom_detector", 0, 0, 1, 0, script_name() .. ".freedom_detector_timer") end
+end
+
+function kill_gg(npc)
+--relation_registry.set_personal_goodwill(npc:id(), db.actor:id(), -12000 )
+relation_registry.set_community_goodwill(npc:character_community(), db.actor:id(), 2000)
+npc:set_relation(game_object.enemy, db.actor)
+end
+
+function kot_marsh()
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_pri_kot_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_kot_marsh"), nil, 0, 30000)
+amk.alife_create("marsh_kot", "marsh", vector():set(500.65637207031, 3.2463221549988, -166.85816955566), "kot_marsh")
+end
+
+function wait_for_sms_shepot_reshenie()
+dsh.start_gtimerDHMS("wait_for_sms_shepot_reshenie", 0, 16, 0, 0, script_name() .. ".sms_shepot_reshenie")
+end
+
+function sms_shepot_reshenie()
+    if db.actor:dont_has_info("dolg_sdacha_shepot_done") then
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms_shepot_reshenie"), nil, 0, 15000)
+        db.actor:give_info_portion("lets_start_find_4_agent")
+    end
+end
+
+function check_relationship(value)
+    if value == "veru" then
+        return (natasha_home.index_relationship == "r_4" or natasha_home.index_relationship == "r_5)")
+    elseif value == "ne_veru" then
+        return natasha_home.index_relationship ~= "r_4" and natasha_home.index_relationship ~= "r_5)"
+    end
+end
+
+function catch_shepot()
+dsh.start_gtimerDHMS("catch_shepot_timer", 0, 17, 0, 0, script_name() .. ".catch_shepot_next")
+    if natasha_home.natasha_is_companion() then
+        amk.alife_teleport(natasha_home.natasha_id, "l05_bar", vector():set(224.78729248047, -5.4514603614807, 129.18678283691))
+        dsh.timeout(2500, function() local natasha_online = level.object_by_id(natasha_home.natasha_id) db.actor:run_talk_dialog(natasha_online) end)
+    end
+    local shepot = g_alife:object(shepot_id)
+    if shepot then 
+        se_smart_terrain.unregister_npc(shepot) 
+        g_alife:release(shepot, true) 
+    end
+end
+
+function catch_shepot_next()
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_final_voronin_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_catch_shepot_next"), nil, 0, 15000)
+db.actor:give_info_portion("catch_shepot_next_done")
+    if (not natasha_home.natasha_is_companion() and db.actor:dont_has_info("natasha_capture_shepot_ne_veru_done")) then
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_natasha_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_catch_shepot_next_2"), nil, 30, 15000)
+        db.actor:give_info_portion("natasha_capture_shepot_ne_veru_done")
+    end
+end
+
+function spawn_shepot_v_lovushke()
+amk.alife_create("shepot_plennik", "l04_darkvalley", vector():set(45.855690002441, -2.4975228309631, -55.310844421387), "plennik_shepot")
+amk.alife_create("dark_base_guard_shepot", "l04_darkvalley", vector():set(48.698108673096, -2.4976186752319, -53.705513000488), "dark_base_shepot_guard")
+end
+
+function w8_for_shturm()
+dsh.start_gtimerDHMS("waiting_for_shturm", 0, 8, 0, 0, script_name() .. ".military_attack")
+end
+
+function military_attack()
+local sobj = g_alife:object("plennik_shepot")
+if sobj then amk.alife_teleport(sobj.id, "l04_darkvalley", vector():set(46.555179595947, -2.4977650642395, -53.804046630859)) end
+if level:name() ~= "l04_darkvalley" then amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_xalyava_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_military_attack"), nil, 40, "dark_base", 15000) end
+halyava.reputation = 0
+halyava.money = 0
+ogse.save_var("dark_rep", reputation)
+ogse.save_var("dark_bank", money)
+    --for k, v in pairs(db.creatures) do
+    --    if string.find(v:name(), "shepot") then
+    --        g_alife:release(g_alife:object(v:id()), true)
+    --        break
+    --    end
+    --end
+    --первое место (трубы)
+    for i = 1,7 do
+        amk.alife_create("dark_spec_1", "l04_darkvalley", vector():set(-29.008863449097, -5.0939159393311, 13.961780548096))
+    end
+    --второе место
+    for i = 1,7 do
+        amk.alife_create("dark_spec_2", "l04_darkvalley", vector():set(53.219608306885, 0.091121762990952, 52.537498474121))
+    end
+db.actor:give_info_portion("shepot_end")
+db.actor:give_info_portion("dark_base_attacked")
+    --спавн вертолёта
+    local obj = amk.alife_create("val_aster_heli", "l04_darkvalley", vector():set(-128.27685546875,9.0889902114868,-687.76837158203))
+    g_alife:assign_story_id(obj.id, 7617)
+    obj:get_helicopter().engine_sound = "alexmx\\helicopter2.ogg"
+end
+
+-- удаление вертолёта
+function dell_val_aster_heli()
+    local sobj = g_alife:story_object(7617)
+        if sobj then
+            g_alife:release(sobj)
+        end
+end
+
+function sms_to_kot()
+amk.alife_create("lim_shepot", "red_forest", vector():set(-78.447486877441, 2.7453820705414, -296.84057617188), "shepot_forest")
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_er_087_userunknown_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms_to_kot"), nil, 15, 15000)
+amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_pri_kot_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms_to_kot_2"), nil, 30, 15000)
+db.actor:give_info_portion("close_smart_most")
+spawn_restrictor.create_restrictor(nil, 3, vector():set(-113.6372833252, 4.7182955741882, -261.0087890625), "red_forest", "fake_kot_rest")
+local gulag = se_smart_terrain.get_smart_terrain_by_name("for_killer_most").gulag
+local gulag2 = se_smart_terrain.get_smart_terrain_by_name("for_freed_nebo2").gulag
+    for k, v in ipairs(gulag.Job) do
+        if v.object then
+            obj = g_alife:object(v.object)
+            se_smart_terrain.unregister_npc(obj)
+            g_alife:release(obj, true)
+        end
+    end
+    for k, v in ipairs(gulag2.Job) do
+        if v.object then
+            obj = g_alife:object(v.object)
+            amk.alife_teleport(obj.id, "red_forest", vector():set(-100.47093200684, -0.81849956512451, -188.26553344727))
+            amk.set_offline(obj)
+        end
+    end
+local pda = amk.alife_create("device_pda_npc", "red_forest", vector():set(-114.94384765625, 5.8156929016113, -254.59213256836), "fake_pda")
+level.map_add_object_spot_ser(pda.id, "neutral_location")
+db.actor:give_info_portion("shadowman_in_trap")
+end
+
+function sources_information_have_1()
+    return has_all_infos( 
+    "got_pda_verb9",
+    "got_pda_verb10",
+    "got_pda_verb11",
+    "got_pda_verb12")
+end
+function sources_information_have_2()
+    return has_all_infos( 
+    "got_pda_verb13",
+    "got_pda_verb14",
+    "got_pda_verb15",
+    "got_pda_verb16")
+end
+function sources_information_have_3()
+    return has_all_infos( 
+    "got_pda_verb1",
+    "got_pda_verb2",
+    "got_pda_verb3",
+    "got_pda_verb4")
+end
+function sources_information_have_4()
+    return has_all_infos( 
+    "got_pda_verb5",
+    "got_pda_verb6",
+    "got_pda_verb7",
+    "got_pda_verb8")
+end
+
+function check_shadowman(value)
+if value == "no" then 
+    return db.actor:has_info("natasha_1_leader_group_finded") and db.actor:dont_has_info("agent1_die")
+elseif value == "yes" then
+     return db.actor:dont_has_info("natasha_1_leader_group_finded") or db.actor:has_info("agent1_die")
+end
+end
+
+function delete_pri_contacts()
+local sobj1 = g_alife:object("quest_killer_pri_svaznoy")
+local sobj2 = g_alife:object("quest_freedom_pri_svaznoy")
+if sobj1 then g_alife:release(sobj1, true) end
+if sobj2 then g_alife:release(sobj2, true) end
+end
+
+function sms_halyava_bazuka()
+    if db.actor:dont_has_info("halyava_vert_alarm") then
+        amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_xalyava_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_sms_halyava_bazuka") , nil, 2, "dark_base", 15000)
+        sol_sound.play_sound_on_actor("scene\\military_attack_to_val_base", 3, false, nil)
+        db.actor:give_info_portion("halyava_vert_alarm")
+        
+        spawn_restrictor.create_restrictor([[scripts\natasha\restrictors\rest_delete_shepot_end.ltx]], 8, vector():set(40.398735046387, 11.580865859985, -59.020584106445), "l04_darkvalley", "rest_delete_shepot_end")
+    
+        amk.alife_create("wpn_rpg7", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))
+        amk.alife_create("ammo_og-7b", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))
+        amk.alife_create("ammo_og-7b", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))
+        amk.alife_create("ammo_og-7b", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))
+        amk.alife_create("ammo_og-7b", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))
+        amk.alife_create("ammo_og-7b", "l04_darkvalley", vector():set(40.369998931885, 11.6814037323, -59.517066955566))  
+    end
+end
+
+function spawn_val_kot_without_military()
+    db.actor:give_info_portion("spawn_kot_val_final")
+    local kot = amk.alife_create("val_kot", "l04_darkvalley", vector():set(41.120262145996, 4.5406441688538, -82.456802368164), "dark_kot") 
+    level.map_add_object_spot_ser(kot.id, "green_location", translate("st_natasha_story_kot_name"))
+end
+
+function spawn_val_kot()
+    if db.actor:dont_has_info("spawn_kot_val_final") then
+    sol_sound.play_sound_on_actor("scene\\val_sbey_vert", 6, false, nil)
+    local kot = amk.alife_create("val_kot", "l04_darkvalley", vector():set(41.120262145996, 4.5406441688538, -82.456802368164), "dark_kot") 
+    level.map_add_object_spot_ser(kot.id, "green_location", translate("st_natasha_story_kot_name"))
+    amk.send_tip("%c[255,160,160,160]" .. game.translate_string("sms_xalyava_name") .. ":" .. "\\n" .. "%c[255,255,128,128]" .. game.translate_string("sms_spawn_val_kot") , nil, 5, "dark_base", 15000)
+    db.actor:give_info_portion("spawn_kot_val_final")
+    db.actor:give_info_portion("lets_delete_shepot")
+    end
+end

@@ -1,0 +1,1222 @@
+-- порт: 03.12 (Народная солянка, Андроид): зарядка магазина и с пояса патронов (после подсумка), on_cell_dbclick
+-- Запрет перепаковки взят из dsh_inventory
+--
+-- Принцип работы:
+-- За перетаскиванием патронов и магазинов отвечает inv_drag_drop, оттуда две функции для зарядки оружий и и зарядки/разрядки магазинов
+-- Так же есть несколько вспомогательных фунций для работы с патронами и магазинами
+
+function attach(sm)
+    sm:subscribe({ signal = "inv_drag_drop", fun = inv_drag_drop })
+    sm:subscribe({ signal = "on_select_item", fun = on_select_item })
+    sm:subscribe({ signal = "on_item_colorize", fun = on_item_colorize })
+    sm:subscribe({ signal = "on_cell_item_focus", fun = on_cell_item_focus })
+    sm:subscribe({ signal = "on_cell_item_focus_lost", fun = on_cell_item_focus_lost })
+    sm:subscribe({ signal = "on_key_down", fun = on_key_down })
+    sm:subscribe({ signal = "on_inventory_hide", fun = clear_hovered_mags })
+    sm:subscribe({ signal = "on_body_hide", fun = clear_hovered_mags })
+
+    sm:subscribe({ signal = "init_inventory", fun = function() ammo_repack() end })
+    sm:subscribe({ signal = "init_trade", fun = function() ammo_repack() end })
+    sm:subscribe({ signal = "init_car_body", fun = function() ammo_repack() end })
+
+    sm:subscribe({ signal = "on_take", fun = on_item_take })
+    sm:subscribe({ signal = "on_item_to_ruck", fun = on_item_take })
+    sm:subscribe({ signal = "on_item_to_backpack", fun = on_item_take })
+
+    --sm:subscribe({ signal = "on_item_to_beltAmmo", fun = on_item_to_beltAmmo })
+end
+
+--function on_item_to_beltAmmo(obj, sobj)
+--    if g_dev.precache_frame > 1 then return end
+--
+--    if not (is_mag(obj) or get_bool(obj:section(), "is_exception")) and obj:is_ammo() and obj:get_current_ammo() ~= obj:get_ammo_box_size() then -- на пояс перекинули пачку которая не полная
+--        --log1("not full ammo box was added to belt")
+--
+--        local current_ammo_in_mag = get_packed_ammo_before_loading(obj, obj:get_current_ammo(), obj:get_ammo_box_size())
+--        obj:set_ammo_box_curr(current_ammo_in_mag)
+--    end
+--end
+
+local shift_unload
+local repack_scheduled = false
+local repack_in_progress = false
+
+function on_item_colorize(params)
+    if params.section and is_mag_by_sect(params.section) then
+        --log1("colorize mag sec="..section)
+        params.result = get_mag_possible_ammos(params.section)
+    end
+end
+
+local ammo_groups = {
+    { -- ammo_9x18
+        "ammo_9x18_pmm",
+        "ammo_9x18_fmj",
+        "ammo_9x18_izomorf",
+    },
+
+    { -- ammo_9x19
+        "ammo_9x19_pbp",
+        "ammo_9x19_fmj",
+    },
+
+    {
+        "ammo_9x21_sp10",
+        "ammo_9x21_sp11",
+    },
+
+    { -- ammo_11.43x23
+        "ammo_11.43x23_fmj",
+        "ammo_11.43x23_hydro",
+    },
+
+    { -- ammo_5.45x39
+        "ammo_5.45x39_ap",
+        "ammo_5.45x39_fmj",
+        "ammo_5.45x39_izomorf",
+    },
+
+
+    { -- ammo_5.56x45
+        "ammo_5.56x45_ss190",
+        "ammo_5.56x45_ap",
+        "ammo_5.56x45_izomorf",
+    },
+
+    { -- ammo_9x39
+        "ammo_9x39_sp5",
+        "ammo_9x39_ap",
+        "ammo_9x39_pab9",
+        "ammo_9x39_izomorf",
+    },
+
+
+    { -- ammo_7.62x25
+        "ammo_7.62x25_p",
+        "ammo_7.62x25_ps",
+    },
+
+    { -- ammo_7.62x39
+        "ammo_7.62x39_fmj",
+        "ammo_7.62x39_ap",
+
+    },
+
+    { -- ammo_7.62x54
+        "ammo_7.62x54_7h14",
+        "ammo_7.62x54_ap",
+        "ammo_7.62x54_7h1",
+        "ammo_7.62x54_mark",
+        "ammo_7.62x54_son",
+    },
+
+
+    { -- ammo_12x7
+        "ammo_12x76_zhekan",
+        "ammo_12x76_dart",
+        "ammo_12x70_buck",
+        "ammo_12x70_izomorf",
+    },
+
+    { -- ammo_7.62x51
+        "ammo_7.62x51_ap",
+        "ammo_7.62x51_fmj",
+        "ammo_7.62x51_match",
+    },
+
+    {
+        "ammo_8.6x70",
+    },
+
+    {
+        "ammo_10.3x45",
+    },
+
+    {
+        "ammo_10.3x77",
+    },
+
+    { -- ammo_5.7x28
+        "ammo_5.7x28_ss190",
+    },
+
+    { -- ammo_12.7x55
+        "ammo_12.7x55",
+    },
+
+    {
+        "ammo_12.7x99",
+    },
+
+    {
+        "ammo_10.9x33_jhp",
+    },
+
+    {
+        "ammo_12.7x33_jsp",
+    },
+}
+
+local mag_reload_priority_cache = {}
+
+function get_mag_reload_ammo_priority(mag_section)
+    if not mag_section then
+        return {}
+    end
+
+    if mag_reload_priority_cache[mag_section] then
+        return mag_reload_priority_cache[mag_section]
+    end
+
+    local mag_ammo = get_string(mag_section, "ammo_section")
+    if get_bool(mag_section, "is_unique") then
+        mag_reload_priority_cache[mag_section] = {mag_ammo}
+        return mag_reload_priority_cache[mag_section]
+    end
+
+    for _, group in ipairs(ammo_groups) do
+        for _, ammo in ipairs(group) do
+            if ammo == mag_ammo then
+                mag_reload_priority_cache[mag_section] = group
+                return group
+            end
+        end
+    end
+
+    mag_reload_priority_cache[mag_section] = mag_ammo and {mag_ammo} or {}
+    return mag_reload_priority_cache[mag_section]
+end
+
+-- порт: 03.12 — россыпь на поясе патронов тоже годится для зарядки магазина, но после подсумка и рюкзака.
+-- Раньше пояс исключался совсем: кто держал патроны на поясе («в подсумке»), не мог зарядить магазин ничем —
+-- пункта «зарядить» не было («магазины не снаряжаются, в подсумке совсем», 30.11–01.12)
+local function inv_ammo_matches_section(ammo_obj, ammo_section, allow_belt)
+    return ammo_obj:is_ammo()
+        and ammo_obj:section() == ammo_section
+        and not is_mag(ammo_obj)
+        and not get_bool(ammo_obj:section(), "is_exception")
+        and (allow_belt or not db.actor:is_on_beltAmmo(ammo_obj))
+end
+
+function get_inv_ammo_count(ammo_section)
+    if not ammo_section then
+        return 0
+    end
+
+    local count = 0
+    for i = 0, db.actor:object_count() - 1 do
+        local ammo_obj = db.actor:object(i)
+        if inv_ammo_matches_section(ammo_obj, ammo_section, true) then -- порт: 03.12 — и с пояса
+            count = count + ammo_obj:get_current_ammo()
+        end
+    end
+    return count
+end
+
+local function take_ammo_from_inv(ammo_section, needed)
+    if needed <= 0 then
+        return 0
+    end
+
+    -- порт: 03.12 — сначала подсумок и рюкзак (как раньше: первая пачка, добор из остальных), и только если патронов
+    -- там не хватило — пояс патронов. Каждый источник — одним вызовом: выбранные пачки удаляются не сразу, второй
+    -- проход по тем же пачкам посчитал бы их дважды
+    local loaded = 0
+    for i = 0, db.actor:object_count() - 1 do
+        local ammo_obj = db.actor:object(i)
+        if inv_ammo_matches_section(ammo_obj, ammo_section) then
+            loaded = get_packed_ammo_before_loading(ammo_obj, 0, needed)
+            break
+        end
+    end
+
+    if loaded < needed then
+        for i = 0, db.actor:object_count() - 1 do
+            local ammo_obj = db.actor:object(i)
+            if inv_ammo_matches_section(ammo_obj, ammo_section, true) and db.actor:is_on_beltAmmo(ammo_obj) then
+                loaded = loaded + get_packed_ammo_before_loading(ammo_obj, 0, needed - loaded, true)
+                break
+            end
+        end
+    end
+
+    return loaded
+end
+
+local function make_mag_section_for_ammo(mag_section, ammo_section)
+    local s = string.find(mag_section, "ammo")
+    if string.find(mag_section, "mag_") then
+        return string.sub(mag_section, 0, s - 1) .. ammo_section
+    end
+    return string.sub(ammo_section, 14) .. "_" .. string.sub(mag_section, s)
+end
+
+local function get_mag_reload_target_ammo(mag)
+    local mag_section = mag:section()
+    local current = mag:get_current_ammo()
+
+    if current > 0 then
+        return get_mag_ammo(mag_section)
+    end
+
+    for _, ammo_sec in ipairs(get_mag_reload_ammo_priority(mag_section)) do
+        if get_inv_ammo_count(ammo_sec) > 0 then
+            return ammo_sec
+        end
+    end
+end
+
+local hovered_mag_ids = {}
+
+function clear_hovered_mags()
+    hovered_mag_ids = {}
+end
+
+function on_select_item(obj)
+    --log1("on_select_item obj="..obj:section())
+    if obj:is_ammo() then
+        shift_unload = time_global() + 300
+    end
+end
+
+local function collect_hovered_mags(obj, cellitem)
+    local ids = {}
+    if not is_mag(obj) then
+        return ids
+    end
+
+    table.insert(ids, obj:id())
+
+    if cellitem then
+        for i = 0, cellitem:ChildsCount() - 1 do
+            local child = cellitem:Child(i)
+            local child_obj = child and child:get_object()
+            if child_obj and is_mag(child_obj) then
+                table.insert(ids, child_obj:id())
+            end
+        end
+    end
+
+    return ids
+end
+
+function on_cell_item_focus(obj, cellitem)
+    hovered_mag_ids = collect_hovered_mags(obj, cellitem)
+end
+
+function on_cell_item_focus_lost(obj)
+    if obj and hovered_mag_ids[1] == obj:id() then
+        hovered_mag_ids = {}
+    end
+end
+
+local function inventory_or_car_body_open()
+    local receiver = level.main_input_receiver()
+    return receiver and (receiver == level.get_inventory_wnd() or receiver == level.get_car_body_wnd())
+end
+
+function on_key_down(dik, bind)
+    if bind ~= key_bindings.kWPN_RELOAD then
+        return
+    end
+
+    if not (db.actor and db.actor:alive() and inventory_or_car_body_open()) then
+        return
+    end
+
+    if mag_unload_hovered() then
+        return true
+    end
+end
+
+-- Проверка, не является ли объект тем, что должно работать как магазины
+function is_mag(mag)
+    if mag and mag:is_ammo() then
+        return get_bool(mag:section(), "is_mag", false)
+    end
+    return false
+end
+
+function is_mag_by_sect(mag_sec)
+    if mag_sec then
+        return get_bool(mag_sec, "is_mag", false)
+    end
+    return false
+end
+
+local same_kind_cache = {}
+
+-- Проверка, не является ли связаны ли калибром данные магазин и патроны
+function is_same_kind(mag_section, ammo)
+    local cached = same_kind_cache[mag_section.."+"..ammo]
+    if cached ~= nil then
+        return cached
+    end
+
+    local ammo_found = false
+    local mag_found = false
+
+    if mag_section then
+        local mag_ammo = get_string(mag_section, "ammo_section")
+        if get_bool(mag_section, "is_unique") then
+            same_kind_cache[mag_section.."+"..ammo] = mag_ammo == ammo
+            return mag_ammo == ammo
+        end
+        for i, t in ipairs(ammo_groups) do
+            for l, t1 in ipairs(t) do
+                if t1 == mag_ammo then mag_found = true end
+                if t1 == ammo then ammo_found = true end
+            end
+            if mag_found then
+                break
+            else
+                ammo_found = false
+                mag_found = false
+            end
+        end
+    end
+    same_kind_cache[mag_section.."+"..ammo] = mag_found and ammo_found
+    return mag_found and ammo_found
+end
+
+function gl_mode(wpn)
+    return wpn:is_weapon_gl() and wpn:get_gl_mode()
+end
+local function ammo_matches_reload_section(section, ammo)
+    return section == ammo or get_string(section, "ammo_section") == ammo or get_string(section, "parent_ammo") == ammo
+end
+
+-- Проверка, можно ли зарядить данное оружие данными патронами
+function can_load_with_ammo(wpn, ammo)
+    if not (wpn:is_weapon()) then return false end
+    local ammo_sect = dsh.get_ammo_sections(wpn) -- ammo_class or grenade_class
+    local allow_parent_ammo = get_bool(wpn:section(), "allow_ammo_reload_by_parent", false)
+
+    for i, t in ipairs(gl_mode(wpn) and ammo_sect.grenade_class or ammo_sect.ammo_class) do
+        if t == ammo or (allow_parent_ammo and ammo_matches_reload_section(t, ammo)) then
+            return true
+        end
+    end
+
+    return false
+end
+
+-- Получение индекса типа патронов
+function get_ammo_type_index(wpn, ammo)
+    if not (wpn:is_weapon()) then return end
+    local ammo_sect = dsh.get_ammo_sections(wpn) -- ammo_class or grenade_class
+    local allow_parent_ammo = get_bool(wpn:section(), "allow_ammo_reload_by_parent", false)
+
+    for i, t in ipairs(gl_mode(wpn) and ammo_sect.grenade_class or ammo_sect.ammo_class) do
+        if t == ammo or (allow_parent_ammo and ammo_matches_reload_section(t, ammo)) then
+            return i - 1
+        end
+    end
+
+    return
+end
+
+-- Получение секции патронов по его индексу
+function get_ammo_section_by_type_index(wpn, ammo_type)
+    if not (wpn:is_weapon()) then return end
+    local ammo_sect = dsh.get_ammo_sections(wpn) -- ammo_class or grenade_class
+
+    for i, t in ipairs(gl_mode(wpn) and ammo_sect.grenade_class or ammo_sect.ammo_class) do
+        if i == ammo_type + 1 then
+            return t
+        end
+    end
+
+    return
+end
+
+-- Получение секции патронов, которыми заряжен магазин
+function get_mag_ammo(sect)
+    if sect then
+        return get_string(sect, "ammo_section")
+    end
+end
+
+local mag_possible_ammos_cache = {}
+
+function get_mag_possible_ammos(mag_section)
+    if mag_section then
+        if mag_possible_ammos_cache[mag_section] then
+            return unpack(mag_possible_ammos_cache[mag_section])
+        end
+
+        local mag_ammo = get_string(mag_section, "ammo_section")
+        if get_bool(mag_section, "is_unique") then
+            mag_possible_ammos_cache[mag_section] = {mag_ammo, mag_ammo}
+            return mag_ammo, mag_ammo
+        end
+        for i, t in ipairs(ammo_groups) do
+            local found = false
+            for l, t1 in ipairs(t) do
+                if t1 == mag_ammo then found = true end
+            end
+            if found then
+                local ammos = {}
+                local ammo_section = {}
+                local first_ammo = nil
+                for l, t1 in pairs(t) do
+                    if not ammos[t1] then
+                        ammos[t1] = true
+                        table.insert(ammo_section, t1)
+                    end
+                    if not first_ammo then
+                        first_ammo = t1
+                    end
+                end
+
+                local result = table.concat(ammo_section, ",")
+                mag_possible_ammos_cache[mag_section] = {result, first_ammo}
+                return result, first_ammo
+            end
+        end
+        mag_possible_ammos_cache[mag_section] = {mag_section, mag_section}
+        return mag_section, mag_section -- для магазинов исключений
+    end
+end
+
+local ammo_load_snd = sound_object("razgruzka\\ammo_load")
+local pending_unload_volume = 0
+local INVENTORY_OWNER_MAX_STORAGE_VOLUME = 100 -- совпадает с INVENTORY_OWNER_MAX_STORAGE_VOLUME в движке
+
+local function get_parent_storage_limits(parent)
+    if not parent or parent:id() == db.actor:id() then
+        return
+    end
+
+    local current = 0
+    parent:iterate_inventory(function(_, item)
+        if item then
+            current = current + (item:volume() or 0)
+        end
+    end, parent)
+
+    local limit
+    if parent:is_inventory_box() then
+        limit = get_float(parent:section(), "max_volume", 999)
+    else
+        limit = get_float(parent:section(), "inv_max_volume", INVENTORY_OWNER_MAX_STORAGE_VOLUME)
+    end
+    return current, limit
+end
+
+local function fill_existing_ammo_boxes(parent, ammo_sect, count, skip_id)
+    if count <= 0 then
+        return 0
+    end
+
+    local remaining = count
+    parent:iterate_inventory(function(_, item)
+        if remaining <= 0 then
+            return true
+        end
+        if item and item:id() ~= skip_id and item:is_ammo() and item:section() == ammo_sect
+            and not is_mag(item) and not get_bool(item:section(), "is_exception") then
+            local free = item:get_ammo_box_size() - item:get_current_ammo()
+            if free > 0 then
+                local add = math.min(free, remaining)
+                item:set_ammo_box_curr(item:get_current_ammo() + add)
+                remaining = remaining - add
+            end
+        end
+    end, parent)
+
+    return count - remaining
+end
+
+local function ammo_count_fitting_volume(ammo_sect, count, current, limit, extra)
+    if not ammo_sect or count <= 0 then
+        return 0
+    end
+
+    local box_size = get_u32(ammo_sect, "box_size") or 0
+    if box_size <= 0 then
+        return 0
+    end
+
+    local box_vol = get_inv_volume(ammo_sect) or 0
+    if box_vol <= 0 then
+        return count
+    end
+
+    local vol = current + extra
+    local boxes = 0
+    local max_boxes = math.ceil(count / box_size)
+    while boxes < max_boxes and vol + box_vol <= limit do
+        vol = vol + box_vol
+        boxes = boxes + 1
+    end
+
+    return math.min(count, boxes * box_size)
+end
+
+function inv_drag_drop(obj, me) -- "me" принимает, "obj" отдает
+    weapon_reloading(obj, me)
+    mag_reloading(obj, me)
+end
+
+function remove_inv_item(item)
+    amk.remove_item(item)
+end
+
+-- порт: 03.12 — only_belt: добирать только из пачек на поясе патронов (запасной источник take_ammo_from_inv)
+function get_packed_ammo_before_loading(obj, current_ammo, ammo_box_size, only_belt)
+    local sect = obj:section()
+    local ids_to_delete = {}
+    local current_ammo_in_mag = current_ammo
+
+    local function try_fill(ammo_obj)
+        if ammo_obj:is_ammo() then
+            --log1("ammo_obj:get_current_ammo()="..ammo_obj:get_current_ammo())
+            if (ammo_box_size - current_ammo_in_mag) < ammo_obj:get_current_ammo() then
+                ammo_obj:set_ammo_box_curr(ammo_obj:get_current_ammo() - (ammo_box_size - current_ammo_in_mag))
+                current_ammo_in_mag = ammo_box_size
+                return true
+            else
+--                if (ammo_box_size - current_ammo_in_mag) == ammo_obj:get_current_ammo() then
+--                    return true
+--                end
+                current_ammo_in_mag = current_ammo_in_mag + ammo_obj:get_current_ammo()
+                table.insert(ids_to_delete, ammo_obj:id())
+            end
+        end
+    end
+
+    if not try_fill(obj) then
+        for i = 0, db.actor:object_count() - 1 do
+            local ammo_obj = db.actor:object(i)
+            if ammo_obj:section() == sect and (db.actor:is_on_beltAmmo(ammo_obj) == (only_belt == true)) and ammo_obj:id() ~= obj:id() then
+                if try_fill(ammo_obj) then
+                    break
+                end
+            end
+        end
+    end
+
+    for i, v in ipairs(ids_to_delete) do
+        remove_inv_item(v)
+    end
+    return current_ammo_in_mag
+end
+
+function can_wpn_unload(obj)
+    local r = get_bool(obj:section(), "real_mag_wpn", false) and
+        (obj:get_ammo_in_magazine() > 0 or obj:get_ammo_in_magazine2() > 0)
+    --    if r then
+    --        local cur_n = obj:get_ammo_in_magazine()
+    --
+    --        if (cur_n > 0) then
+    --            local cur_t = get_ammo_section_by_type_index(obj, obj:get_ammo_type())
+    --            return is_mag_by_sect(cur_t)
+    --        end
+    --    end
+    if r then
+        local cur_t = get_ammo_section_by_type_index(obj, obj:get_ammo_type())
+        r = r and not get_bool(cur_t, "is_exception") -- проверим что основной тип заряда не исключение - для огника и гаууса
+    end
+    return r
+end
+
+function wpn_unload(obj, detach_mag, no_sound)
+    local has_gl = false
+    if obj:is_weapon_gl() then
+        has_gl = (ogse_wpn_utils.get_grenade_launcher_status(obj) == 1 or ogse_wpn_utils.get_grenade_launcher_flag(obj))
+        --log1("has gl")
+    end
+
+    local cur_n = obj:get_ammo_in_magazine()
+
+    if (cur_n > 0) then
+        obj:set_ammo_elapsed(0)
+
+        local cur_t = get_ammo_section_by_type_index(obj, obj:get_ammo_type())
+        amk.spawn_ammo_in_inv(is_mag_by_sect(cur_t) and not detach_mag and get_mag_ammo(cur_t) or cur_t, cur_n, db.actor)
+    end
+
+    if has_gl and obj:get_ammo_in_magazine2() > 0 then
+        --log1("unload second")
+        obj:get_weapon_mwg():switch_gl()
+
+        local cur_n = obj:get_ammo_in_magazine()
+
+        if (cur_n > 0) then
+            obj:set_ammo_elapsed(0)
+
+            local cur_t = get_ammo_section_by_type_index(obj, obj:get_ammo_type())
+            amk.spawn_ammo_in_inv(is_mag_by_sect(cur_t) and not detach_mag and get_mag_ammo(cur_t) or cur_t, cur_n, db.actor)
+        end
+
+        obj:get_weapon_mwg():switch_gl()
+    end
+
+    if not no_sound then
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+    end
+end
+
+function mag_unload(obj, no_sound, keep_pending)
+    if not (is_mag(obj) and obj:get_current_ammo() > 0) then
+        return false
+    end
+
+    if not keep_pending then
+        pending_unload_volume = 0
+    end
+
+    local parent = obj:parent() or db.actor
+    local ammo_sect = get_mag_ammo(obj:section())
+    local ammo_count = obj:get_current_ammo()
+    if not ammo_sect or ammo_count <= 0 then
+        return false
+    end
+
+    local leftover = ammo_count
+    local current, limit = get_parent_storage_limits(parent)
+
+    if limit ~= nil then
+        leftover = leftover - fill_existing_ammo_boxes(parent, ammo_sect, leftover, obj:id())
+
+        if leftover > 0 then
+            local can_spawn = ammo_count_fitting_volume(ammo_sect, leftover, current, limit, pending_unload_volume)
+            if can_spawn > 0 then
+                amk.spawn_ammo_in_inv(ammo_sect, can_spawn, parent)
+                local box_size = get_u32(ammo_sect, "box_size") or can_spawn
+                local boxes = math.ceil(can_spawn / box_size)
+                pending_unload_volume = pending_unload_volume + (get_inv_volume(ammo_sect) or 0) * boxes
+                leftover = leftover - can_spawn
+            end
+        end
+    else
+        amk.spawn_ammo_in_inv(ammo_sect, leftover, parent)
+        leftover = 0
+    end
+
+    if leftover == ammo_count then
+        if not keep_pending then
+            pending_unload_volume = 0
+        end
+        return false
+    end
+
+    obj:set_ammo_box_curr(leftover)
+
+    if not no_sound then
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+        update_inventory_window()
+    end
+
+    if not keep_pending then
+        pending_unload_volume = 0
+    end
+    return true
+end
+
+function mag_unload_hovered()
+    if not next(hovered_mag_ids) then
+        return false
+    end
+
+    pending_unload_volume = 0
+
+    local unloaded = false
+    for _, id in ipairs(hovered_mag_ids) do
+        local obj = level.object_by_id(id)
+        if mag_unload(obj, true, true) then
+            unloaded = true
+        end
+    end
+
+    pending_unload_volume = 0
+
+    if not unloaded then
+        return false
+    end
+
+    ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+    update_inventory_window()
+    return true
+end
+
+local move_to_ammo_belt = 3
+local move_to_ruck = 5
+local move_to_backpack = 9
+
+function spawn_ammo_to(section, num, move_to_index, mag_load_used)
+    local sitem = amk.spawn_ammo_in_inv(section, num, db.actor)
+
+    local on_before_take = {
+        ["signal"] = "on_item_before_inventory_take",
+        ["fun"] =
+            function(obj)
+                if obj:id() == sitem.id then
+                    ogse_signals.get_mgr():unsubscribe_current()
+
+                    obj:get_inventory_item().item_place = move_to_index
+
+                    obj:set_ammo_box_mag_load_used(mag_load_used)
+                end
+            end,
+    }
+    ogse_signals.get_mgr():subscribe(on_before_take)
+end
+
+function can_mag_reload_from_inv(mag)
+    if not is_mag(mag) then
+        return false
+    end
+
+    if mag:get_current_ammo() >= mag:get_ammo_box_size() then
+        return false
+    end
+
+    local target_ammo = get_mag_reload_target_ammo(mag)
+    return target_ammo ~= nil and get_inv_ammo_count(target_ammo) > 0
+end
+
+function mag_reload_from_inv(mag)
+    if not can_mag_reload_from_inv(mag) then
+        return false
+    end
+
+    repack_in_progress = true
+
+    local mag_section = mag:section()
+    local current = mag:get_current_ammo()
+    local box_size = mag:get_ammo_box_size()
+    local needed = box_size - current
+    local target_ammo = get_mag_reload_target_ammo(mag)
+    local loaded = 0
+
+    if not target_ammo or needed <= 0 then
+        repack_in_progress = false
+        return false
+    end
+
+    local move_to_index = db.actor:is_on_beltAmmo(mag) and move_to_ammo_belt or db.actor:is_in_backpack(mag) and move_to_backpack or move_to_ruck
+    local mag_load_used = mag:get_ammo_box_mag_load_used()
+
+    if current == 0 and get_mag_ammo(mag_section) ~= target_ammo and not get_bool(mag_section, "is_unique") then
+        local new_mag_section = make_mag_section_for_ammo(mag_section, target_ammo)
+        local new_box_size = get_u32(new_mag_section, "box_size") or box_size
+        loaded = take_ammo_from_inv(target_ammo, new_box_size)
+
+        if loaded > 0 then
+            amk.remove_item_from_inventory(mag)
+            spawn_ammo_to(new_mag_section, loaded, move_to_index, mag_load_used)
+        end
+    else
+        loaded = take_ammo_from_inv(target_ammo, needed)
+        if loaded > 0 then
+            mag:set_ammo_box_curr(current + loaded)
+        end
+    end
+
+    repack_in_progress = false
+
+    if loaded <= 0 then
+        return false
+    end
+
+    ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+    update_inventory_window()
+    return true
+end
+
+-- порт: 03.12 — двойное касание предмета в окне героя (игроки просили: «по патронам — зарядить магазин, по магазину —
+-- на пояс»). Вызывает движок из CUIActorMenu::OnItemDbClick (если там добавлен вызов); true — сделано, движку больше
+-- ничего не нужно. Магазин: зарядить россыпью из сумки (как пункт «зарядить»); полон или нечем — переложить на пояс
+-- патронов, с пояса — обратно в подсумок. Пачка патронов: зарядить ею неполный магазин того же калибра (сначала на
+-- поясе, пустой — тоже); магазина нет — пачку на пояс и обратно (дробь для ружей).
+local function toggle_belt_ammo(obj)
+    if db.actor:is_on_beltAmmo(obj) then
+        db.actor:move_to_ruck(obj)
+        return true
+    end
+    return db.actor:move_to_beltAmmo(obj)
+end
+
+function on_cell_dbclick(obj)
+    if not (obj and db.actor and obj:is_ammo()) or get_bool(obj:section(), "is_exception") then
+        return false
+    end
+
+    if is_mag(obj) then
+        if mag_reload_from_inv(obj) then
+            return true
+        end
+        if toggle_belt_ammo(obj) then
+            update_inventory_window()
+            return true
+        end
+        return false
+    end
+
+    local best
+    for i = 0, db.actor:object_count() - 1 do
+        local mag = db.actor:object(i)
+        if is_mag(mag) and not get_bool(mag:section(), "is_exception")
+            and mag:get_current_ammo() < mag:get_ammo_box_size()
+            and is_same_kind(mag:section(), obj:section())
+            and (mag:get_current_ammo() == 0 or get_mag_ammo(mag:section()) == obj:section()) then
+            if not best or (db.actor:is_on_beltAmmo(mag) and not db.actor:is_on_beltAmmo(best)) then
+                best = mag
+            end
+        end
+    end
+    if best then
+        mag_reloading(obj, best)
+        return true
+    end
+
+    if toggle_belt_ammo(obj) then
+        update_inventory_window()
+        return true
+    end
+    return false
+end
+
+local ammo_to_item = {
+    ["ammo_gauss"] = {
+        ["af_electra_sparkler"] = true,
+    },
+    ["ammo_super_gauss"] = {
+        ["af_electra_sparkler"] = true,
+    },
+    ["ammo_groza_gauss"] = {
+        ["af_electra_sparkler"] = true,
+    },
+    ["ammo_flame"] = {
+        ["amk_ballon"] = true,
+    },
+}
+
+local function fast_unload(me)
+    if me:get_current_ammo() ~= 0 then
+        amk.spawn_ammo_in_inv(get_mag_ammo(me:section()), me:get_current_ammo(), db.actor)
+        me:set_ammo_box_curr(0)
+    end
+end
+
+-- зарядка/разрядка магазинов
+
+-- update_inventory_window нужно (и можно ибо быстрый) вызывать при измении с предметами без переспауна
+
+function mag_reloading(obj, me) -- "me" принимает, "obj" отдает
+    --suppress_update_inventory_window(true)
+
+    -- перезарядка пачки гаус патронов артом
+    if me:is_ammo() and not obj:is_ammo() and ammo_to_item[me:section()] and ammo_to_item[me:section()][obj:section()] then
+        if me:get_current_ammo() < me:get_ammo_box_size() then
+            me:set_ammo_box_curr(me:get_ammo_box_size())
+            amk.remove_item_from_inventory(obj)
+
+            --suppress_update_inventory_window(false)
+            update_inventory_window() -- обновить окно инвентарь РР
+        end
+
+        inventory_window_prevent_drop()
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+
+        return
+    end
+
+    if not (me:is_ammo() and obj:is_ammo()) then return end
+
+    -- Разрядка при переносе на самого себя
+    if shift_unload and shift_unload <= time_global() and me:id() == obj:id() then
+        mag_unload(me)
+        return
+    elseif me:id() == obj:id() then
+        return
+    end
+
+    -- из магазина в магазин
+    if is_mag(me) and is_mag(obj) and (me:section() == obj:section() or get_mag_ammo(me:section()) == get_mag_ammo(obj:section())) then
+        if me:get_current_ammo() < me:get_ammo_box_size() and obj:get_current_ammo() > 0 then
+            local need_ammo = me:get_ammo_box_size() - me:get_current_ammo()
+            if need_ammo >= obj:get_current_ammo() then
+                me:set_ammo_box_curr(me:get_current_ammo() + obj:get_current_ammo())
+                obj:set_ammo_box_curr(0)
+            else
+                me:set_ammo_box_curr(me:get_ammo_box_size())
+                obj:set_ammo_box_curr(obj:get_current_ammo() - need_ammo)
+            end
+
+            --set_item_ungroupable(me)
+
+            --suppress_update_inventory_window(false)
+            update_inventory_window() -- обновить окно инвентарь РР
+        end
+
+        inventory_window_prevent_drop()
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+
+        return
+    end
+
+    -- из пачки в пачку -- а это разве надо ? обычные патроны сами перепакуются же
+    -- надо - если пачка на поясе куда тянем.
+    if not ((is_mag(me) and is_mag(obj)) or (get_bool(me:section(), "is_exception") and get_bool(obj:section(), "is_exception"))) and me:section() == obj:section() then
+        if db.actor:is_on_beltAmmo(me) then
+            if me:get_current_ammo() < me:get_ammo_box_size() then
+                local need_ammo = me:get_ammo_box_size() - me:get_current_ammo()
+                if need_ammo >= obj:get_current_ammo() then
+                    me:set_ammo_box_curr(me:get_current_ammo() + obj:get_current_ammo())
+
+                    amk.remove_item_from_inventory(obj)
+
+                    --suppress_update_inventory_window(false)
+                    update_inventory_window() -- обновить окно инвентарь РР
+                else
+                    me:set_ammo_box_curr(me:get_ammo_box_size())
+                    obj:set_ammo_box_curr(obj:get_current_ammo() - need_ammo)
+                end
+
+                inventory_window_prevent_drop()
+                ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+            end
+
+            return
+        end
+    end
+
+    -- из магазина в пачки - ???
+    --    if is_mag(obj) and me:is_ammo() and get_mag_ammo(obj:section()) == me:section() and not (is_mag(me)) then
+    --        if get_mag_ammo(obj:section()) and obj:get_current_ammo() ~= 0 then
+    --            amk.spawn_ammo_in_inv(get_mag_ammo(obj:section()), obj:get_current_ammo(), db.actor)
+    --            obj:set_ammo_box_curr(0)
+    --        end
+    --
+    --        inventory_window_prevent_drop()
+    --        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+    --
+    --        return
+    --    end
+
+    if not (is_mag(me) and obj:is_ammo()) then
+        --suppress_update_inventory_window(false)
+        return
+    end
+
+    -- из пачки в магазин
+
+    if is_same_kind(me:section(), obj:section()) then
+        -- подмена под разные типы патронов (если нужно)
+        if get_mag_ammo(me:section()) ~= obj:section() then
+            local s, e = string.find(me:section(), "ammo")
+            local new_mag
+
+            if (string.find(me:section(), "mag_")) then
+                new_mag = string.sub(me:section(), 0, s - 1) .. obj:section()
+            else
+                new_mag = string.sub(obj:section(), 14) .. "_" .. string.sub(me:section(), s)
+            end
+
+            fast_unload(me)
+
+            local current_ammo_in_mag = get_packed_ammo_before_loading(obj, 0, get_u32(new_mag, "box_size"))
+            amk.remove_item_from_inventory(me)
+            spawn_ammo_to(new_mag, current_ammo_in_mag, db.actor:is_on_beltAmmo(me) and move_to_ammo_belt or db.actor:is_in_backpack(me) and move_to_backpack or move_to_ruck, me:get_ammo_box_mag_load_used())
+        else
+            -- Обычная зарядка без подмены типа патронов
+            if me:get_current_ammo() ~= me:get_ammo_box_size() then
+                --log2("me:get_current_ammo()=%f, me:get_ammo_box_size()=%f", obj:get_current_ammo(), obj:get_ammo_box_size())
+                local current_ammo_in_mag = get_packed_ammo_before_loading(obj, me:get_current_ammo(), me:get_ammo_box_size())
+                --log1("current_ammo_in_mag="..current_ammo_in_mag)
+                me:set_ammo_box_curr(current_ammo_in_mag)
+
+                --set_item_ungroupable(me)
+
+                --suppress_update_inventory_window(false)
+                update_inventory_window() -- обновить окно инвентарь РР
+            end
+        end
+
+        inventory_window_prevent_drop()
+        ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+    end
+end
+
+local hard_core_reload = false
+local wpn_real_reload_snd
+
+-- зарядка/разрядка оружия
+function weapon_reloading(obj, me) -- "me" принимает, "obj" отдает
+    if not (me and obj) or me:id() == obj:id() or not (me:is_weapon() and obj:is_ammo()) or not (can_load_with_ammo(me, obj:section())) then return end
+
+    if hard_core_reload then
+        -- перетаскиваем магазин
+        if (is_mag(obj)) then
+            if me:reload_magazine(obj) then
+                wpn_real_reload_snd = sound_object(get_string(me:section(), "snd_reload")) -- snd_reload_grenade
+                level.disable_input()
+                wpn_real_reload_snd:play(db.actor, 0, sound_object.s2d)
+                dsh.timeout(
+                    wpn_real_reload_snd:length(),
+                    function()
+                        level.enable_input()
+                    end
+                )
+            end
+        end
+    else
+        if me:reload_magazine(obj) then
+            ammo_load_snd:play(db.actor, 0, sound_object.s2d)
+        end
+    end
+end
+
+local function tableRemove(t, fnKeep)
+    local j, n = 1, #t
+
+    for i = 1, n do
+        if (not fnKeep(i, t[i])) then
+            if (i ~= j) then
+                t[j] = t[i]
+                t[i] = nil
+            end
+            j = j + 1
+        else
+            t[i] = nil
+        end
+    end
+
+    return t
+end
+
+function on_item_take(obj)
+    if not level.main_input_receiver() or repack_in_progress then
+        return
+    end
+
+    if repack_scheduled then
+        return
+    end
+
+    -- auto repack logic
+    if obj and obj:is_ammo() then -- and not (is_mag(obj) or get_bool(obj:section(), "is_exception"))
+        repack_scheduled = true
+
+        --log1("repack scheduled")
+
+        dsh.exec_on_update(
+            function()
+                if ammo_repack() then
+                    update_inventory_window()
+                end
+                repack_scheduled = false
+
+                --log1("repack done")
+            end)
+    end
+end
+
+local function do_repack(notFull_ammo)
+    local changed = false
+    while next(notFull_ammo) ~= nil do
+        local i, boxAmmo = next(notFull_ammo)
+        local section = boxAmmo:section()
+        local box_size = boxAmmo:get_ammo_box_size()
+
+        --log1("current section = ".. section)
+
+        local cnt = 0
+        local cart_cnt = 0
+
+        for k, v in pairs(notFull_ammo) do
+            if v:section() == section then
+                cnt = cnt + v:get_current_ammo()
+                cart_cnt = cart_cnt + 1
+            end
+        end
+
+        if cart_cnt > 1 then
+            for k, v in pairs(notFull_ammo) do
+                if v:section() == section then
+                    if cnt > 0 then
+                        if cnt > box_size then
+                            v:set_ammo_box_curr(box_size)
+                            cnt = cnt - box_size
+                        else
+                            v:set_ammo_box_curr(cnt)
+                            cnt = 0
+                        end
+                    else
+                        --log1("~ remove "..v:section())
+                        amk.remove_item_from_inventory(v)
+                    end
+                    changed = true
+                end
+            end
+        end
+
+        --log1("notFull_ammo size before="..#notFull_ammo)
+        notFull_ammo = tableRemove(notFull_ammo, function(i, v) return v:section() == section end)
+        --log1("notFull_ammo size after="..#notFull_ammo)
+    end
+    return changed
+end
+
+function ammo_repack()
+    repack_in_progress = true
+
+    local changed = false
+
+    -- repack
+    local notFull_ammo
+    local scan_ammo = function(dummy, boxAmmo)
+        if boxAmmo:is_ammo() and not (is_mag(boxAmmo) or get_bool(boxAmmo:section(), "is_exception")) then
+            if boxAmmo:get_current_ammo() < boxAmmo:get_ammo_box_size() then
+                table.insert(notFull_ammo, boxAmmo)
+                --log1("boxAmmo:section="..boxAmmo:section().." id="..boxAmmo:id())
+            end
+        end
+    end
+
+    notFull_ammo = {}
+    db.actor:iterate_ruck(scan_ammo)
+    changed = do_repack(notFull_ammo) or changed
+
+    notFull_ammo = {}
+    db.actor:iterate_backpack(scan_ammo)
+    changed = do_repack(notFull_ammo) or changed
+
+    -- convert empty mag to its first version
+    local empty_mag = {}
+
+    local scan_mag = function(dummy, boxAmmo)
+        if boxAmmo:is_ammo() and (is_mag(boxAmmo) or get_bool(boxAmmo:section(), "is_exception")) and not get_bool(boxAmmo:section(), "is_unique") and string.find(boxAmmo:section(), "mag_") then
+            if boxAmmo:get_current_ammo() == 0 then
+                table.insert(empty_mag, boxAmmo)
+                --log1("empty mag boxAmmo:section="..boxAmmo:section().." id="..boxAmmo:id())
+            end
+        end
+    end
+
+    db.actor:iterate_ruck(scan_mag)
+    db.actor:iterate_backpack(scan_mag)
+
+    for i, v in ipairs(empty_mag) do
+        local me = v
+
+        local _, first_ammo = get_mag_possible_ammos(me:section())
+        if first_ammo and get_mag_ammo(me:section()) ~= first_ammo then
+            local s, e = string.find(me:section(), "ammo")
+            local new_mag = string.sub(me:section(), 0, s - 1) .. first_ammo
+
+            log2("! convert empty mag to default from %s to %s", me:section(), first_ammo)
+
+            local current_ammo_in_mag = 0
+            amk.remove_item_from_inventory(me)
+            spawn_ammo_to(new_mag, current_ammo_in_mag, db.actor:is_in_backpack(me) and move_to_backpack or move_to_ruck, me:get_ammo_box_mag_load_used())
+
+            changed = true
+        end
+    end
+    repack_in_progress = false
+    return changed
+end

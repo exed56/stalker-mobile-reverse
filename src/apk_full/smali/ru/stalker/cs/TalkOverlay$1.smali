@@ -1,0 +1,67 @@
+.class Lru/stalker/cs/TalkOverlay$1;
+.super Landroid/widget/ScrollView;
+.source "TalkOverlay.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lru/stalker/cs/TalkOverlay;-><init>(Landroid/content/Context;Lru/stalker/cs/TalkOverlay$Listener;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic this$0:Lru/stalker/cs/TalkOverlay;
+
+
+# direct methods
+.method constructor <init>(Lru/stalker/cs/TalkOverlay;Landroid/content/Context;)V
+    .locals 0
+
+    .line 121
+    iput-object p1, p0, Lru/stalker/cs/TalkOverlay$1;->this$0:Lru/stalker/cs/TalkOverlay;
+
+    invoke-direct {p0, p2}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method protected onMeasure(II)V
+    .locals 2
+
+    .line 123
+    iget-object v0, p0, Lru/stalker/cs/TalkOverlay$1;->this$0:Lru/stalker/cs/TalkOverlay;
+
+    invoke-virtual {v0}, Lru/stalker/cs/TalkOverlay;->getHeight()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    const v1, 0x3e99999a    # 0.3f
+
+    mul-float/2addr v0, v1
+
+    float-to-int v0, v0
+
+    if-lez v0, :cond_0
+
+    const/high16 p2, -0x80000000
+
+    .line 124
+    invoke-static {v0, p2}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
+
+    move-result p2
+
+    .line 125
+    :cond_0
+    invoke-super {p0, p1, p2}, Landroid/widget/ScrollView;->onMeasure(II)V
+
+    return-void
+.end method

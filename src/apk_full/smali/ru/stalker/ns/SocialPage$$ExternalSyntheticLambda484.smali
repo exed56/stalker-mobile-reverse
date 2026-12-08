@@ -1,0 +1,48 @@
+.class public final synthetic Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Lru/stalker/ns/AvatarForge$Done;
+
+
+# instance fields
+.field public final synthetic f$0:Lru/stalker/ns/SocialPage;
+
+.field public final synthetic f$1:Lru/stalker/ns/SocialViews$Avatar;
+
+.field public final synthetic f$2:Lru/stalker/ns/SocialViews$Grid;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lru/stalker/ns/SocialPage;Lru/stalker/ns/SocialViews$Avatar;Lru/stalker/ns/SocialViews$Grid;)V
+    .locals 0
+
+    .line 0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$0:Lru/stalker/ns/SocialPage;
+
+    iput-object p2, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$1:Lru/stalker/ns/SocialViews$Avatar;
+
+    iput-object p3, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$2:Lru/stalker/ns/SocialViews$Grid;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final wear(I)V
+    .locals 3
+
+    .line 0
+    iget-object v0, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$0:Lru/stalker/ns/SocialPage;
+
+    iget-object v1, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$1:Lru/stalker/ns/SocialViews$Avatar;
+
+    iget-object v2, p0, Lru/stalker/ns/SocialPage$$ExternalSyntheticLambda484;->f$2:Lru/stalker/ns/SocialViews$Grid;
+
+    invoke-virtual {v0, v1, v2, p1}, Lru/stalker/ns/SocialPage;->lambda$buildEditor$462$ru-stalker-ns-SocialPage(Lru/stalker/ns/SocialViews$Avatar;Lru/stalker/ns/SocialViews$Grid;I)V
+
+    return-void
+.end method

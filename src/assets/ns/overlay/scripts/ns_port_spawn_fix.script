@@ -1,0 +1,195 @@
+-- порт: 03.12 — старые сохранения: возврат на место предметов и тайников, созданных сценариями до исправления
+-- amk.alife_create (там же причина). Движок при появлении опускал/поднимал такой объект к ближайшей точке ИИ под ним:
+-- записку Стрелка — на пол зала Монолита, «Ежедневник Доктора» — этажом ниже и т. п. Сохранение помнит уже сдвинутое
+-- место, поэтому для объектов из списка ниже (раздел, уровень, задуманная точка из сценария мода):
+--   * лежит в мире (без владельца), сейчас НЕ на текущем уровне (оффлайн);
+--   * в пределах 2 м по горизонтали от задуманной точки, а по высоте отличается больше чем на 1 м —
+-- возвращается в задуманную точку; флаг привязки к точкам ИИ снимается, чтобы при появлении его больше не двигало.
+-- Объекты на текущем уровне не трогаются: их поправит следующий заход на уровень (после перехода с него и обратно).
+-- Список собран расчётом по картам ИИ уровней (только сдвиги больше 1 м): раздел, уровень, x, y, z.
+local places = {
+    { "playboy10", "atp_for_test22", 115.271, -1.876, -28.556 }, -- -4.8 м, spawn/oksana_spawn.script:43
+    { "imitator_shar", "av_peshera", -296.746, 44.020, 168.480 }, -- -1.5 м, spawn/oksana_spawn.script:2349
+    { "playboy4", "av_peshera", -320.896, 64.993, 202.912 }, -- -12.2 м, spawn/oksana_spawn.script:28
+    { "horn_lake", "aver", 370.320, 49.262, 121.278 }, -- -5.7 м, spawn/oksana_spawn.script:6007
+    { "imitator_shar", "aver", 76.261, -6.502, -209.575 }, -- -1.6 м, spawn/oksana_spawn.script:5787
+    { "notebook_zlobnyi", "dead_city", -112.837, 8.660, 46.546 }, -- -6.5 м, dialogs/arhara_dialog.script:6380
+    { "imitator", "generators", -33.763, 40.597, -260.812 }, -- -6.1 м, dialogs/arhara_dialog.script:2257
+    { "imitator", "generators", -32.598, 40.993, -255.071 }, -- -5.6 м, dialogs/arhara_dialog.script:2256
+    { "imitator", "generators", 9.481, 41.121, -174.295 }, -- -6.0 м, dialogs/arhara_dialog.script:4695
+    { "imitator", "generators", 13.083, 41.131, -178.823 }, -- -6.0 м, dialogs/arhara_dialog.script:4694
+    { "imitator", "generators", 14.103, 41.131, -170.866 }, -- -6.3 м, dialogs/arhara_dialog.script:4696
+    { "imitator", "generators", 17.601, 41.130, -175.369 }, -- -6.1 м, dialogs/arhara_dialog.script:4697
+    { "imitator", "generators", 55.603, 40.876, -262.711 }, -- -6.0 м, dialogs/arhara_dialog.script:4704
+    { "imitator", "generators", 56.425, 40.875, -256.978 }, -- -6.0 м, dialogs/arhara_dialog.script:4701
+    { "imitator", "generators", 61.266, 40.875, -263.563 }, -- -5.8 м, dialogs/arhara_dialog.script:4703
+    { "imitator", "generators", 62.014, 40.875, -257.889 }, -- -6.0 м, dialogs/arhara_dialog.script:4702
+    { "playboy9", "generators", -223.333, 34.120, -128.077 }, -- -1.0 м, spawn/oksana_spawn.script:42
+    { "bandit_rightlleg", "jupiter", 386.148, 0.900, 313.728 }, -- +3.2 м, spawn/oksana_spawn.script:2797
+    { "box_mirror_4", "jupiter", 404.383, 41.840, -207.380 }, -- -2.5 м, spawn/oksana_spawn.script:6402
+    { "cartridge_hacker", "jupiter", 321.427, 31.479, -306.698 }, -- -3.9 м, spawn/oksana_spawn.script:3312
+    { "document_engineer", "jupiter", 75.149, -0.071, 330.652 }, -- +4.7 м, spawn/oksana_spawn.script:4941
+    { "kalter_woodenbox_guns", "jupiter", 57.140, 27.960, -178.560 }, -- -3.8 м, nemrude/nemrude.script:620
+    { "sumka_inzenera", "jupiter", 463.578, 31.440, -454.875 }, -- -3.6 м, spawn/oksana_spawn.script:4903
+    { "tele_used", "jupiter", 73.872, 0.963, 331.846 }, -- -1.7 м, spawn/oksana_spawn.script:4945
+    { "micro_prop", "l01_escape", -137.773, -24.485, -354.625 }, -- -5.2 м, spawn/oksana_spawn.script:5026
+    { "playboy2", "l01_escape", 112.870, -1.840, 1.600 }, -- -5.3 м, amk/amk_mod.script:79
+    { "shpriz", "l01_escape", -166.966, -24.899, -356.982 }, -- -4.7 м, dialogs/arhara_dialog.script:1289
+    { "shpriz", "l01_escape", -166.925, -24.904, -356.899 }, -- -4.8 м, dialogs/arhara_dialog.script:1288
+    { "shpriz", "l01_escape", -166.797, -24.901, -356.916 }, -- -4.8 м, dialogs/arhara_dialog.script:1290
+    { "shpriz", "l01_escape", -166.639, -24.900, -356.907 }, -- -4.8 м, dialogs/arhara_dialog.script:1291
+    { "shpriz", "l01_escape", -166.603, -24.897, -356.939 }, -- -4.8 м, dialogs/arhara_dialog.script:1287
+    { "shpriz", "l01_escape", -166.480, -24.899, -356.897 }, -- -4.8 м, dialogs/arhara_dialog.script:1292
+    { "tabletki_3", "l01_escape", -166.406, -24.904, -356.780 }, -- -4.8 м, dialogs/arhara_dialog.script:1286
+    { "wpn_bm16_uniq", "l01_escape", 141.065, 4.526, 342.482 }, -- -4.3 м, spawn/oksana_spawn.script:5921
+    { "decor_box", "l03_agroprom", -146.852, 5.234, -201.311 }, -- -5.2 м, nemrude/nemrude.script:3518
+    { "dynamite", "l03_agroprom", -150.110, 7.430, -203.300 }, -- -7.4 м, sak/sak.script:167
+    { "management_controller", "l03_agroprom", -131.746, 10.236, -203.281 }, -- -10.2 м, nemrude/nemrude.script:3516
+    { "manometr", "l03_agroprom", -146.010, 6.040, -201.160 }, -- -6.0 м, flamethrower.script:70
+    { "materials_rosin", "l03_agroprom", -132.847, 6.037, -203.469 }, -- -6.0 м, nemrude/nemrude.script:2768
+    { "materials_transistor", "l03_agroprom", -139.335, 6.038, -201.641 }, -- -6.0 м, nemrude/nemrude.script:2772
+    { "amk_kanistra", "l04_darkvalley", 37.650, 1.022, -59.888 }, -- -3.5 м, spawn/oksana_spawn.script:2273
+    { "anomal_pole", "l04_darkvalley", -40.604, -3.252, -255.571 }, -- -2.0 м, spawn/oksana_spawn.script:2601
+    { "anomal_pole", "l04_darkvalley", -24.122, -2.086, -272.119 }, -- -2.0 м, spawn/oksana_spawn.script:2586
+    { "anomal_pole", "l04_darkvalley", -22.085, -3.230, -294.359 }, -- -2.0 м, spawn/oksana_spawn.script:2604
+    { "anomal_pole", "l04_darkvalley", -15.705, -2.740, -263.124 }, -- -2.0 м, spawn/oksana_spawn.script:2583
+    { "anomal_pole", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2621
+    { "anomal_pole", "l04_darkvalley", -2.664, -2.747, -299.118 }, -- -2.0 м, spawn/oksana_spawn.script:2589
+    { "anomal_pole", "l04_darkvalley", 0.666, -2.692, -317.959 }, -- -2.0 м, spawn/oksana_spawn.script:2598
+    { "anomal_pole", "l04_darkvalley", 3.303, -3.105, -305.367 }, -- -2.0 м, spawn/oksana_spawn.script:2592
+    { "anomal_pole", "l04_darkvalley", 5.227, -2.130, -281.175 }, -- -2.0 м, spawn/oksana_spawn.script:2595
+    { "bandit_head_decor", "l04_darkvalley", -9.819, -2.106, -286.836 }, -- -2.1 м, spawn/oksana_spawn.script:2697
+    { "bandit_lefthand_decor", "l04_darkvalley", -12.105, -2.078, -284.638 }, -- -2.0 м, spawn/oksana_spawn.script:2748
+    { "bandit_leftleg_decor", "l04_darkvalley", -7.885, -2.116, -286.663 }, -- -2.1 м, spawn/oksana_spawn.script:2898
+    { "bandit_righthand_decor", "l04_darkvalley", -9.715, -2.110, -282.208 }, -- -2.0 м, spawn/oksana_spawn.script:2800
+    { "bandit_rightlleg_decor", "l04_darkvalley", -7.152, -2.116, -284.787 }, -- -2.1 м, spawn/oksana_spawn.script:2855
+    { "box_npibop_1", "l04_darkvalley", 34.789, 6.849, 4.288 }, -- -3.3 м, spawn/oksana_spawn.script:3430
+    { "brainpan_decor", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2696
+    { "chuchelo_body", "l04_darkvalley", 160.220, 8.050, -273.380 }, -- -7.9 м, dialogs/arhara_dialog.script:1797
+    { "crash_monster", "l04_darkvalley", -24.122, -2.086, -272.119 }, -- -2.0 м, spawn/oksana_spawn.script:2585
+    { "ghoul_altar_decor", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2854
+    { "imitator", "l04_darkvalley", -40.604, -3.252, -255.571 }, -- -2.0 м, spawn/oksana_spawn.script:2602
+    { "imitator", "l04_darkvalley", -24.122, -2.086, -272.119 }, -- -2.0 м, spawn/oksana_spawn.script:2587
+    { "imitator", "l04_darkvalley", -22.085, -3.230, -294.359 }, -- -2.0 м, spawn/oksana_spawn.script:2605
+    { "imitator", "l04_darkvalley", -15.705, -2.740, -263.124 }, -- -2.0 м, spawn/oksana_spawn.script:2584
+    { "imitator", "l04_darkvalley", -12.105, -2.078, -284.638 }, -- -2.0 м, spawn/oksana_spawn.script:2749
+    { "imitator", "l04_darkvalley", -9.819, -2.106, -286.836 }, -- -2.1 м, spawn/oksana_spawn.script:2698
+    { "imitator", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2622
+    { "imitator", "l04_darkvalley", -9.715, -2.110, -282.208 }, -- -2.0 м, spawn/oksana_spawn.script:2801
+    { "imitator", "l04_darkvalley", -7.885, -2.116, -286.663 }, -- -2.1 м, spawn/oksana_spawn.script:2899
+    { "imitator", "l04_darkvalley", -7.152, -2.116, -284.787 }, -- -2.1 м, spawn/oksana_spawn.script:2856
+    { "imitator", "l04_darkvalley", -2.664, -2.747, -299.118 }, -- -2.0 м, spawn/oksana_spawn.script:2590
+    { "imitator", "l04_darkvalley", 0.666, -2.692, -317.959 }, -- -2.0 м, spawn/oksana_spawn.script:2599
+    { "imitator", "l04_darkvalley", 3.303, -3.105, -305.367 }, -- -2.0 м, spawn/oksana_spawn.script:2593
+    { "imitator", "l04_darkvalley", 5.227, -2.130, -281.175 }, -- -2.0 м, spawn/oksana_spawn.script:2596
+    { "malyva", "l04_darkvalley", 32.784, 8.062, -36.736 }, -- -7.0 м, dialogs/arhara_dialog.script:713
+    { "playboy3", "l04_darkvalley", 34.830, 8.091, -38.123 }, -- -7.1 м, spawn/oksana_spawn.script:27
+    { "playboy7", "l04_darkvalley", 41.400, 5.550, -84.150 }, -- -5.2 м, amk/amk_mod.script:84
+    { "pribor", "l04_darkvalley", 34.830, 8.061, -38.123 }, -- -7.0 м, dialogs/arhara_dialog.script:711
+    { "scelet_altar_decor", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2747
+    { "skelet_decor_2", "l04_darkvalley", -15.705, -2.740, -263.124 }, -- -2.0 м, spawn/oksana_spawn.script:2582
+    { "skelet_decor_3", "l04_darkvalley", -2.664, -2.747, -299.118 }, -- -2.0 м, spawn/oksana_spawn.script:2588
+    { "skelet_decor_4", "l04_darkvalley", 5.227, -2.130, -281.175 }, -- -2.0 м, spawn/oksana_spawn.script:2594
+    { "stalker_arhara_decor", "l04_darkvalley", -9.789, -2.095, -284.691 }, -- -2.0 м, spawn/oksana_spawn.script:2620
+    { "stool_wooden", "l04_darkvalley", 149.917, 1.435, -248.503 }, -- +4.4 м, spawn/oksana_spawn.script:180
+    { "trup_hunter_decor", "l04_darkvalley", 3.303, -3.105, -305.367 }, -- -2.0 м, spawn/oksana_spawn.script:2591
+    { "trup_rope_1", "l04_darkvalley", 0.666, -2.692, -317.959 }, -- -2.0 м, spawn/oksana_spawn.script:2597
+    { "trup_rope_2", "l04_darkvalley", -40.604, -3.252, -255.571 }, -- -2.0 м, spawn/oksana_spawn.script:2600
+    { "trupik_fresh", "l04_darkvalley", -22.085, -3.230, -294.359 }, -- -2.0 м, spawn/oksana_spawn.script:2603
+    { "wpn_akm", "l04_darkvalley", 94.347, 5.845, -13.354 }, -- -1.6 м, sak/sak.script:13
+    { "wpn_gungauss", "l04_darkvalley", 97.300, -3.110, -421.490 }, -- +4.7 м, sak/sak.script:152
+    { "computer_system_unit", "l04u_labx18", 29.548, -5.720, -15.663 }, -- -5.1 м, nemrude/nemrude.script:7683
+    { "3d_raziy", "l07_military", -297.263, -18.034, 292.275 }, -- -4.2 м, dialogs/arhara_dialog.script:712
+    { "board", "l07_military", -280.631, -18.108, 192.289 }, -- -3.9 м, nemrude/nemrude.script:7894
+    { "board", "l07_military", -280.582, -17.988, 192.525 }, -- -4.0 м, nemrude/nemrude.script:7896
+    { "playboy11", "l07_military", -274.552, -27.442, 245.413 }, -- +5.4 м, spawn/oksana_spawn.script:45
+    { "bandit_head", "l08_yantar", -66.771, -18.000, -97.950 }, -- -1.1 м, spawn/oksana_spawn.script:2640
+    { "timing_chip_box", "l08_yantar", 3.548, 1.355, 1.299 }, -- -1.1 м, nemrude/nemrude.script:3519
+    { "decoder1", "l08u_brainlab", -42.450, 11.870, 8.340 }, -- -8.4 м, sak/sak.script:146
+    { "old_doc_4", "l08u_brainlab", 107.640, 11.380, -14.970 }, -- -5.8 м, dialogs/arhara_dialog.script:885
+    { "bottle_3l0", "l10_radar", 395.214, -46.197, 15.311 }, -- -3.5 м, spawn/oksana_spawn.script:4833
+    { "playboy11", "l10_radar", 30.920, -2.360, -41.340 }, -- -1.0 м, amk/amk_mod.script:87
+    { "pribor_antenna_2", "l10_radar", 391.446, -46.040, 15.560 }, -- -3.7 м, spawn/oksana_spawn.script:4836
+    { "mulyz_bomba", "l10u_bunker", 7.608, -23.439, 13.871 }, -- +13.7 м, dialogs/arhara_dialog.script:3494
+    { "mulyz_bomba", "l10u_bunker", 8.089, -23.447, 14.072 }, -- +13.8 м, dialogs/arhara_dialog.script:3493
+    { "ogg_flash_6", "l11_pripyat", 113.969, 4.072, -18.525 }, -- -5.0 м, mole51.script:684
+    { "playboy9", "l11_pripyat", -6.190, -4.110, 201.420 }, -- +7.0 м, amk/amk_mod.script:86
+    { "sak_book4", "l11_pripyat", 101.675, 5.259, 126.470 }, -- -5.3 м, dialogs/arhara_dialog.script:6455
+    { "arhara_listok", "l12u_sarcofag", 38.332, 56.011, 26.825 }, -- -39.2 м, dialogs/arhara_dialog.script:5928
+    { "pribor_antenna_1", "la15_darkscape", -43.297, 35.300, -189.499 }, -- -8.1 м, spawn/oksana_spawn.script:2541
+    { "wooden_box", "la15_darkscape", 229.643, 21.627, 550.947 }, -- -1.6 м, nemrude/nemrude.script:1475
+    { "wooden_box", "la15_darkscape", 229.786, 21.631, 551.899 }, -- -1.6 м, nemrude/nemrude.script:1476
+    { "wooden_box", "la15_darkscape", 229.941, 21.630, 552.830 }, -- -1.6 м, nemrude/nemrude.script:1477
+    { "anomal_pole", "limansk", -52.082, -10.597, -182.625 }, -- +13.4 м, dialogs/arhara_dialog.script:4106
+    { "anomal_pole", "limansk", -51.768, -11.915, -170.309 }, -- +17.9 м, dialogs/arhara_dialog.script:4111
+    { "imitator_holodez", "limansk", -56.837, -11.236, -164.933 }, -- +14.3 м, dialogs/arhara_dialog.script:4121
+    { "home_pc_system", "marsh", -178.462, 5.563, -276.741 }, -- -3.7 м, nemrude/nemrude.script:7366
+    { "ogg_flash_1", "marsh", -279.044, 15.573, 21.382 }, -- -14.0 м, mole51.script:531
+    { "playboy9", "marsh", -143.897, 2.570, -272.066 }, -- -1.3 м, spawn/oksana_spawn.script:39
+    { "af_flower_1", "mine", -105.481, -21.233, 112.978 }, -- -1.0 м, spawn/oksana_spawn.script:1280
+    { "af_flower_1", "mine", -102.755, -21.160, 124.721 }, -- -1.0 м, spawn/oksana_spawn.script:1285
+    { "af_flower_1", "mine", -92.532, -21.162, 109.154 }, -- -1.0 м, spawn/oksana_spawn.script:1288
+    { "bomba_mina_b", "pripyat", 122.830, 9.002, 227.286 }, -- -9.0 м, spawn/oksana_spawn.script:527
+    { "bomba_mina_b", "pripyat", 127.186, 5.350, 222.499 }, -- -5.2 м, spawn/oksana_spawn.script:528
+    { "bomba_mina_b", "pripyat", 128.129, 12.321, 231.911 }, -- -12.8 м, spawn/oksana_spawn.script:532
+    { "bomba_mina_b", "pripyat", 131.798, 14.966, 228.430 }, -- -15.4 м, spawn/oksana_spawn.script:531
+    { "bomba_mina_b", "pripyat", 137.267, 17.445, 217.498 }, -- -17.9 м, spawn/oksana_spawn.script:530
+    { "box_metall_pills_1", "pripyat", 219.882, 4.689, -12.799 }, -- -4.1 м, spawn/oksana_spawn.script:1889
+    { "box_metall_pills_3", "pripyat", 170.745, 5.264, 16.518 }, -- -4.6 м, spawn/oksana_spawn.script:1903
+    { "box_metall_pills_3", "pripyat", 192.305, 6.572, 55.964 }, -- -5.9 м, spawn/oksana_spawn.script:1899
+    { "box_metall_pills_4", "pripyat", 182.142, 5.267, 47.791 }, -- -4.5 м, spawn/oksana_spawn.script:1904
+    { "geography_globe", "pripyat", 35.009, 7.476, 151.006 }, -- -6.1 м, spawn/oksana_spawn.script:320
+    { "paper_box_syringes", "pripyat", 219.882, 6.255, -12.799 }, -- -5.7 м, spawn/oksana_spawn.script:1888
+    { "af_pushka_izomorf", "red_forest", 29.470, 4.654, 25.713 }, -- -4.7 м, dialogs/arhara_dialog.script:3586
+    { "ammo_5.45x39_izomorf", "zaton", -2.442, 7.197, 35.908 }, -- -2.6 м, dialogs/arhara_dialog.script:6006
+    { "zat_unknown_pda", "zaton", 430.157, 35.440, -257.417 }, -- -36.3 м, dsh/dsh_fixes.script:2056
+    { "m_inventory_box6", "l07_military", -26.330, -0.560, -25.310 }, -- -5.1 м, spawn/taynik_spawn.script:193
+    { "m_inventory_box10", "l11_pripyat", -102.210, 9.290, -9.240 }, -- -7.6 м, spawn/taynik_spawn.script:296
+}
+
+local by_section
+
+local function build()
+    by_section = {}
+    for _, p in ipairs(places) do
+        local t = by_section[p[1]]
+        if not t then
+            t = {}
+            by_section[p[1]] = t
+        end
+        t[#t + 1] = p
+    end
+end
+
+local function fix_object(so, list, gg)
+    if so.parent_id ~= 65535 or so.online then return end
+    local gv = so.m_game_vertex_id
+    if not gg:valid_vertex_id(gv) then return end
+    local lname = g_alife:level_name(gg:vertex(gv):level_id())
+    local pos = so.position
+    local old_y = pos.y
+    for _, p in ipairs(list) do
+        if p[2] == lname then
+            local dx, dz = pos.x - p[3], pos.z - p[5]
+            if dx * dx + dz * dz < 4 then
+                so:used_ai_locations(false)
+                if math.abs(old_y - p[4]) > 1 then
+                    so.position = vector():set(p[3], p[4], p[5])
+                    log3("~ [ns_port_spawn_fix] %s (%d) на %s: высота %.2f -> %.2f", so:name(), so.id, lname, old_y, p[4])
+                end
+                return
+            end
+        end
+    end
+end
+
+function run()
+    if not by_section then build() end
+    local gg = game_graph()
+    for id, so in g_alife:objects() do
+        local list = by_section[so:section_name()]
+        if list then
+            fix_object(so, list, gg)
+        end
+    end
+end

@@ -1,0 +1,35 @@
+// AO is calculated once per half-resolution pixel, also with an MSAA G-buffer.
+Texture2D s_occ;
+
+float ssao_blur_ps(float2 centerTC, float centerDepth)
+{
+    if (centerDepth < 0.01)
+        return 1.0;
+
+    // Use the actual target extent: render scale can produce odd dimensions.
+    int2 size = textureSize(s_occ, 0);
+    float2 pixel = centerTC * float2(size) - 0.5;
+    int2 base = int2(floor(pixel));
+    float2 fraction = fract(pixel);
+    float occlusion = 0.0;
+    float weightSum = 0.0;
+    for (int y = 0; y < 2; ++y)
+    {
+        for (int x = 0; x < 2; ++x)
+        {
+            int2 samplePixel = clamp(base + int2(x, y), int2(0), size - int2(1));
+            float2 sampleData = texelFetch(s_occ, samplePixel, 0).rg;
+            float spatialWeight = (x == 0 ? 1.0 - fraction.x : fraction.x)
+                * (y == 0 ? 1.0 - fraction.y : fraction.y);
+            // Compare to the full-resolution surface, not to the AO value or
+            // the neighbouring half-resolution surface. Keep silhouettes sharp.
+            float depthDifference = 8.0 * abs(sampleData.g - centerDepth)
+                / max(min(sampleData.g, centerDepth), 0.01);
+            float weight = spatialWeight * saturate(1.0 - depthDifference);
+            occlusion += sampleData.r * weight;
+            weightSum += weight;
+        }
+    }
+    // No matching surface at a discontinuity: avoid leaking background AO.
+    return weightSum > 0.00001 ? occlusion / weightSum : 1.0;
+}

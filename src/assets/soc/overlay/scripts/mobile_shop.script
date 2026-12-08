@@ -1,0 +1,26 @@
+-- Магазин лаунчера: «Карта тайников» (svc:stash, soc_shop_service.cpp). «Тень Чернобыля»: тайники —
+-- treasure_manager.ltx, ящики — сюжетные объекты (story id), предметы появляются при выдаче.
+-- Возвращает число выданных тайников текущего уровня.
+local function level_of(gvid)
+	return game_graph():vertex(gvid):level_id()
+end
+
+function stashes()
+	local tm = treasure_manager.get_treasure_manager()
+	if not tm or not tm.treasure_info or not db.actor then
+		return 0
+	end
+	local here = level_of(db.actor:game_vertex_id())
+	local n = 0
+	for id, v in pairs(tm.treasure_info) do
+		if not v.done then
+			local se = alife():story_object(v.target)
+			if se and level_of(se.m_game_vertex_id) == here then
+				if pcall(tm.give_treasure, tm, id) and v.done then
+					n = n + 1
+				end
+			end
+		end
+	end
+	return n
+end

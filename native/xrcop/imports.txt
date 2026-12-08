@@ -1,0 +1,618 @@
+abort@LIBC
+accept@LIBC
+access@LIBC
+acos@LIBC
+acosf@LIBC
+alBufferData
+alcCloseDevice
+alcCreateContext
+alcDestroyContext
+alcGetError
+alcGetIntegerv
+alcGetProcAddress
+alcGetString
+alcIsExtensionPresent
+alcMakeContextCurrent
+alcOpenDevice
+alDeleteBuffers
+alDeleteSources
+alGenBuffers
+alGenSources
+alGetError
+alGetListenerf
+alGetListenerfv
+alGetSourcef
+alGetSourcei
+alGetString
+alIsExtensionPresent
+alIsSource
+alListener3f
+alListenerf
+alListenerfv
+alSource3f
+alSourcef
+alSourcei
+alSourcePlay
+alSourceQueueBuffers
+alSourceStop
+alSourceUnqueueBuffers
+__android_log_print
+__android_log_write
+android_set_abort_message@LIBC
+asctime@LIBC
+asin@LIBC
+asinf@LIBC
+atan@LIBC
+atan2@LIBC
+atan2f@LIBC
+atanf@LIBC
+atof@LIBC
+atoi@LIBC
+atol@LIBC
+atoll@LIBC
+bind@LIBC
+calloc@LIBC
+ceil@LIBC
+chdir@LIBC
+clearerr@LIBC
+clock@LIBC
+clock_gettime@LIBC
+close@LIBC
+closedir@LIBC
+closelog@LIBC
+connect@LIBC
+cos@LIBC
+cosf@LIBC
+cosh@LIBC
+ctime@LIBC
+__cxa_atexit@LIBC
+__cxa_finalize@LIBC
+__cxa_thread_atexit_impl@LIBC
+difftime@LIBC
+dladdr@LIBC
+dlclose@LIBC
+dlerror@LIBC
+dl_iterate_phdr@LIBC
+dlopen@LIBC
+dlsym@LIBC
+__emutls_get_address
+__errno@LIBC
+execvp@LIBC
+_exit@LIBC
+exp@LIBC
+exp2f@LIBC
+expf@LIBC
+fclose@LIBC
+fcntl@LIBC
+__FD_ISSET_chk@LIBC
+fdopen@LIBC
+__FD_SET_chk@LIBC
+feof@LIBC
+ferror@LIBC
+fflush@LIBC
+fgetc@LIBC
+fgets@LIBC
+fileno@LIBC
+floor@LIBC
+fmod@LIBC
+fmodf@LIBC
+fopen@LIBC
+fork@LIBC
+fprintf@LIBC
+fputc@LIBC
+fputs@LIBC
+fread@LIBC
+free@LIBC
+freeaddrinfo@LIBC
+frexp@LIBC
+frexpf@LIBC
+fscanf@LIBC
+fseek@LIBC
+fseeko@LIBC
+fstat@LIBC
+ftell@LIBC
+ftello@LIBC
+fwrite@LIBC
+__fwrite_chk@LIBC_N
+getaddrinfo@LIBC
+getauxval@LIBC
+getc@LIBC
+getcwd@LIBC
+getenv@LIBC
+gethostbyaddr@LIBC
+gethostbyname@LIBC
+gethostname@LIBC
+getpeername@LIBC
+getpid@LIBC
+getrusage@LIBC
+getsockname@LIBC
+getsockopt@LIBC
+gettid@LIBC
+gettimeofday@LIBC
+glActiveTexture
+glAttachShader
+glBindBuffer
+glBindSampler
+glBindTexture
+glBindVertexArray
+glBlendEquation
+glBlendEquationSeparate
+glBlendFuncSeparate
+glBufferData
+glBufferSubData
+glClear
+glClearColor
+glCompileShader
+glCreateProgram
+glCreateShader
+glDeleteBuffers
+glDeleteProgram
+glDeleteShader
+glDeleteTextures
+glDeleteVertexArrays
+glDetachShader
+glDisable
+glDrawElements
+glEnable
+glEnableVertexAttribArray
+glGenBuffers
+glGenTextures
+glGenVertexArrays
+glGetAttribLocation
+glGetIntegerv
+glGetProgramInfoLog
+glGetProgramiv
+glGetShaderInfoLog
+glGetShaderiv
+glGetString
+glGetUniformLocation
+glIsEnabled
+glIsProgram
+glLinkProgram
+glPixelStorei
+glScissor
+glShaderSource
+glTexImage2D
+glTexParameteri
+glTexSubImage2D
+glUniform1i
+glUniformMatrix4fv
+glUseProgram
+glVertexAttribPointer
+glViewport
+gmtime@LIBC
+gmtime_r@LIBC
+__gnu_strerror_r@LIBC
+inet_addr@LIBC
+inet_ntoa@LIBC
+ioctl@LIBC
+ldexp@LIBC
+ldexpf@LIBC
+link@LIBC
+listen@LIBC
+localtime@LIBC
+localtime_r@LIBC
+log@LIBC
+log10@LIBC
+logf@LIBC
+lseek@LIBC
+lstat@LIBC
+mallinfo@LIBC
+malloc@LIBC
+malloc_info@LIBC
+mallopt@LIBC_O
+memchr@LIBC
+memcmp@LIBC
+memcpy@LIBC
+__memcpy_chk@LIBC
+memmove@LIBC
+memset@LIBC
+__memset_chk@LIBC
+mkdir@LIBC
+mkstemp@LIBC
+mktime@LIBC
+mmap@LIBC
+modf@LIBC
+modff@LIBC
+mprotect@LIBC
+mremap@LIBC
+munmap@LIBC
+open@LIBC
+__open_2@LIBC
+opendir@LIBC
+openlog@LIBC
+open_memstream@LIBC
+pclose@LIBC
+poll@LIBC
+popen@LIBC
+posix_memalign@LIBC
+pow@LIBC
+powf@LIBC
+__pread_chk@LIBC
+printf@LIBC
+process_vm_readv@LIBC
+pthread_attr_destroy@LIBC
+pthread_attr_init@LIBC
+pthread_attr_setstacksize@LIBC
+pthread_cond_broadcast@LIBC
+pthread_cond_destroy@LIBC
+pthread_cond_init@LIBC
+pthread_cond_signal@LIBC
+pthread_cond_timedwait@LIBC
+pthread_cond_wait@LIBC
+pthread_create@LIBC
+pthread_equal@LIBC
+pthread_exit@LIBC
+pthread_join@LIBC
+pthread_key_create@LIBC
+pthread_mutex_destroy@LIBC
+pthread_mutex_init@LIBC
+pthread_mutex_lock@LIBC
+pthread_mutex_trylock@LIBC
+pthread_mutex_unlock@LIBC
+pthread_rwlock_rdlock@LIBC
+pthread_rwlock_unlock@LIBC
+pthread_rwlock_wrlock@LIBC
+pthread_self@LIBC
+pthread_setname_np@LIBC
+pthread_setspecific@LIBC
+ptrace@LIBC
+putchar@LIBC
+puts@LIBC
+qsort@LIBC
+raise@LIBC
+rand@LIBC
+read@LIBC
+__read_chk@LIBC
+readdir@LIBC
+__readlink_chk@LIBC
+realloc@LIBC
+realpath@LIBC
+recvfrom@LIBC
+__register_atfork@LIBC
+remainderf@LIBC
+remove@LIBC
+rename@LIBC
+rewind@LIBC
+rmdir@LIBC
+sched_setaffinity@LIBC
+sched_yield@LIBC
+SDL_CreateSystemCursor
+SDL_CreateWindow
+SDL_Delay
+SDL_DestroyWindow
+SDL_FlushEvent
+SDL_FlushEvents
+SDL_free
+SDL_FreeCursor
+SDL_FreeSurface
+SDL_GameControllerClose
+SDL_GameControllerFromInstanceID
+SDL_GameControllerOpen
+SDL_GameControllerRumble
+SDL_GameControllerRumbleTriggers
+SDL_GameControllerSetSensorEnabled
+SDL_GetBasePath
+SDL_GetClipboardText
+SDL_GetClosestDisplayMode
+SDL_GetCurrentDisplayMode
+SDL_GetDisplayBounds
+SDL_GetDisplayDPI
+SDL_GetDisplayMode
+SDL_GetDisplayName
+SDL_GetDisplayUsableBounds
+SDL_GetError
+SDL_GetHint
+SDL_GetKeyFromScancode
+SDL_GetKeyName
+SDL_GetModState
+SDL_GetMouseState
+SDL_GetNumDisplayModes
+SDL_GetNumVideoDisplays
+SDL_GetPerformanceCounter
+SDL_GetPerformanceFrequency
+SDL_GetPlatform
+SDL_GetPrefPath
+SDL_GetTicks
+SDL_GetWindowBordersSize
+SDL_GetWindowDisplayMode
+SDL_GetWindowFlags
+SDL_GetWindowFromID
+SDL_GetWindowID
+SDL_GetWindowPosition
+SDL_GetWindowSize
+SDL_GetWindowSurface
+SDL_GetWindowWMInfo
+SDL_GL_CreateContext
+SDL_GL_DeleteContext
+SDL_GL_ExtensionSupported
+SDL_GL_GetCurrentContext
+SDL_GL_GetDrawableSize
+SDL_GL_GetProcAddress
+SDL_GL_MakeCurrent
+SDL_GL_SetAttribute
+SDL_GL_SetSwapInterval
+SDL_GL_SwapWindow
+SDL_Has3DNow
+SDL_HasAltiVec
+SDL_HasARMSIMD
+SDL_HasAVX
+SDL_HasAVX2
+SDL_HasAVX512F
+SDL_HasClipboardText
+SDL_HasEvent
+SDL_HasLASX
+SDL_HasLSX
+SDL_HasMMX
+SDL_HasNEON
+SDL_HasRDTSC
+SDL_HasSSE
+SDL_HasSSE2
+SDL_HasSSE3
+SDL_HasSSE41
+SDL_HasSSE42
+SDL_Init
+SDL_IsGameController
+SDL_itoa
+SDL_LoadBMP_RW
+SDL_LogSetOutputFunction
+SDL_NumJoysticks
+SDL_PeepEvents
+SDL_PumpEvents
+SDL_PushEvent
+SDL_RestoreWindow
+SDL_RWFromFile
+SDL_SetAssertionHandler
+SDL_SetClipboardText
+SDL_SetCursor
+SDL_SetHint
+SDL_SetRelativeMouseMode
+SDL_SetTextInputRect
+SDL_SetWindowDisplayMode
+SDL_SetWindowGrab
+SDL_SetWindowHitTest
+SDL_SetWindowIcon
+SDL_SetWindowMinimumSize
+SDL_SetWindowOpacity
+SDL_ShowCursor
+SDL_ShowMessageBox
+SDL_ShowSimpleMessageBox
+SDL_ShowWindow
+SDL_StartTextInput
+SDL_StopTextInput
+SDL_strlcpy
+SDL_strlen
+SDL_strupr
+SDL_UpdateWindowSurface
+SDL_UpperBlit
+SDL_WarpMouseInWindow
+select@LIBC
+sendto@LIBC
+__sendto_chk@LIBC_O
+setitimer@LIBC
+setlocale@LIBC
+setpriority@LIBC
+setsockopt@LIBC
+setvbuf@LIBC
+__sF@LIBC
+shutdown@LIBC
+sigaction@LIBC
+sigaltstack@LIBC
+sigemptyset@LIBC
+sin@LIBC
+sincos@LIBC
+sincosf@LIBC
+sinf@LIBC
+sinh@LIBC
+snprintf@LIBC
+socket@LIBC
+sqrt@LIBC
+srand@LIBC
+sscanf@LIBC
+__stack_chk_fail@LIBC
+stat@LIBC
+statvfs@LIBC
+stderr@LIBC
+stdin@LIBC
+stdout@LIBC
+strcasecmp@LIBC
+strcat@LIBC
+__strcat_chk@LIBC
+strchr@LIBC
+__strchr_chk@LIBC
+strcmp@LIBC
+strcpy@LIBC
+__strcpy_chk@LIBC
+strcspn@LIBC
+strerror@LIBC
+strftime@LIBC
+strlen@LIBC
+__strlen_chk@LIBC
+strncasecmp@LIBC
+strncmp@LIBC
+strncpy@LIBC
+__strncpy_chk@LIBC
+__strncpy_chk2@LIBC
+strnlen@LIBC
+strpbrk@LIBC
+strrchr@LIBC
+__strrchr_chk@LIBC
+strsignal@LIBC
+strspn@LIBC
+strstr@LIBC
+strtok@LIBC
+strtoul@LIBC
+strtoull@LIBC
+symlink@LIBC
+syscall@LIBC
+sysconf@LIBC
+sysinfo@LIBC
+syslog@LIBC
+system@LIBC
+__system_property_get@LIBC
+tan@LIBC
+tanf@LIBC
+tanh@LIBC
+time@LIBC
+tmpfile@LIBC
+trunc@LIBC
+ungetc@LIBC
+unlink@LIBC
+usleep@LIBC
+utime@LIBC
+utimensat@LIBC
+vasprintf@LIBC
+vfprintf@LIBC
+vsnprintf@LIBC
+__vsnprintf_chk@LIBC
+vsprintf@LIBC
+__vsprintf_chk@LIBC
+waitpid@LIBC
+wcscpy@LIBC
+wcslen@LIBC
+wmemchr@LIBC
+write@LIBC
+__write_chk@LIBC_N
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::rfind(char, unsigned long) const
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::compare(unsigned long, unsigned long, char const*) const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_unshift(mbstate_t&, char*, char*, char*&) const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_encoding() const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_max_length() const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_always_noconv() const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_in(mbstate_t&, char const*, char const*, char const*&, wchar_t*, wchar_t*, wchar_t*&) const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_out(mbstate_t&, wchar_t const*, wchar_t const*, wchar_t const*&, char*, char*, char*&) const
+std::__ndk1::__codecvt_utf8<wchar_t>::do_length(mbstate_t&, char const*, char const*, unsigned long) const
+std::__ndk1::__shared_weak_count::__get_deleter(std::type_info const&) const
+std::__ndk1::__match_any_but_newline<char>::__exec(std::__ndk1::__state<char>&) const
+std::__ndk1::locale::name() const
+std::__ndk1::locale::use_facet(std::__ndk1::locale::id&) const
+std::__ndk1::ios_base::getloc() const
+std::logic_error::logic_error(char const*)
+std::exception_ptr::exception_ptr(std::exception_ptr const&)
+std::exception_ptr::~exception_ptr()
+std::runtime_error::runtime_error(char const*)
+std::runtime_error::runtime_error(char const*)
+std::__ndk1::__call_once(unsigned long volatile&, void*, void (*)(void*))
+std::__ndk1::regex_error::regex_error(std::__ndk1::regex_constants::error_type)
+std::__ndk1::regex_error::~regex_error()
+std::__ndk1::bad_weak_ptr::~bad_weak_ptr()
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::erase(unsigned long, unsigned long)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(char const*)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(char const*, unsigned long)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::assign(char const*)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(unsigned long, char const*)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::resize(unsigned long, char)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::replace(unsigned long, unsigned long, char const*, unsigned long)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__grow_by(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::push_back(char)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::operator=(char)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::operator=(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::~basic_string()
+std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::append(wchar_t const*, unsigned long)
+std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::resize(unsigned long, wchar_t)
+std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__grow_by(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)
+std::__ndk1::__next_prime(unsigned long)
+std::__ndk1::basic_filebuf<char, std::__ndk1::char_traits<char> >::basic_filebuf()
+std::__ndk1::basic_filebuf<char, std::__ndk1::char_traits<char> >::~basic_filebuf()
+std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >::sentry::sentry(std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >&, bool)
+std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >::~basic_istream()
+std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >::~basic_istream()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::put(char)
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::flush()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::sentry::sentry(std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >&)
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::sentry::~sentry()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::~basic_ostream()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::~basic_ostream()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::~basic_ostream()
+std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::operator<<(float)
+std::__ndk1::random_device::random_device(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+std::__ndk1::random_device::operator()()
+std::__ndk1::random_device::~random_device()
+std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+std::__ndk1::basic_ofstream<char, std::__ndk1::char_traits<char> >::open(char const*, unsigned int)
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::sync()
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::imbue(std::__ndk1::locale const&)
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::uflow()
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::setbuf(char*, long)
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::xsgetn(char*, long)
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::xsputn(char const*, long)
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::showmanyc()
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::basic_streambuf()
+std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >::~basic_streambuf()
+std::__ndk1::__get_classname(char const*, bool)
+std::__ndk1::recursive_mutex::lock()
+std::__ndk1::recursive_mutex::unlock()
+std::__ndk1::recursive_mutex::try_lock()
+std::__ndk1::recursive_mutex::recursive_mutex()
+std::__ndk1::recursive_mutex::~recursive_mutex()
+std::__ndk1::__thread_struct::__thread_struct()
+std::__ndk1::__thread_struct::~__thread_struct()
+std::__ndk1::condition_variable::notify_all()
+std::__ndk1::condition_variable::notify_one()
+std::__ndk1::condition_variable::__do_timed_wait(std::__ndk1::unique_lock<std::__ndk1::mutex>&, std::__ndk1::chrono::time_point<std::__ndk1::chrono::system_clock, std::__ndk1::chrono::duration<long long, std::__ndk1::ratio<1l, 1000000000l> > >)
+std::__ndk1::condition_variable::wait(std::__ndk1::unique_lock<std::__ndk1::mutex>&)
+std::__ndk1::condition_variable::~condition_variable()
+std::__ndk1::__shared_weak_count::__release_weak()
+std::__ndk1::__shared_weak_count::lock()
+std::__ndk1::__shared_weak_count::~__shared_weak_count()
+std::__ndk1::__thread_local_data()
+std::__ndk1::__get_collation_name(char const*)
+std::__ndk1::__throw_system_error(int, char const*)
+std::__ndk1::cerr
+std::__ndk1::ctype<char>::id
+std::__ndk1::mutex::lock()
+std::__ndk1::mutex::unlock()
+std::__ndk1::mutex::~mutex()
+std::__ndk1::chrono::steady_clock::now()
+std::__ndk1::chrono::system_clock::now()
+std::__ndk1::chrono::system_clock::to_time_t(std::__ndk1::chrono::time_point<std::__ndk1::chrono::system_clock, std::__ndk1::chrono::duration<long long, std::__ndk1::ratio<1l, 1000000l> > > const&)
+std::__ndk1::locale::facet::__on_zero_shared()
+std::__ndk1::locale::locale(char const*)
+std::__ndk1::locale::locale(std::__ndk1::locale const&)
+std::__ndk1::locale::locale()
+std::__ndk1::locale::~locale()
+void std::__ndk1::__sort<std::__ndk1::__less<float, float>&, float*>(float*, float*, std::__ndk1::__less<float, float>&)
+void std::__ndk1::__sort<std::__ndk1::__less<int, int>&, int*>(int*, int*, std::__ndk1::__less<int, int>&)
+void std::__ndk1::__sort<std::__ndk1::__less<unsigned int, unsigned int>&, unsigned int*>(unsigned int*, unsigned int*, std::__ndk1::__less<unsigned int, unsigned int>&)
+void std::__ndk1::__sort<std::__ndk1::__less<unsigned short, unsigned short>&, unsigned short*>(unsigned short*, unsigned short*, std::__ndk1::__less<unsigned short, unsigned short>&)
+std::__ndk1::thread::hardware_concurrency()
+std::__ndk1::thread::join()
+std::__ndk1::thread::detach()
+std::__ndk1::thread::~thread()
+std::__ndk1::codecvt<wchar_t, char, mbstate_t>::codecvt(unsigned long)
+std::__ndk1::codecvt<wchar_t, char, mbstate_t>::~codecvt()
+std::__ndk1::collate<char>::id
+std::__ndk1::ios_base::__set_badbit_and_consider_rethrow()
+std::__ndk1::ios_base::init(void*)
+std::__ndk1::ios_base::clear(unsigned int)
+std::__ndk1::basic_ios<char, std::__ndk1::char_traits<char> >::~basic_ios()
+std::__ndk1::to_string(int)
+std::__ndk1::to_string(unsigned int)
+std::__ndk1::to_string(unsigned long)
+std::current_exception()
+std::rethrow_exception(std::exception_ptr)
+std::nothrow
+non-virtual thunk to std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+non-virtual thunk to std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+typeinfo for std::__ndk1::regex_error
+typeinfo for std::__ndk1::bad_weak_ptr
+typeinfo for std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >
+typeinfo for std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >
+typeinfo for std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >
+typeinfo for std::__ndk1::__codecvt_utf8<wchar_t>
+typeinfo for std::__ndk1::basic_streambuf<char, std::__ndk1::char_traits<char> >
+typeinfo for std::__ndk1::__shared_weak_count
+VTT for std::__ndk1::basic_ofstream<char, std::__ndk1::char_traits<char> >
+VTT for std::__ndk1::basic_stringstream<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >
+virtual thunk to std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >::~basic_istream()
+virtual thunk to std::__ndk1::basic_istream<char, std::__ndk1::char_traits<char> >::~basic_istream()
+virtual thunk to std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::~basic_ostream()
+virtual thunk to std::__ndk1::basic_ostream<char, std::__ndk1::char_traits<char> >::~basic_ostream()
+virtual thunk to std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+virtual thunk to std::__ndk1::basic_iostream<char, std::__ndk1::char_traits<char> >::~basic_iostream()
+vtable for std::__ndk1::bad_weak_ptr
+vtable for std::__ndk1::basic_ofstream<char, std::__ndk1::char_traits<char> >
+vtable for std::__ndk1::basic_stringbuf<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >
+vtable for std::__ndk1::basic_stringstream<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >

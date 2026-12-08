@@ -1,0 +1,9 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+
+float4 _main(v2p I)
+{
+	float	on	= I.tc0.x < m_actor_params.z ? 1.0 : 0.0;
+	return	float4(m_actor_params.z < 0.5 ? on : 0.0, m_actor_params.z > 0.25 ? on : 0.0, 0.0, on);
+}

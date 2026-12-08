@@ -1,0 +1,7 @@
+Call of Chernobyl: TeamEPIC, stable 1.4.22.
+https://www.moddb.com/mods/call-of-chernobyl
+Base: Call_of_Chernobyl_1_4_12.7z, MD5 9cb1baea965eaa77937102e2f981c8a6
+Final patch: 1.4.22_patch.1.zip, MD5 935a14bf895fe7b24f2b8f020d239828
+OpenXRay sound_theme.script compatibility patch:
+https://github.com/user-attachments/files/19356418/gamedata.zip
+Linked by https://github.com/OpenXRay/xray-16/wiki/[EN]-How-to-install-and-play

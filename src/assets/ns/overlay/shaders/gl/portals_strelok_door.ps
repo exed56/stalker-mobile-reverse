@@ -1,0 +1,140 @@
+// «Народная солянка»: portals_strelok_door.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#include "portals_visual_common.h"
+
+uniform float4 portals_strelok_fx; // x: open progress, y: enabled
+
+
+float portals_strelok_noise(float2 value)
+{
+    return frac(sin(dot(value, float2(12.9898, 78.233))) * 43758.5453);
+}
+
+float portals_strelok_rounded_box(float2 p, float2 half_size, float radius)
+{
+    float2 q = abs(p) - half_size + radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+float2 portals_strelok_pda_distortion(float2 uv, float strength)
+{
+    float narrow = frac(timers.z * 7.0);
+    float narrow_gate = step(narrow - 0.020, uv.y)
+        * (1.0 - step(narrow + 0.004, uv.y));
+    uv.x += sin((uv.y - narrow) * 510.0 + timers.x * 5.0)
+        * 0.020 * narrow_gate * strength;
+
+    float wide = frac(timers.z * 1.65) * 1.55 - 0.25;
+    float wide_radius = 0.115;
+    float wide_shape = saturate(1.0 - abs(uv.y - wide) / wide_radius);
+    uv.x += sin(uv.y * 48.0 - timers.x * 8.0)
+        * 0.026 * wide_shape * wide_shape * strength;
+
+    float row = floor(uv.y * 90.0);
+    float row_noise = portals_strelok_noise(float2(row, floor(timers.x * 13.0))) - 0.5;
+    float row_gate = step(0.68, portals_strelok_noise(float2(row * 0.37, floor(timers.x * 4.0))));
+    uv.x += row_noise * row_gate * 0.018 * strength;
+
+    uv += float2(
+        sin(uv.y * 76.0 + timers.x * 3.7),
+        cos(uv.x * 63.0 - timers.x * 2.9)
+    ) * 0.0028 * strength;
+    return uv;
+}
+
+portals_out portals_main(portals_v2p I, bool is_front_face)
+{
+    portals_out O;
+    ns_clip(is_front_face ? 1.0 : -1.0);
+
+    float progress = saturate(portals_strelok_fx.x);
+    float enabled = saturate(portals_strelok_fx.y);
+    float eased = progress * progress * (3.0 - 2.0 * progress);
+    float pulse = 0.5 + 0.5 * sin(timers.x * 5.5);
+
+    // The PE quad itself is 1.92 x 3.36 m (height:width = 1.75:1).
+    // Growing both local axes by the same fraction opens it from one point.
+    float2 local = I.tc0 * 2.0 - 1.0;
+    float edge_wobble = sin(local.y * 19.0 + timers.x * 3.1)
+        * sin(local.x * 23.0 - timers.x * 2.3) * 0.010 * eased;
+    float2 opened_half_size = lerp(float2(0.012, 0.012), float2(0.965, 0.965), eased);
+    float outer_distance = portals_strelok_rounded_box(
+        local,
+        opened_half_size + edge_wobble,
+        lerp(0.006, 0.105, eased)
+    );
+    float outer_mask = (1.0 - smoothstep(-0.012, 0.012, outer_distance)) * enabled;
+
+    float frame_width = lerp(0.010, 0.055, eased);
+    float2 inner_half_size = max(
+        opened_half_size - frame_width,
+        float2(0.004, 0.004)
+    );
+    float inner_distance = portals_strelok_rounded_box(
+        local,
+        inner_half_size,
+        lerp(0.003, 0.072, eased)
+    );
+    float inner_mask = (1.0 - smoothstep(-0.010, 0.010, inner_distance))
+        * outer_mask;
+    float frame_mask = saturate(outer_mask - inner_mask);
+
+    float2 image_uv = I.tc0;
+    image_uv = portals_strelok_pda_distortion(image_uv, 0.85 + 0.15 * pulse);
+
+    // exit_as.dds is 800x480. Centre-crop it to the 1.92x3.36 door without
+    // stretching: visible source width = 480 / 1.75 = 274.286 pixels.
+    const float crop_scale_x = 0.34285715;
+    const float crop_min_x = 0.32857143;
+    image_uv.x = crop_min_x + image_uv.x * crop_scale_x;
+    image_uv = clamp(
+        image_uv,
+        float2(crop_min_x + 0.001, 0.002),
+        float2(crop_min_x + crop_scale_x - 0.001, 0.998)
+    );
+
+    float local_radius = saturate(length(local) * 0.72);
+    float chroma = (0.0035 + 0.0045 * local_radius) * eased;
+    float2 chroma_offset = float2(chroma * crop_scale_x, 0.0);
+    float red = tex2D(s_base, image_uv + chroma_offset).r;
+    float2 green_blue = tex2D(s_base, image_uv).gb;
+    float blue = tex2D(s_base, image_uv - chroma_offset).b;
+    float3 image_color = float3(red, green_blue.x, blue) * I.c.rgb;
+
+    float scanline = 0.93 + 0.07 * sin(I.tc0.y * 480.0 * 3.14159265);
+    float grain = portals_strelok_noise(
+        floor(I.tc0 * float2(220.0, 310.0)) + floor(timers.x * 24.0)
+    ) - 0.5;
+    image_color *= scanline;
+    image_color += grain * 0.10 * eased;
+    image_color *= lerp(0.62, 1.0, eased);
+
+    float edge_glow = 1.0 - smoothstep(0.0, 0.105, abs(outer_distance));
+    float3 frame_color = lerp(
+        float3(0.03, 0.72, 0.13),
+        float3(0.32, 1.65, 0.46),
+        pulse
+    );
+    float3 color = image_color * inner_mask;
+    color += frame_color * frame_mask * (1.25 + 0.75 * pulse);
+    color += float3(0.02, 0.48, 0.09) * edge_glow * 0.42 * eased;
+
+    float alpha = I.c.a * outer_mask;
+    float4 result = float4(color, alpha);
+
+ns_clip(result.a - (0.01 / 255.0));
+    result.a *= I.fog * I.fog;
+    O.main = result;
+
+    if (result.a > 0.2)
+        O.additional = float4(
+            0.0,
+            dot(result.rgb, float3(0.3333, 0.3333, 0.3333)),
+            0.0,
+            1.0
+        );
+    else
+        O.additional = float4(0.0, 0.0, 0.0, 0.0);
+
+    return O;
+}

@@ -1,0 +1,4150 @@
+[
+ {
+  "id": "anomaly_dependencies",
+  "title": "Anomaly Dependencies (Trader Auto Inject, Workshop Autoinject и др.)",
+  "author": "artifax (ahuyn), HarukaSai",
+  "source": "https://github.com/ahuyn/anomaly-dependencies",
+  "download": "https://github.com/ahuyn/anomaly-dependencies/archive/7a657641ce9d305bac7f4531f969487cb350ca98.zip",
+  "version": "коммит 7a65764 от 09.03.2024",
+  "size_mb": 0.1,
+  "category": "Библиотеки",
+  "tagline": "Общие библиотеки-«внедрялки», на которых держатся десятки модов: торговцы, верстак, энциклопедия, снаряжение НПС",
+  "description": [
+   "Сборник небольших служебных сценариев, которые другие моды используют, чтобы ничего не переписывать в файлах базовой игры. Самый известный из них — Trader Auto Inject: он даёт модам безопасный способ добавлять товары торговцам и сообщает о каждом пополнении их запасов отдельным событием.",
+   "Кроме него внутри: внедрение рецептов в верстак, статей в энциклопедию КПК, снаряжения НПС через отдельные списки, деталей оружия, своих правил ремонта, а также мелкие заплатки для тайника-рюкзака и быстрого снятия предметов.",
+   "Сам по себе ничего в игре не меняет — это фундамент. Ставить стоит, если мод из каталога требует его в зависимостях; лишним он не будет."
+  ],
+  "features": [
+   [
+    "Trader Auto Inject",
+    "моды добавляют товары торговцам без замены их списков"
+   ],
+   [
+    "Событие пополнения",
+    "событие trader_on_restock, на которое подписываются моды торговли"
+   ],
+   [
+    "Верстак и энциклопедия",
+    "внедрение рецептов и статей КПК из любых модов"
+   ],
+   [
+    "Снаряжение НПС",
+    "добавление оружия и брони в списки снаряжения через свои файлы"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Дерево: 11 папок-модулей, в каждой своя gamedata (trader_autoinject, workshop_autoinject, encyclopedia, npc_loadout_autoinject, parts_inject, repair_custom, inv_upgrades, backpack_stash, larp, quick_release, speed); ставить содержимое всех gamedata. Файлы базы не заменяются. 11 сценариев сверены со справочником: вызовов движка вне справочника нет, событие trader_on_restock объявлено самим модулем (AddScriptCallback), остальное — подмена методов классов базы (ui_workshop, item_recipe, ui_pda_encyclopedia_tab), которые есть в 1.5.3. parts_inject требует DLTX — у нас есть.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "install_dirs": [
+   "trader_autoinject",
+   "workshop_autoinject",
+   "encyclopedia",
+   "npc_loadout_autoinject",
+   "parts_inject",
+   "repair_custom",
+   "inv_upgrades",
+   "backpack_stash",
+   "quick_release"
+  ],
+  "image_prompt": "Cinematic shot of a cluttered stalker trader's bunker counter in the Chernobyl Zone, crates of ammo and canned food being restocked by lamplight, dusty Soviet shelves, warm tungsten light, moody atmosphere, no text"
+ },
+ {
+  "id": "mcm",
+  "title": "Anomaly Mod Configuration Menu (MCM)",
+  "author": "RavenAscendant, Tronex, Dph-Hcl и сообщество RAX-Anomaly",
+  "source": "https://github.com/RAX-Anomaly/Anomaly-Mod-Configuration-Menu",
+  "download": "https://github.com/RAX-Anomaly/Anomaly-Mod-Configuration-Menu/archive/0e0484ba9636336abee8e89a79c2daece5249689.zip",
+  "version": "коммит 0e0484b от 30.08.2025",
+  "size_mb": 1.4,
+  "category": "Библиотеки",
+  "tagline": "Общее меню настроек для модов — без него не настраивается половина каталога",
+  "description": [
+   "MCM добавляет пункт «Настройки модов» (ModOptions) в главное меню и меню паузы. В нём появятся установленные моды, у которых есть свой раздел настроек.",
+   "Это фактически стандарт сообщества «Аномалии»: на MCM опираются десятки модов этого каталога (сортировка, экономика, автозавершение заданий, сохранения у костра и др.). Настройки хранятся в отдельном файле и могут сохраняться для каждого сохранения отдельно.",
+   "Мод небольшой и состоит только из сценариев Lua, xml интерфейса, текстов и пары текстур, поэтому ставится одним из первых."
+  ],
+  "features": [
+   [
+    "Единое меню",
+    "Раздел «Настройки модов» в главном меню и паузе"
+   ],
+   [
+    "Все виды настроек",
+    "Флажки, поля ввода, ползунки, списки, переключатели"
+   ],
+   [
+    "Клавиши",
+    "Назначение клавиш с двойным и долгим нажатием и модификаторами"
+   ],
+   [
+    "Настройки на сохранение",
+    "Можно хранить параметры отдельно для каждого прохождения"
+   ],
+   [
+    "Русский перевод",
+    "Тексты меню на русском (modxml_mcm_rus)"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Заменяет базовый ui_main_menu.script — сверил: наш файл в anomaly-data совпадает с базовой 1.5.3, а у версии MCM есть все 29 базовых функций плюс своя. Ложные срабатывания сверщика — только классы окон (UIHint, UISaveDialog) и методы файлов Lua (read/write).",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Close-up of a battered military field PDA lying on a wooden table in an abandoned Chernobyl zone bunker, screen glowing with settings sliders and toggles, warm lamp light, dust in the air, cinematic, S.T.A.L.K.E.R. atmosphere"
+ },
+ {
+  "id": "ammo_crate",
+  "title": "Ammo Crate",
+  "author": "NLTP_ASHES (по идее DerChrom)",
+  "source": "https://github.com/nltp-ashes/Ammo-Crate",
+  "download": "https://github.com/nltp-ashes/Ammo-Crate/archive/5eb6a05d6b4be700c6a2acd83091e25fc49a8d40.zip",
+  "version": "1.2.0 (коммит 5eb6a05)",
+  "size_mb": 0.9,
+  "category": "Геймплей",
+  "tagline": "Ящик для патронов — порядок в рюкзаке и на базе",
+  "description": [
+   "Новый предмет — патронный ящик. В него складываются патроны (и магазины Mags Redux, если стоит), ящик можно поставить на базе или носить, освобождая инвентарь от десятков пачек.",
+   "Написан заново вместо глючного старого Ammo Box. Для удаления есть опция в MCM, которая вернёт содержимое ящиков."
+  ],
+  "features": [
+   [
+    "Хранение патронов",
+    "Отдельный предмет-контейнер"
+   ],
+   [
+    "Своя модель",
+    "Модель ящика .ogf и иконка"
+   ],
+   [
+    "Продаётся у торговцев",
+    "Через trader_autoinject"
+   ],
+   [
+    "Безопасное удаление",
+    "Опция в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 6 сценариев. Вызов alife():iterate_object (метода нет в нашем движке) защищён проверкой «if alife().iterate_object ~= nil» — у нас ветка просто пропускается.",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "CC BY-NC-SA 4.0",
+  "image_prompt": "A green military ammunition crate full of cartridge boxes on the floor of a stalker hideout, rifles on a rack, lamp light through dusty air, cinematic S.T.A.L.K.E.R. style"
+ },
+ {
+  "id": "arti_compilation",
+  "title": "Anomaly Compilation (Ammo Maker, Streamlined Upgrades и др.)",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-compilation",
+  "download": "https://github.com/ahuyn/anomaly-compilation/releases/download/latest/anomaly-compilation.2022.12.16.zip",
+  "version": "2022.12.16",
+  "size_mb": 0.3,
+  "category": "Геймплей",
+  "tagline": "Сборник малых модов арти: крафт патронов, простые улучшения, дистанционные мины",
+  "description": [
+   "Архив с несколькими независимыми модами-вариантами, каждый в своей папке: Ammo Maker — разборка и сборка патронов из компонентов; Streamlined Upgrades — вместо десятков наборов улучшений шесть понятных типов; Remote IED — радиоподрыв самодельных мин и их обезвреживание; Outfit Drop Chance — настраиваемый шанс выпадения брони и шлемов с убитых; Item Saves — предметы для сохранения игры; Toolkit Workshop — меню крафта из набора инструментов.",
+   "Можно ставить любые части по отдельности. Streamlined Upgrades по словам автора может пересекаться с модами, меняющими задания-поиски (fetch)."
+  ],
+  "features": [
+   [
+    "Ammo Maker",
+    "Крафт патронов четырёх общих типов из гильз, пороха и пуль"
+   ],
+   [
+    "Streamlined Upgrades",
+    "Шесть типов наборов улучшений вместо россыпи"
+   ],
+   [
+    "Remote IED",
+    "Мины с радиовзрывателем"
+   ],
+   [
+    "Outfit Drop Chance",
+    "Шанс выпадения брони через MCM"
+   ],
+   [
+    "Toolkit Workshop",
+    "Крафт прямо из набора инструментов"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Проверены все 11 сценариев всех вариантов. Нужные зависимости (workshop_autoinject, trader_autoinject, custom_functor_autoinject) кладутся в папки вариантов при сборке выпуска — видно в сборочном сценарии.",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "не указана",
+  "image_prompt": "A stalker's cluttered workbench in an abandoned garage: disassembled cartridges, gunpowder, primers, a homemade IED with a radio detonator, harsh work lamp, cinematic S.T.A.L.K.E.R. style"
+ },
+ {
+  "id": "faction_economy",
+  "title": "Anomaly Faction Economy",
+  "author": "HarukaSai (репозиторий ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-faction-economy",
+  "download": "https://github.com/ahuyn/anomaly-faction-economy/archive/396782f15192bd558ed93c2d1e6a0c2cd2034836.zip",
+  "version": "1.3 (коммит 396782f)",
+  "size_mb": 0.03,
+  "category": "Геймплей",
+  "tagline": "Цены зависят от отношений, репутации и того, насколько далеко на север",
+  "description": [
+   "Торговцы дают скидки в зависимости от отношений вашей группировки с их группировкой и вашей репутации. Чем севернее локация, тем выше дефицит и цены.",
+   "Чужие группировки продают серьёзное снаряжение только после набранной с ними репутации, а торговец своей группировки с шансом выставляет больше товара. Патроны в продаже подбираются под оружие на прилавке. Всё настраивается в MCM."
+  ],
+  "features": [
+   [
+    "Скидки по отношениям",
+    "Друзьям дешевле, недругам дороже"
+   ],
+   [
+    "Северная наценка",
+    "Цены растут к центру Зоны"
+   ],
+   [
+    "Доступ по репутации",
+    "Снаряжение чужих группировок не сразу"
+   ],
+   [
+    "Патроны под оружие",
+    "Ассортимент патронов следует за стволами"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 5 сценариев, свой trader_autoinject.script (общий файл с другими модами арти — при совпадении ставить более новую версию). Цены считаются подменой базовой utils_item.get_item_cost и функций trade_manager, которые есть в 1.5.3.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A Duty quartermaster in a fortified bar counting rubles, price list chalked on a board, stalkers waiting in line, warm interior light, cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "arti_barter",
+  "title": "Anomaly NPC Bartering",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-barter",
+  "download": "https://github.com/ahuyn/anomaly-barter/releases/download/latest/anomaly-barter.2024.09.16.zip",
+  "version": "2024.09.16",
+  "size_mb": 0.07,
+  "category": "Геймплей",
+  "tagline": "Обмен вещами с торговцами: снаряжение за снаряжение, а не за рубли",
+  "description": [
+   "Добавляет в окно торговли кнопку «Бартер». Торговцы предлагают сделки «отдай вот это — получи вот то»: например, исправный костюм и пару аптечек за редкую броню. Часть сделок разовые, часть обновляется вместе с ассортиментом торговца.",
+   "Набор сделок по умолчанию лежит отдельной папкой default_barters, его легко дополнять своими ltx-файлами. Требования к состоянию отдаваемых вещей задаются в MCM."
+  ],
+  "features": [
+   [
+    "Кнопка «Бартер»",
+    "Прямо в окне торговли"
+   ],
+   [
+    "Разовые и обновляемые сделки",
+    "Часть привязана к сохранению, часть к пополнению товара"
+   ],
+   [
+    "Набор сделок",
+    "Готовые обмены для многих торговцев"
+   ],
+   [
+    "Расширяемость",
+    "Свои сделки через configs/barter"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Событие trader_on_restock создаёт вложенный в архив выпуска trader_autoinject.script (AddScriptCallback), сверено по сборочному сценарию выпуска. Архив содержит gamedata и вариант default_barters — их нужно ставить вместе.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A grizzled Zone trader behind a makeshift counter in a bunker, exchanging a worn armored suit for medkits and ammo with a stalker, lamp light, smoke, cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "autocomplete_tasks",
+  "title": "Autocomplete Tasks",
+  "author": "Tosox (по мотивам AeneasH)",
+  "source": "https://github.com/Tosox/Autocomplete-Tasks",
+  "download": "https://github.com/Tosox/Autocomplete-Tasks/archive/f409ac9fc1806ce0b26b7d12ca601065edf2235c.zip",
+  "version": "коммит f409ac9 от 07.10.2025",
+  "size_mb": 5.5,
+  "category": "Геймплей",
+  "tagline": "Задание засчитывается сразу, без возврата к заказчику",
+  "description": [
+   "Задания на устранение, охоту на мутантов, штурм и ряд других завершаются автоматически, как только условие выполнено — награда приходит без похода через полкарты.",
+   "Работает и с заданиями из других модов. Белый и чёрный список заданий задаётся в MCM."
+  ],
+  "features": [
+   [
+    "Автозавершение",
+    "Награда сразу после выполнения"
+   ],
+   [
+    "Своды заданий",
+    "Охота, устранение, штурм и др."
+   ],
+   [
+    "Списки",
+    "Белый и чёрный список по ID задания"
+   ],
+   [
+    "Совместимость",
+    "Задания сторонних модов"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария, базовые файлы не заменяет. Архив ветки весит ~5 МБ из-за картинок описания, игровая часть мала.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "A stalker standing over a defeated pack of blind dogs as his PDA beeps with a completed contract notification, ruined farm at sunset, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "task_givers_demise",
+  "title": "Dynamic Task Givers Demise",
+  "author": "simonwdev (по идее Banjaji)",
+  "source": "https://github.com/simonwdev/gamma-dynamic-task-givers-demise",
+  "download": "https://github.com/simonwdev/gamma-dynamic-task-givers-demise/releases/download/v0.1.0/dynamic-task-givers-demise-v0.1.0.zip",
+  "version": "0.1.0",
+  "size_mb": 0.02,
+  "category": "Геймплей",
+  "tagline": "Смерть заказчика больше не бьёт по вашей репутации",
+  "description": [
+   "Если заказчик случайного задания погиб без вашего участия, задание отменяется, а не проваливается — репутация у его группировки не падает. Остальные последствия (сброс тайников и т.д.) срабатывают как обычно.",
+   "Работает динамически для любых заданий, включая моды. Самостоятельный отказ от задания по-прежнему стоит репутации."
+  ],
+  "features": [
+   [
+    "Без штрафа",
+    "Гибель заказчика = отмена"
+   ],
+   [
+    "Для любых заданий",
+    "Без списков вручную"
+   ],
+   [
+    "Ничего не пишет в сохранение",
+    "Можно ставить и снимать в любой момент"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Один сценарий, подменяет task_manager.CRandomTask.task_fail (есть в базовой 1.5.3). Несмотря на «gamma» в названии, зависимостей от сборки нет — проверил код.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "AGPL-3.0",
+  "image_prompt": "A stalker kneeling beside the body of a dead quest giver in a ruined village, PDA showing a cancelled task, rain, somber cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "food_poisoning",
+  "title": "Food Poisoning",
+  "author": "arti (ahuyn), HarukaSai",
+  "source": "https://github.com/ahuyn/anomaly-food-poisoning",
+  "download": "https://github.com/ahuyn/anomaly-food-poisoning/releases/download/latest/anomaly-food-poisoning.2022.07.26.zip",
+  "version": "2022.07.26",
+  "size_mb": 0.09,
+  "category": "Геймплей",
+  "tagline": "Отравление едой: мутантье мясо кормит, но мутирует желудок",
+  "description": [
+   "Вводит шкалу отравления от 0 до 1000. Приготовленное мясо мутантов теперь почти не радиоактивно, но отравляет; чистые консервы дороже и слабее. Чем выше отравление — тем сильнее жажда, урон и искажения картинки, на высоких стадиях снижается скорость.",
+   "Добавлены отвары из частей мутантов и лекарства от отравления. Есть два варианта правки еды: обычный и под DLTX."
+  ],
+  "features": [
+   [
+    "Шкала отравления",
+    "Пять стадий с нарастающими эффектами"
+   ],
+   [
+    "Перебалансировка еды",
+    "Мясо мутантов выгоднее, консервы дороже"
+   ],
+   [
+    "Новые лекарства",
+    "Средства от отравления и отвары"
+   ],
+   [
+    "Индикатор",
+    "Отдельная полоска токсинов"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [
+   "thirst_hunger_sleep_palmic"
+  ],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Заменяет базовый actor_status_thirst.script — сверил: все базовые функции 1.5.3 в его версии есть (12 из 12, плюс свои), а наш файл не отличается от базы. Вариант правки еды выбирать DLTX.",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "не указана",
+  "image_prompt": "A stalker sitting by a campfire at night roasting mutant meat on a stick, looking queasy, abandoned village houses behind, embers, cinematic S.T.A.L.K.E.R. atmosphere"
+ },
+ {
+  "id": "toggle_auto_run",
+  "title": "ITsPorkys Toggle Auto Run",
+  "author": "ITsPorky",
+  "source": "https://github.com/ITsPorky/ITsPorkys_ToggleAutoRun",
+  "download": "https://github.com/ITsPorky/ITsPorkys_ToggleAutoRun/archive/04ec9bdb33e5d80abf1f79d2f385f53ff637bb7e.zip",
+  "version": "1.0.0",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Автобег и автоспринт по одной клавише",
+  "description": [
+   "Добавляет переключатель автобега: одно нажатие — герой бежит сам, двойное — автоспринт. Удобно на длинных переходах между локациями.",
+   "Клавиши и режимы назначаются в MCM. На телефоне особенно полезно — не нужно держать стик."
+  ],
+  "features": [
+   [
+    "Автобег",
+    "Одиночное нажатие"
+   ],
+   [
+    "Автоспринт",
+    "Двойное нажатие"
+   ],
+   [
+    "Настройка",
+    "Клавиши в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Два сценария, движение через level.hold_action — есть в нашем движке. Клавишу нужно вынести на экранную кнопку.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A stalker running along an empty overgrown highway through the Zone toward distant ruins, long shadows at sunrise, sense of motion, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "keep_stash",
+  "title": "KeepStash",
+  "author": "Ishmaeel",
+  "source": "https://github.com/Ishmaeel/keep-stash",
+  "download": "https://github.com/Ishmaeel/keep-stash/archive/142248926d7ff147b363176f7cfd7192dece7dd1.zip",
+  "version": "1.1 (коммит 1422489)",
+  "size_mb": 2.2,
+  "category": "Геймплей",
+  "tagline": "Личный тайник-рюкзак не исчезает, когда его опустошили",
+  "description": [
+   "В базовой игре рюкзак-тайник пропадает с земли, если забрать из него всё. С модом пустой личный тайник остаётся на месте — можно устроить постоянную базу.",
+   "Чтобы забрать рюкзак, достаточно опустошить его с зажатым Ctrl, или отключить защиту в MCM."
+  ],
+  "features": [
+   [
+    "Постоянные тайники",
+    "Пустой рюкзак остаётся"
+   ],
+   [
+    "Забрать по желанию",
+    "Ctrl при опустошении"
+   ],
+   [
+    "Переключатель",
+    "В MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Один сценарий с событиями тайников базовой игры.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A stalker's backpack stash tucked under a collapsed concrete slab in an abandoned village, morning mist, a rifle and bedroll nearby, cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "light_cigs_campfire",
+  "title": "Light Cigs With Campfire",
+  "author": "NLTP_ASHES",
+  "source": "https://github.com/nltp-ashes/Light-Cigs-With-Campfire",
+  "download": "https://github.com/nltp-ashes/Light-Cigs-With-Campfire/releases/download/v1.1.1/Light.Cigs.With.Campfire.v1.1.1.zip",
+  "version": "1.1.1",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Прикурить можно от костра, без спичек",
+  "description": [
+   "Если рядом горит костёр, сигарету можно закурить без спичек и зажигалки. То же работает у горелки-аномалии в печи на Армейских складах.",
+   "Мелочь, которая экономит спички и добавляет атмосферы. Если есть спички — тратятся они в первую очередь."
+  ],
+  "features": [
+   [
+    "Прикурить от костра",
+    "Без спичек"
+   ],
+   [
+    "Аномалия в печи",
+    "На Армейских складах"
+   ],
+   [
+    "Спички первыми",
+    "Если есть"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Один сценарий, тексты; базовых файлов не заменяет. FDDA необязателен.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 4.0",
+  "image_prompt": "Close-up of a weary stalker leaning toward a campfire to light a cigarette from a burning twig, night, abandoned village behind, glowing embers, cinematic"
+ },
+ {
+  "id": "arti_lootboxes",
+  "title": "Lootboxes (Anomaly Loot)",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-loot",
+  "download": "https://github.com/ahuyn/anomaly-loot/releases/download/latest/anomaly-loot.2024.03.11.zip",
+  "version": "2.1 (2024.03.11)",
+  "size_mb": 1.2,
+  "category": "Геймплей",
+  "tagline": "Запертые ящики с добычей и отмычки",
+  "description": [
+   "В тайниках и на телах сталкеров появляются запертые ящики: ящик с инструментами, патронный кейс, продуктовый ящик, медицинский кейс и другие. На ящике написано, что примерно внутри, но содержимое случайное.",
+   "Ящик открывается отмычками — перетащите их на ящик; чем сложнее замок, тем больше нужно. Техники могут вскрыть ящик за деньги. Новая игра не нужна."
+  ],
+  "features": [
+   [
+    "Десяток видов ящиков",
+    "У каждого свой набор добычи"
+   ],
+   [
+    "Отмычки",
+    "Сложность замка = число отмычек"
+   ],
+   [
+    "Вскрытие у техника",
+    "За плату"
+   ],
+   [
+    "Расширяемость",
+    "Другие моды могут добавлять свои предметы"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Проверены 11 сценариев; зависимость inv_upgrades вкладывается в архив выпуска. Новые предметы — ltx, иконки dds и тексты.",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "не указана",
+  "image_prompt": "A locked rusty military case lying next to a dead stalker in tall grass, lockpicks in a gloved hand, overcast Zone sky, cinematic S.T.A.L.K.E.R. style"
+ },
+ {
+  "id": "tarkov_looting",
+  "title": "Looting Takes Time Redux (tarkov_looting)",
+  "author": "Priler (по мотивам xcvb)",
+  "source": "https://github.com/Priler/tarkov_looting",
+  "download": "https://github.com/Priler/tarkov_looting/archive/cf7572ac3175a2fa46fc0d2f4645e200ab5449fe.zip",
+  "version": "коммит cf7572a от 01.07.2026",
+  "size_mb": 25,
+  "category": "Геймплей",
+  "tagline": "Обыск тела занимает время — как в «Таркове»",
+  "description": [
+   "При обыске тел и ящиков предметы показываются не сразу: каждый «ищется» с анимированной иконкой и звуком шороха. Обыск в бою становится риском.",
+   "Скорость поиска, вид индикатора и звуки настраиваются в MCM."
+  ],
+  "features": [
+   [
+    "Постепенный поиск",
+    "Предметы открываются по одному"
+   ],
+   [
+    "Анимированные иконки",
+    "Несколько видов индикатора"
+   ],
+   [
+    "Звуки обыска",
+    "12 вариантов шороха"
+   ],
+   [
+    "Настройка",
+    "Скорость и оформление в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 2 сценария, xml окна, звуки ogg. В корне архива лежат служебные файлы автора (oggenc.exe, скрипты Python, исходники звуков) — они вне gamedata и в игру не ставятся.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A stalker crouching over a dead bandit in a dark corridor, rummaging through his pockets by headlamp light, items half-hidden in shadow, tense cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "npc_loot_claim",
+  "title": "NPC Loot Claim Continued",
+  "author": "Vintar, Nullblank",
+  "source": "https://github.com/nullblank/NPCLootClaim-Continued",
+  "download": "https://github.com/nullblank/NPCLootClaim-Continued/archive/48dab82c2ab61a5c43d4656cdc571268b5611779.zip",
+  "version": "1.0.6.2",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Кто убил — тот и обыскивает: НПС не дают воровать их добычу",
+  "description": [
+   "Убитого первым «забирает» отряд убийцы; если он погиб — союзники жертвы и убийцы. Пока тело занято, игрок не может свободно его обыскивать, а кража грозит потерей репутации у группировки.",
+   "Ваши собственные убийства НПС не присваивают, компаньоны и зомбированные тоже ничего не требуют."
+  ],
+  "features": [
+   [
+    "Права на добычу",
+    "Тело принадлежит отряду убийцы"
+   ],
+   [
+    "Наказание за кражу",
+    "Потеря отношений и репутации"
+   ],
+   [
+    "Ваши трофеи — ваши",
+    "НПС не трогают ваши убийства"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Один сценарий; в архиве папки configs и scripts лежат в корне без gamedata. Выпуск на Гитхабе — в .rar, поэтому ссылка на архив ветки.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A Duty squad standing guard over a fallen mercenary's body, one soldier raising a hand to stop an approaching stalker, overcast Zone day, cinematic S.T.A.L.K.E.R. tension"
+ },
+ {
+  "id": "outfit_speed",
+  "title": "Outfit Speed",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-speed",
+  "download": "https://github.com/ahuyn/anomaly-speed/releases/download/latest/anomaly-speed.2022.10.30.zip",
+  "version": "1.2.1 (2022.10.30)",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Лёгкая куртка — быстрее, экзоскелет — медленнее, перегруз тормозит",
+  "description": [
+   "Лёгкая броня (куртки, «Заря») даёт 5–10% к скорости, экзоскелеты и тяжёлые костюмы — штраф 5–13%. Модификатор показан в характеристиках костюма.",
+   "Дополнительно: нож или пистолет в руках ускоряют бег, тяжёлое оружие замедляет; общий вес влияет на скорость как в Dark Souls — до 25% загрузки быстрее, после 70% медленнее. Обе части включаются в MCM."
+  ],
+  "features": [
+   [
+    "Скорость от брони",
+    "Настраивается в outfit_speeds.ltx"
+   ],
+   [
+    "Оружие в руках",
+    "Лёгкое ускоряет, тяжёлое замедляет"
+   ],
+   [
+    "Загрузка",
+    "Штрафы за перегруз, бонус налегке"
+   ],
+   [
+    "Видно в характеристиках",
+    "Строка скорости у костюма"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 2 сценария плюс вкладываемый при сборке speed.script из anomaly-dependencies — его тоже проверил: только базовые функции изменения скорости, без методов модифицированного движка (в отличие от Gotta Go Fast Extended).",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A stalker in a light leather jacket sprinting through an overgrown Zone field while a heavily armored exoskeleton soldier trudges behind, dramatic sunset, cinematic"
+ },
+ {
+  "id": "sleeping_ironman",
+  "title": "Sleeping Ironman",
+  "author": "dino8890",
+  "source": "https://github.com/dino8890/sleeping-ironman",
+  "download": "https://github.com/dino8890/sleeping-ironman/archive/2c0518fb9da5f0eef95965ea1787b0d08c590c51.zip",
+  "version": "для 1.5.3 (коммит 2c0518f)",
+  "size_mb": 3.6,
+  "category": "Геймплей",
+  "tagline": "В режиме «Железный человек» сон тоже приближает новую жизнь",
+  "description": [
+   "В режиме «Железный человек» дополнительная жизнь начисляется за отыгранное время, а сон в базовой игре не считается. Мод засчитывает часть времени сна (по умолчанию 50%) и может ограничить максимум жизней.",
+   "В энциклопедии КПК видно, сколько часов осталось до следующей жизни. Настройка — через MCM или таблицу в сценарии."
+  ],
+  "features": [
+   [
+    "Сон в зачёт",
+    "Доля сна задаётся от 5 до 100%"
+   ],
+   [
+    "Лимит жизней",
+    "По желанию"
+   ],
+   [
+    "Счётчик в КПК",
+    "Часы до новой жизни"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Заменяет базовые gamemode_ironman.script и ui_pda_encyclopedia_tab.script — построчно сверил с 1.5.3: в энциклопедии добавлено 7 строк подсчёта, остальное совпадает; наш порт эти файлы не менял. Файлы лежат в папке «Sleeping Ironman/gamedata».",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A stalker asleep in a sleeping bag inside a ruined concrete room, a single candle and rifle beside him, moonlight through a broken window, quiet cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "sprint_stumble",
+  "title": "Sprint Stumble",
+  "author": "alexxGmZ",
+  "source": "https://github.com/alexxGmZ/Sprint-Stumble",
+  "download": "https://github.com/alexxGmZ/Sprint-Stumble/releases/download/v2.1/Sprint_Stumble.zip",
+  "version": "2.1",
+  "size_mb": 0.18,
+  "category": "Геймплей",
+  "tagline": "На бегу можно споткнуться — от погоды, груза и ран",
+  "description": [
+   "Во время спринта есть шанс споткнуться: вероятность зависит от погоды и материала под ногами (мокрая трава, грязь), загрузки рюкзака и здоровья. Спотыкание сопровождается эффектом камеры, опусканием оружия и вскриком.",
+   "Все коэффициенты настраиваются в MCM. Добавляет осторожности бегу по Зоне с полным рюкзаком."
+  ],
+  "features": [
+   [
+    "Погода и почва",
+    "Дождь и скользкие материалы опаснее"
+   ],
+   [
+    "Груз",
+    "Перегруз повышает шанс"
+   ],
+   [
+    "Здоровье",
+    "Раненый спотыкается чаще"
+   ],
+   [
+    "Звуки",
+    "Реплики по голосу группировки"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария, звуки ogg; базовых файлов не заменяет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "GPL-3.0",
+  "image_prompt": "A stalker with a huge backpack stumbling while sprinting across a muddy rain-soaked field in the Zone, splashes, grey sky, motion blur, cinematic"
+ },
+ {
+  "id": "trader_destockifier",
+  "title": "Trader Destockifier",
+  "author": "demonized (themrdemonized)",
+  "source": "https://github.com/themrdemonized/Trader-Destockifier-STALKER-Anomaly",
+  "download": "https://github.com/themrdemonized/Trader-Destockifier-STALKER-Anomaly/releases/download/latest/Trader_Destockifier.zip",
+  "version": "коммит b3847f2 от 23.06.2025",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "У торговцев не склад, а прилавок: ограничение количества товара",
+  "description": [
+   "Ограничивает, сколько единиц каждой категории держит торговец: оружие, пистолеты, обвесы, броня, шлемы, рюкзаки, еда, медицина, ремонт. Значения случайно колеблются при каждом пополнении.",
+   "Экономика становится жёстче: нужное снаряжение приходится искать, а не скупать. Все пределы и разброс — в MCM."
+  ],
+  "features": [
+   [
+    "Пределы по категориям",
+    "Отдельно для каждого вида товара"
+   ],
+   [
+    "Случайный разброс",
+    "Ассортимент меняется от пополнения к пополнению"
+   ],
+   [
+    "Только оружие и патроны",
+    "Режим для оружейных торговцев"
+   ],
+   [
+    "Настройки MCM",
+    "Всё регулируется ползунками"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария, свой trader_autoinject.script, без событий модифицированного движка.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A nearly empty trader shelf in a dim Zone bunker with only a couple of rifles and a few cans left, a stalker looking disappointed, cinematic S.T.A.L.K.E.R. mood"
+ },
+ {
+  "id": "campfire_saving_yacs",
+  "title": "Yet Another Campfire Saving (YACS)",
+  "author": "Ishmaeel",
+  "source": "https://github.com/Ishmaeel/YetAnotherCampfireSaving",
+  "download": "https://github.com/Ishmaeel/YetAnotherCampfireSaving/releases/download/latest/YetAnotherCampfireSaving.2022.12.04.zip",
+  "version": "2022.12.04",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Сохранение у горящего костра и на дружеских базах",
+  "description": [
+   "Улучшенный режим «сохранение только у костра»: сохраняться можно у зажжённого костра (спички с собой!) или в укрытых от выброса зданиях дружественных и нейтральных баз, а также у влиятельных персонажей, если они не враждебны.",
+   "Через пять минут игры выдаётся «жетон» для быстрого сохранения с выходом — для тех, у кого мало времени. Режим включается и выключается в MCM прямо в текущей игре."
+  ],
+  "features": [
+   [
+    "Сохранение у костра",
+    "Костёр должен гореть"
+   ],
+   [
+    "Базы",
+    "Сохранение в укрытиях дружественных группировок"
+   ],
+   [
+    "Жетон выхода",
+    "Быстрое сохранение и выход"
+   ],
+   [
+    "Без новой игры",
+    "Включается на ходу"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария и тексты, базовые файлы не заменяет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A lone stalker kneeling to light a campfire with a match in a ruined farmhouse at dusk, rifle leaning on the wall, warm firelight against cold blue sky, cinematic"
+ },
+ {
+  "id": "autumn_dark",
+  "title": "Anomaly Autumn Dark",
+  "author": "FrankGutter",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/autumn-dark",
+  "download": "https://www.moddb.com/addons/start/204684",
+  "version": "2.2 (02.05.2021, для 1.5.1)",
+  "size_mb": 180,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Тёмная осень: листва, трава, мох и деревья без зелени",
+  "description": [
+   "Переработка всей растительности в тёмную осень на основе Absolute Nature 4 с ручной доводкой: листья, трава, двумерные деревья, камыш, часть стен, камней и декалей больше не зелёные. Исправлены огромные камыши на дальних прорисовках.",
+   "Автор оптимизировал текстуры под производительность, поэтому пак не тяжёлый (180 МБ). Новые кукуруза, кусты, мёртвые деревья, палатки и спальники. Хорошо смотрится с облачной и туманной погодой."
+  ],
+  "features": [
+   [
+    "Вся растительность",
+    "листья, трава, 2D-деревья, водные растения"
+   ],
+   [
+    "Без зелёного мха",
+    "стены и камни в осенних тонах"
+   ],
+   [
+    "Исправленные лоды",
+    "нормальный камыш вдали"
+   ],
+   [
+    "Оптимизировано",
+    "не просаживает кадры"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "potautumn",
+   "aydins_grass_tweaks",
+   "panceride_autumn_optimized",
+   "yawm_winter",
+   "classic_textures"
+  ],
+  "compat": "ModDB: архив zip с gamedata/textures (и gamedata/levels — текстуры детализации), без shaders/ и exe. Только текстуры — у нас грузятся как есть.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "dark gloomy autumn swamp in the Chernobyl zone, rust-colored reeds, brown moss on concrete ruins, dead trees, heavy clouds, stalker in leather jacket by a campfire, cinematic"
+ },
+ {
+  "id": "aydins_grass_tweaks",
+  "title": "Aydins Grass Tweaks 4.0",
+  "author": "aytabag (Aydin)",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/aydins-grass-tweaks-40",
+  "download": "https://www.moddb.com/addons/start/244132",
+  "version": "4.0 (06.04.2023)",
+  "size_mb": 839,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Четыре сезона травы: весна, лето, осень и мёртвая зима",
+  "description": [
+   "Лёгкий по устройству мод травы и земли с четырьмя заготовками: сочная весна в духе The Last of Us, яркое лето, осень и «мёртвая» зимняя трава под снежные паки. Основан на Golden Autumn Redux, доработан вручную.",
+   "Исправлены мип-уровни, полоски на верхушках травы и ошибки альфа-канала. Ставится поверх любых модов растительности последним."
+  ],
+  "features": [
+   [
+    "4 заготовки",
+    "весна, лето, осень, мёртвая зима"
+   ],
+   [
+    "Новые текстуры земли",
+    "под каждый сезон"
+   ],
+   [
+    "Исправления",
+    "мип-уровни, альфа, полосы на траве"
+   ],
+   [
+    "Мёртвые деревья",
+    "из Seasons Redux"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "panceride_autumn_optimized"
+  ],
+  "compat": "ModDB: архив 7z с вариантами (fomod), внутри только текстуры травы и земли (DXT5), шейдеров и exe нет. Выбирается один вариант сезона.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "vibrant spring overgrowth in the Chernobyl zone, lush green tall grass swallowing a rusted car, blooming trees, sunlight through clouds, stalker with backpack, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "meteor_showers",
+  "title": "Beef's Meteor Showers",
+  "author": "TheRealBeef",
+  "source": "https://github.com/TheRealBeef/Beefs-Meteor-Showers",
+  "download": "https://github.com/TheRealBeef/Beefs-Meteor-Showers/archive/0ec8e6681a3e9ffd0121aa4fb641e77b62fb78d5.zip",
+  "version": "03.11.2021",
+  "size_mb": 0.1,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Метеорные дожди в ясном ночном небе",
+  "description": [
+   "Включает в ночном небе Зоны метеорные потоки: с 22:00 до 4:00 время от времени над головой проносятся метеоры, причём в разных частях неба, а не только над игроком.",
+   "Используются частицы метеоров, которые уже есть в Anomaly (crommcruac\\meteorites_10000) — новых файлов эффектов не нужно."
+  ],
+  "features": [
+   [
+    "Ночное небо",
+    "метеоры с 22:00 до 4:00"
+   ],
+   [
+    "Разброс по небу",
+    "случайное смещение ±2 км"
+   ],
+   [
+    "Готовые частицы",
+    "из базовой игры"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Один файл level_weathers.script — построчно сверен с базовым 1.5.3: отличаются только строки метеоров. Частицы crommcruac\\meteorites_10000 есть в базовом particles.xr. Конфликтует с модами, заменяющими level_weathers.script целиком.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "night sky over the Chernobyl zone with a meteor shower streaking above abandoned Pripyat, stalker looking up from rooftop, starry cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "classic_textures",
+  "title": "Classic Textures v0.4 [1.5.1/1.5.2]",
+  "author": "enixgamer",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/classic-textures-151",
+  "download": "https://www.moddb.com/addons/start/216985",
+  "version": "0.4 (08.11.2021)",
+  "size_mb": 1004,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Возврат классических текстур мира из оригинальной трилогии",
+  "description": [
+   "Возвращает классические текстуры мира — земля, стены, вода, растительность — как в оригинальных «Тени Чернобыля» и «Зове Припяти». Предметы, НПС и оружие не трогаются.",
+   "Автор прямо пишет, что все текстуры лёгкие и уменьшают расход памяти — это хороший выбор для телефона. Есть дополнительный «классический рельеф». В версии 0.4 восстановлены все текстуры мира."
+  ],
+  "features": [
+   [
+    "Классический облик",
+    "текстуры мира из трилогии"
+   ],
+   [
+    "Экономия памяти",
+    "лёгкие текстуры"
+   ],
+   [
+    "Классический рельеф",
+    "по желанию"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "yawm_winter",
+   "ztr_textures"
+  ],
+  "compat": "ModDB: zip с gamedata/textures, без шейдеров и exe. Автор советует r2_parallax_h 0.02 — на телефоне параллакса нет, текстуры просто чуть площе.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "classic S.T.A.L.K.E.R. Shadow of Chernobyl look, Cordon village with green-grey grass, old wooden houses, overcast sky, stalker in classic jacket, nostalgic cinematic still"
+ },
+ {
+  "id": "fixed_vanilla_models",
+  "title": "Fixed Vanilla Models & Textures (FVM)",
+  "author": "Strogglet15",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/fvm",
+  "download": "https://www.moddb.com/addons/start/222685",
+  "version": "8 (27.03.2024)",
+  "size_mb": 167,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Исправленные модели и текстуры брони и НПС всех группировок",
+  "description": [
+   "Большая работа над моделями персонажей Anomaly: добавлены недостающие мип-уровни, исправлены ошибки сглаживания у «Носорогов», ЭкзоСЕВ и протоэкзо, переделаны повторяющиеся текстуры, убран уродливый сплошной чёрный камуфляж у «Монолита».",
+   "Заменены низкокачественные лица в камуфляжных масках, улучшены наёмники и экологи. Пак ставится поверх ванили и служит основой для многих других модов внешности."
+  ],
+  "features": [
+   [
+    "Мип-уровни",
+    "текстуры не «рябят»"
+   ],
+   [
+    "Исправленное сглаживание",
+    "экзоскелеты и тяжёлая броня"
+   ],
+   [
+    "Новые маски и камуфляж",
+    "Монолит, наёмники, экологи"
+   ],
+   [
+    "База для других модов",
+    "на FVM опираются ретекстуры НПС"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "kvma_hd_models_realism"
+  ],
+  "compat": "ModDB: 7z с gamedata/meshes и gamedata/textures для персонажей, без шейдеров и exe. Модели формата ванильной Anomaly.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "lineup of S.T.A.L.K.E.R. faction soldiers in detailed armor, Monolith, Duty, mercenary, ecologist, standing in a ruined hangar, dramatic lighting, cinematic"
+ },
+ {
+  "id": "gamma_loading_screens",
+  "title": "GAMMA Loading Screens",
+  "author": "CS Eden",
+  "source": "https://github.com/Grokitach/gamma_loading_screens",
+  "download": "https://github.com/Grokitach/gamma_loading_screens/archive/a22900a1f7d5d6de8710bc5979c2875758f2158e.zip",
+  "version": "02.04.2023",
+  "size_mb": 386,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Красивые экраны загрузки — по несколько на каждую локацию",
+  "description": [
+   "Набор экранов загрузки из сборки GAMMA: вручную отобранные кадры с атмосферными видами каждой локации, по нескольку вариантов на уровень (выбираются случайно).",
+   "Картинки 2048×1024 в формате BC7 — разрешение как раз по телефону, качество выше ванильного."
+  ],
+  "features": [
+   [
+    "183 картинки",
+    "несколько на каждый уровень"
+   ],
+   [
+    "Случайный выбор",
+    "intro_<уровень>_N"
+   ],
+   [
+    "2048×1024",
+    "без лишнего веса"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "winter_load_screens"
+  ],
+  "compat": "Дерево: только gamedata/textures/intro/*.dds. Движок порта сам выбирает intro_<уровень>_<N> (IGame_Persistent.cpp), BC7 раскладывается программно (glTexture.cpp).",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "moody wide landscape of the Zone at sunset, abandoned radar array, red sky, silhouetted stalker, loading screen composition, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "golden_autumn_retexture",
+  "title": "Golden Autumn Retexture [UPDATE 1]",
+  "author": "Iretuerye",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/golden-autumn-retexture-v10",
+  "download": "https://www.moddb.com/addons/start/223519",
+  "version": "1.1 (02.07.2022)",
+  "size_mb": 338,
+  "format": "rar",
+  "category": "Графика",
+  "tagline": "Ранняя золотая осень: земля, кусты, трава и деревья",
+  "description": [
+   "Ретекстура земли, кустов, травы и деревьев в духе ранней осени: зелень ещё не ушла, но уже желтеет и краснеет. Новая игра не нужна.",
+   "В архиве четыре папки-варианта: трава ярко-зелёная или ярко-жёлтая, деревья жёлтые или зелёно-жёлто-красные — ставится по одному варианту травы и деревьев. Текстуры деревьев распакованы из .db в обычные файлы."
+  ],
+  "features": [
+   [
+    "Золотая осень",
+    "тёплые жёлто-красные тона"
+   ],
+   [
+    "Варианты",
+    "2 вида травы и 2 вида деревьев"
+   ],
+   [
+    "Земля и кусты",
+    "полная смена растительности"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "panceride_autumn_optimized",
+   "aydins_grass_tweaks",
+   "yawm_winter",
+   "classic_textures",
+   "gardener_of_the_zone"
+  ],
+  "compat": "Страница ModDB: только текстуры (gamedata/textures), шейдеров и exe нет; скриншоты сделаны с ReShade, но он не нужен. Архив .rar с папками-вариантами.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "golden early autumn in the Chernobyl zone, red and yellow trees over an abandoned collective farm, warm sunlight, stalker walking through tall yellow grass, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "hd_exoskeletons_remastered",
+  "title": "HD Exoskeletons Remastered v2.4.1",
+  "author": "BadRusMan",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/hi-res-exo-pack",
+  "download": "https://www.moddb.com/addons/start/247313",
+  "version": "2.4.1 (11.01.2024)",
+  "size_mb": 87,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Экзоскелеты всех группировок, перерисованные с нуля в 2048",
+  "description": [
+   "Текстуры экзоскелетов почти полностью переделаны с нуля в 2048×2048 при сохранении стиля и цветов каждой группировки. Добавлены провода от наушников шлема, стальные носки ботинок, усиленные нагрудные плиты, новые перчатки.",
+   "Пак совместим с GAMMA и ванилью, весит меньше 90 МБ — разрешение как раз предельное для телефона."
+  ],
+  "features": [
+   [
+    "2048×2048",
+    "без лишних 4К"
+   ],
+   [
+    "Все группировки",
+    "свой цвет и стиль"
+   ],
+   [
+    "Новые детали",
+    "провода, плиты, перчатки"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "ModDB: 7z с текстурами экзоскелетов (textures/act), шейдеров и exe нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "heavily armored exoskeleton stalker standing in rain in Pripyat, detailed armor plates and helmet wires, dramatic rim light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "hd_vanilla_zombies",
+  "title": "HD vanilla zombies",
+  "author": "YuriVernadsky",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/hd-vanilla-zombies",
+  "download": "https://www.moddb.com/addons/start/278416",
+  "version": "09.10.2024",
+  "size_mb": 118,
+  "format": "rar",
+  "category": "Графика",
+  "tagline": "Реалистичные текстуры зомбированных сталкеров",
+  "description": [
+   "Ретекстура и новые карты рельефа для ванильных зомби: одежда, кожа и раны выглядят реалистичнее и страшнее.",
+   "Текстуры в 4К — на телефоне порт уменьшит их до 2048, поэтому выигрыш в чёткости меньше. Сочетается с HD-моделями мутантов Umbrellord."
+  ],
+  "features": [
+   [
+    "Новые текстуры",
+    "зомби выглядят реалистичнее"
+   ],
+   [
+    "Новые карты рельефа",
+    "объём одежды и ран"
+   ],
+   [
+    "Пара к моделям",
+    "с Umbrellord's HD Mutant Models"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Страница ModDB: только текстуры зомби (textures/act), шейдеров и exe нет. Текстуры 4К уменьшатся до 2048.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Creative Commons",
+  "image_prompt": "group of zombified stalkers shambling through foggy Red Forest, torn clothes, pale skin, gas masks, eerie light, cinematic horror S.T.A.L.K.E.R."
+ },
+ {
+  "id": "high_resolution_mutants",
+  "title": "High Resolution Mutants V1.1",
+  "author": "Bazingarrey",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/high-resolution-mutants",
+  "download": "https://www.moddb.com/addons/start/197873",
+  "version": "1.1 (17.09.2020)",
+  "size_mb": 236,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Текстуры мутантов в два раза чётче",
+  "description": [
+   "Все текстуры мутантов увеличены нейросетью вдвое (512→1024, 1024→2048) и чуть подточены — кровососы, снорки, плоти, коты и прочие выглядят заметно детальнее.",
+   "Нагрузка минимальная, у всех текстур есть мип-уровни, пак упакован в .db. Предел 2048 — ровно то, что держит телефон."
+  ],
+  "features": [
+   [
+    "×2 разрешение",
+    "до 2048 пикселей"
+   ],
+   [
+    "Все мутанты",
+    "собаки, кровососы, снорки, плоти…"
+   ],
+   [
+    "Мип-уровни",
+    "без потерь кадров"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "ModDB: 7z с архивом .db (текстуры мутантов), шейдеров и exe нет. Движок подключает .db модов сам.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "close-up of a bloodsucker mutant emerging from darkness in an underground lab, highly detailed skin texture, flashlight beam, cinematic horror S.T.A.L.K.E.R."
+ },
+ {
+  "id": "persistent_weather",
+  "title": "Persistent Weather",
+  "author": "Priler (на основе Yohji)",
+  "source": "https://github.com/Priler/Persistent-Weather",
+  "download": "https://github.com/Priler/Persistent-Weather/archive/aee6b6026805682738b723f3f09412b980599115.zip",
+  "version": "16.01.2026 (для 1.5.3)",
+  "size_mb": 0.02,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Погода сохраняется при загрузке и не скачет при переходах",
+  "description": [
+   "Запоминает текущую погоду при сохранении и восстанавливает её при загрузке — больше никаких внезапных смен погоды после загрузки сейва. Выбросы и пси-шторма не трогаются.",
+   "Можно задать шанс сохранить погоду при переходе между уровнями и время, после которого погода сменится, если вы долго сидите в подземелье. Переписан под Anomaly 1.5.3."
+  ],
+  "features": [
+   [
+    "Сохранение погоды",
+    "между сейвами"
+   ],
+   [
+    "Переходы",
+    "настраиваемый шанс сохранить погоду"
+   ],
+   [
+    "Подземелья",
+    "таймаут смены погоды"
+   ],
+   [
+    "MCM",
+    "настройки (необязательно)"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Два сценария: перехватывает level_weathers.WeatherManager.select_weather (базовый модуль 1.5.3), вызовы сверены с mod_ref — посторонних функций движка нет. MCM необязателен.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "stormy weather over a stalker camp, lightning in heavy clouds, rain on tents, consistent gloomy atmosphere, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "simple_autumn_no_leaves",
+  "title": "Simple Autumn Retexture (No Leaves) v1.1",
+  "author": "Daedalus-Prime",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/simple-autumn-retexture-no-leaves",
+  "download": "https://www.moddb.com/addons/start/199639",
+  "version": "1.1 (06.10.2020)",
+  "size_mb": 86,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Поздняя осень: голые деревья и мёртвая трава",
+  "description": [
+   "Вариант «Простой осени» для поздней осени: деревья стоят без листьев, трава выгорела, земля сырая и бурая. Зона выглядит мрачнее и холоднее, чем в обычной игре.",
+   "Меняются только текстуры растительности и грунта, поэтому мод почти ни с чем не спорит. Отлично сочетается с пасмурной погодой и подходит тем, кто хочет атмосферу ноябрьской Зоны без тяжёлых паков."
+  ],
+  "features": [
+   [
+    "Голые деревья",
+    "кроны без листвы, только ветви"
+   ],
+   [
+    "Выгоревшая трава",
+    "серо-бурая растительность"
+   ],
+   [
+    "Лёгкий",
+    "около 86 МБ"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "autumn_dark",
+   "potautumn",
+   "aydins_grass_tweaks",
+   "panceride_autumn_optimized",
+   "yawm_winter",
+   "classic_textures"
+  ],
+  "compat": "Описание на ModDB: только текстуры листвы, травы и земли в архивах .db для db/addons; шейдеров, exe и сценариев нет. Движок порта подключает .db модов сам.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "bleak late autumn in the Zone, leafless black trees, dead brown grass, rusted fence and radiation sign, cold grey fog, stalker silhouette with rifle, cinematic S.T.A.L.K.E.R. mood"
+ },
+ {
+  "id": "simple_autumn_retexture",
+  "title": "Simple Autumn Retexture v1.1",
+  "author": "Daedalus-Prime",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/simple-autumn-retexture1",
+  "download": "https://www.moddb.com/addons/start/199529",
+  "version": "1.1 (06.10.2020)",
+  "size_mb": 105,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Осенняя Зона: жёлтая листва, пожухлая трава и кусты",
+  "description": [
+   "Перекрашивает листву деревьев, кусты и траву во все оттенки осени, а землю уровней делает по-осеннему бурой. Текстуры основаны на земле Anomaly 1.5, поэтому стыки с остальным миром не бросаются в глаза.",
+   "Пак лёгкий (около 100 МБ), сделан аккуратно, с исправленными мип-уровнями у прозрачных текстур — трава и ветки не «рябят» вдали. Хорош как основа осенней сборки и совместим со всем, что не трогает текстуры растительности."
+  ],
+  "features": [
+   [
+    "Осенняя листва",
+    "деревья и кусты в жёлто-рыжих тонах"
+   ],
+   [
+    "Новая земля",
+    "грунт уровней под осень, на основе текстур 1.5"
+   ],
+   [
+    "Мип-уровни",
+    "нет мерцания травы и веток вдали"
+   ],
+   [
+    "Небольшой размер",
+    "около 100 МБ, ничего не весит лишнего"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "aydins_grass_tweaks",
+   "panceride_autumn_optimized",
+   "yawm_winter",
+   "classic_textures"
+  ],
+  "compat": "Страница ModDB: только текстуры растительности и земли, упакованные в архивы движка .db (кладутся в db/addons). Нет shaders/, exe и сценариев. Наш движок подключает .db-архивы модов сам (db/mobile_mods). Разрешение текстур ≤2048.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "cinematic wide shot of an abandoned Soviet village in the Chernobyl exclusion zone in golden autumn, yellow birch trees, dry grass, overcast sky, lone stalker in gas mask walking a muddy road, S.T.A.L.K.E.R. atmosphere"
+ },
+ {
+  "id": "simple_ied_models",
+  "title": "Simple IEDs Models",
+  "author": "MazConelly",
+  "source": "https://github.com/MazConelly/Simple-IEDs-Models",
+  "download": "https://github.com/MazConelly/Simple-IEDs-Models/archive/40b4597625d81b9b0510bfc8d7a60df572826faf.zip",
+  "version": "01.05.2026",
+  "size_mb": 4,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Новые модели и иконки самодельных мин",
+  "description": [
+   "Заменяет модели химической и «РПГ» самодельных мин Anomaly на аккуратные новые модели с текстурами и иконками.",
+   "Мод из одного DLTX-файла, моделей и текстур; есть дополнительная заплатка для Deadmeme's Anomalous Mines."
+  ],
+  "features": [
+   [
+    "Новые модели",
+    "ied_new и ied_rpg_new"
+   ],
+   [
+    "Свои иконки",
+    "ui_icons_IEDs"
+   ],
+   [
+    "DLTX",
+    "без замены файлов игры"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "00 Main: mod_system с ![ied_new]/![ied_rpg_new]/… — секции сверены с базовым items_explosives_new_mines.ltx; icons_texture поддерживается движком (UIInventoryUtilities.cpp). Без сценариев и шейдеров.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "improvised explosive device made from a gas canister and wires lying on a concrete floor in the Zone, dim light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "sky_black_line_begone",
+  "title": "Sky black line begone",
+  "author": "Joe115",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/sky-black-line-begone",
+  "download": "https://www.moddb.com/addons/start/242253",
+  "version": "12.10.2022",
+  "size_mb": 83,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Небо без чёрной полосы на горизонте",
+  "description": [
+   "Переделанные текстуры неба (скайбоксы) для погоды Anomaly: убирает уродливую чёрную линию у горизонта, которая видна в ясную и облачную погоду.",
+   "Обновлены текстуры ясного неба, добавлены облачные и переменные варианты; текстуры сжаты для экономии видеопамяти."
+  ],
+  "features": [
+   [
+    "Чистый горизонт",
+    "нет чёрной полосы"
+   ],
+   [
+    "Скайбоксы",
+    "ясно, облачно, переменная облачность"
+   ],
+   [
+    "Сжатые текстуры",
+    "меньше видеопамяти"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "ModDB: zip с текстурами неба (textures/sky), шейдеров и exe нет. Чистая замена картинок неба — у нас работает без условий.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "wide panoramic sky over the Chernobyl zone at dusk, layered clouds glowing orange, clean horizon line, Duga radar silhouette, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "smaller_bushes_512",
+  "title": "SMALLER BUSHES 512X",
+  "author": "STRIELKO",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/bushes-512x-20",
+  "download": "https://www.moddb.com/addons/start/288098",
+  "version": "2.0",
+  "size_mb": 4,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Кусты и листва в 512 пикселей — больше кадров",
+  "description": [
+   "Уменьшает текстуры кустов и листвы деревьев до 512 пикселей. Растительность почти не меняется на вид, зато разгружает видеопамять и прибавляет кадров.",
+   "Для телефона полезен вдвойне: заросли — одно из самых тяжёлых мест в Anomaly. Мод весит 4 МБ."
+  ],
+  "features": [
+   [
+    "512 пикселей",
+    "лёгкие текстуры кустов и листвы"
+   ],
+   [
+    "Плюс к кадрам",
+    "меньше нагрузки в зарослях"
+   ],
+   [
+    "4 МБ",
+    "почти ничего не весит"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "ModDB: zip с текстурами растительности, шейдеров и exe нет. Модед-экзе автор лишь советует, не требует.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "dense bushes and birch trees near a ruined farm in the Zone, soft daylight, stalker pushing through foliage, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "culture_items",
+  "title": "STALKER Bits of Culture",
+  "author": "Saint (AugustSaintFreytag)",
+  "source": "https://github.com/AugustSaintFreytag/stalker-culture-items",
+  "download": "https://github.com/AugustSaintFreytag/stalker-culture-items/archive/de9e000eb7cc18922dda028c728bf8a7ca540d2d.zip",
+  "version": "12.01.2025",
+  "size_mb": 12,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Книги и журналы Зоны: «Пикник на обочине», Достоевский, Жадан",
+  "description": [
+   "Добавляет набор предметов культуры: книги «Преступление и наказание», «Пикник на обочине», «Ворошиловград», «Музей покинутых секретов» и другие, украинские журналы — с собственными обложками, моделями и иконками.",
+   "Предметы продаются у торговцев, встречаются в тайниках и у убитых, разбираются на части. Всё на DLTX, без замены файлов игры."
+  ],
+  "features": [
+   [
+    "Новые обложки",
+    "текстуры книг и журналов"
+   ],
+   [
+    "Иконки",
+    "свой атлас ui_saint_culture"
+   ],
+   [
+    "Встроено в мир",
+    "торговцы, тайники, лут"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Только DLTX (mod_system и mod_* для trade/treasure/death_generic и др., все базовые файлы есть), текстуры и модели; сценариев нет. Секции book1–book6 в базе отсутствуют, porn/porn2 правятся через ![…]. Папка custom_icon_layers просто не используется.",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "MIT",
+  "image_prompt": "worn copy of Roadside Picnic on a wooden table in a stalker bunker, candle light, PDA and canned food nearby, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "umbrellord_hd_mutant_models",
+  "title": "Umbrellord's HD Mutant Models (Update 3)",
+  "author": "Umbrellord",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/umbrellords-hd-mutant-models-wip",
+  "download": "https://www.moddb.com/addons/start/227529",
+  "version": "Update 3 (15.02.2022)",
+  "size_mb": 77,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Более детальные модели мутантов с исправленной геометрией",
+  "description": [
+   "Улучшенные модели «ванильных» мутантов с правками геометрии: бюреры, кровососы, химеры, контролёры, собаки, плоти, кабаны, псевдособаки, псевдогиганты, снорки, тушканы, карлики, зомби и другие.",
+   "Мод меняет только модели, текстуры остаются — поэтому прекрасно сочетается с High Resolution Mutants."
+  ],
+  "features": [
+   [
+    "Новая геометрия",
+    "плавнее силуэты мутантов"
+   ],
+   [
+    "Почти все виды",
+    "от тушканов до псевдогигантов"
+   ],
+   [
+    "Пара к текстурам",
+    "сочетается с High Resolution Mutants"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "stalker2_mutant_models"
+  ],
+  "compat": "ModDB: zip с meshes/monsters (модели .ogf), без шейдеров и exe; анимации и скелеты ванильные.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Creative Commons",
+  "image_prompt": "pack of blind dogs and a pseudogiant in a misty field, detailed creature models, low sun, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "vanilla_models_retexture_p1",
+  "title": "Vanilla models retexture p1 (Duty, Merc, Monolith)",
+  "author": "Granite_6",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/vanilla-models-retexture-p1-dutymercmonolith",
+  "download": "https://www.moddb.com/addons/start/286780",
+  "version": "06.03.2025",
+  "size_mb": 66,
+  "format": "rar",
+  "category": "Графика",
+  "tagline": "Новые текстуры брони «Долга», наёмников и «Монолита»",
+  "description": [
+   "Улучшенные текстуры ванильных моделей трёх группировок. У «Долга» средняя броня (ПСЗ-9, «Берилл», «Скат») получила более высокое разрешение, новый камуфляж и детали, у тёмных версий восстановлены цвета.",
+   "Наёмникам исправлены недостающие части и единый стиль, разнообразие перенесено в цвета разгрузок и наколенники; «Монолит» тоже переработан. Часть текстур взята из FVM — автор советует ставить вместе с ним."
+  ],
+  "features": [
+   [
+    "Долг",
+    "новый камуфляж средней брони"
+   ],
+   [
+    "Наёмники",
+    "единый стиль, разнообразное снаряжение"
+   ],
+   [
+    "Монолит",
+    "обновлённые текстуры"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "kvma_hd_models_realism"
+  ],
+  "compat": "Страница ModDB: только текстуры ванильных моделей персонажей, шейдеров и exe нет. Рекомендуется вместе с FVM (fixed_vanilla_models), но он не обязателен.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "Duty soldiers in red-black camouflage armor and mercenaries in tactical vests facing off in a ruined factory, detailed gear, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "vanilla_models_retexture_p2",
+  "title": "Vanilla models retexture pack 2 (Freedom, Bandits, Clear Sky)",
+  "author": "Granite_6",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/vanilla-models-retexture-pack-2-freedom-bandits-clear-sky",
+  "download": "https://www.moddb.com/addons/start/288721",
+  "version": "15.04.2025",
+  "size_mb": 51,
+  "format": "rar",
+  "category": "Графика",
+  "tagline": "Новые текстуры «Свободы», бандитов и «Чистого неба»",
+  "description": [
+   "Продолжение ретекстуры ванильных моделей. «Чистое небо» получило новые текстуры, бандиты — исправления и вместо огромных нашивок аккуратные метки, «Свобода» — новый «Берилл» и недостающие нашивки.",
+   "Броня «Монолита», которую носят другие группировки, перекрашена под их стиль. Хорошо сочетается с первой частью и с FVM."
+  ],
+  "features": [
+   [
+    "Чистое небо",
+    "новые текстуры"
+   ],
+   [
+    "Бандиты",
+    "без огромных нашивок"
+   ],
+   [
+    "Свобода",
+    "новый «Берилл» и нашивки"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "kvma_hd_models_realism"
+  ],
+  "compat": "Страница ModDB: только текстуры моделей персонажей, шейдеров и exe нет. Совместим с vanilla_models_retexture_p1 и FVM.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "Freedom stalkers in green camo and Clear Sky fighters in blue armor at a swamp outpost, bandits nearby, overcast light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "winter_load_screens",
+  "title": "Winter Load Screens",
+  "author": "chiffmonkey",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/winterloadscreens",
+  "download": "https://www.moddb.com/addons/start/245181",
+  "version": "05.02.2023",
+  "size_mb": 14,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Зимние экраны загрузки для всех наземных локаций",
+  "description": [
+   "Заменяет картинки загрузки всех наземных локаций снимками заснеженной Зоны (сняты с YAWM и HD-моделями).",
+   "Лёгкий и безопасный мод — идеальная пара к зимнему паку YAWM."
+  ],
+  "features": [
+   [
+    "Все наземные уровни",
+    "своя зимняя картинка"
+   ],
+   [
+    "14 МБ",
+    "лёгкие картинки"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "gamma_loading_screens"
+  ],
+  "compat": "ModDB: 7z с textures/intro (картинки загрузки), без шейдеров. Движок порта берёт intro\\intro_<уровень>.dds — проверено по коду IGame_Persistent.cpp.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "snowy loading screen style image of the Zone, frozen Garbage dump with snow, smoke from a campfire, stalkers huddled, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "return_menu_music",
+  "title": "Return Menu Music",
+  "author": "Mirrowel",
+  "source": "https://github.com/Mirrowel/Return-Menu-Music",
+  "download": "https://github.com/Mirrowel/Return-Menu-Music/archive/848e953413b6ccbd9022fe8bcf10dc2600ef7019.zip",
+  "version": "20.01.2025",
+  "size_mb": 0.01,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Музыка в меню паузы, как и задумано",
+  "description": [
+   "Anomaly молчит, когда в игре открываешь меню по «Назад». Мод возвращает туда музыку из того же набора, что и в главном меню.",
+   "Крошечный сценарий без зависимостей; сам отключается, если стоит EGUI."
+  ],
+  "features": [
+   [
+    "Музыка паузы",
+    "из набора главного меню"
+   ],
+   [
+    "Громкость",
+    "по настройке музыки"
+   ],
+   [
+    "Без зависимостей",
+    "один сценарий"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "События main_menu_on_init/main_menu_on_quit есть в базе; читает ui_mm_main_16.xml (есть в базовых файлах) через CScriptXmlInit. Вызовов вне mod_ref нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "stalker resting by a campfire at night with a guitar, main menu mood, embers rising, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "natural_breathing",
+  "title": "STALKER Natural Breathing",
+  "author": "Saint (AugustSaintFreytag)",
+  "source": "https://github.com/AugustSaintFreytag/stalker-natural-breathing",
+  "download": "https://github.com/AugustSaintFreytag/stalker-natural-breathing/archive/2e3050fce94ef77e8d0bbf07188a6b9f93559d25.zip",
+  "version": "04.03.2025",
+  "size_mb": 19,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Герой дышит: спокойно, тяжело, в страхе — по обстановке",
+  "description": [
+   "Система дыхания героя без противогаза: спокойное, усталое после бега, тяжёлое при ранении. «Фактор страха» учитывает ночь, подземелья, врагов рядом, бой и приближение выброса — чем страшнее, тем чаще дыхание.",
+   "В установщике мужской и женский набор звуков. Дыхание замолкает на время звуков еды и лекарств и реплик героя (если стоит Voiced Actor)."
+  ],
+  "features": [
+   [
+    "Три режима",
+    "обычный, напряжённый, страх"
+   ],
+   [
+    "Фактор страха",
+    "ночь, подземелья, враги, выброс"
+   ],
+   [
+    "Мужской и женский голос",
+    "выбор в fomod"
+   ],
+   [
+    "Без накладок",
+    "пауза на звуки предметов"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "fomod с вариантами; сценарии на actor_on_before_hit, actor_item_to_slot/ruck, level.get_time_hours/rain_factor/iterate_nearest — всё есть в mod_ref. Интеграция с Voiced Actor включается только при его наличии.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "stalker leaning against a wall in a dark tunnel breathing heavily, fogged breath, flashlight on helmet, tension, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "natural_steps_foley",
+  "title": "STALKER Natural Steps & Foley",
+  "author": "Saint (AugustSaintFreytag)",
+  "source": "https://github.com/AugustSaintFreytag/stalker-natural-steps-and-foley",
+  "download": "https://github.com/AugustSaintFreytag/stalker-natural-steps-and-foley/archive/1246cbb670e52f89784a63ac58bd4096bb33fb78.zip",
+  "version": "14.02.2025",
+  "size_mb": 4,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Шорох одежды, трава под ногами и тихий шаг вприсядку",
+  "description": [
+   "Добавляет к шагам героя слой звуков снаряжения: шорох одежды (27 звуков), проход по траве (15 звуков) и отдельный тихий слой для ходьбы вприсядку, которого в игре почти не было.",
+   "Звуки меняются по стойке и скорости, накладываются до 10 каналов — движение звучит живо и естественно."
+  ],
+  "features": [
+   [
+    "Шорох одежды",
+    "на каждом шаге"
+   ],
+   [
+    "Трава",
+    "свои звуки на траве"
+   ],
+   [
+    "Присед",
+    "тихий слой крадущейся ходьбы"
+   ],
+   [
+    "Модуляция",
+    "по скорости и стойке"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Один сценарий на событии actor_on_footstep (есть в базе), вызовы level.*/db.actor сверены с mod_ref; звуки .ogg и DLTX-файл. Без шейдеров.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "close-up of a stalker's boots stepping through tall wet grass at dusk, gear straps and pouches, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "trading_sounds",
+  "title": "STALKER Trading Sounds (Ka-Ching)",
+  "author": "Saint (AugustSaintFreytag)",
+  "source": "https://github.com/AugustSaintFreytag/stalker-trading-sounds",
+  "download": "https://github.com/AugustSaintFreytag/stalker-trading-sounds/archive/4cea9457724935abca13f651fad69b0f3053eeb6.zip",
+  "version": "09.02.2025",
+  "size_mb": 0.3,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Звон кассы после удачной сделки",
+  "description": [
+   "Каждая успешная сделка — покупка или продажа, у торговца или у сталкера — сопровождается сочным звуком старого кассового аппарата.",
+   "Частота звука слегка меняется каждый раз, чтобы не надоедал. Мод только дописывает логику в UIInventory, не заменяя сценарий."
+  ],
+  "features": [
+   [
+    "Звук сделки",
+    "покупка и продажа"
+   ],
+   [
+    "Модуляция",
+    "каждый раз немного иначе"
+   ],
+   [
+    "Без замены файлов",
+    "вставка в ui_inventory"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Один сценарий, расширяет UIInventory:TMode_Sell/TMode_Buy базового ui_inventory; вызовов вне mod_ref нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "Sidorovich-style trader bunker, counter with old cash register, stalker handing over artifacts, warm lamp light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "better_stats_bars",
+  "title": "Better Stats Bars",
+  "author": "themrdemonized (demonized)",
+  "source": "https://github.com/themrdemonized/Better-Stats-Bars-STALKER-ANOMALY",
+  "download": "https://github.com/themrdemonized/Better-Stats-Bars-STALKER-ANOMALY/archive/f1b9aa94ca8950c7e65ff6757c1362d07b1aacfa.zip",
+  "version": "коммит f1b9aa9 от 2026-03-30",
+  "size_mb": 0.1,
+  "category": "Интерфейс",
+  "tagline": "Полоски защиты и характеристик в инвентаре показывают, сколько дают броня, артефакты и еда",
+  "description": [
+   "Переделывает полоски сопротивлений и состояния героя в окне инвентаря: к базовому значению брони добавляются отдельные цветные отрезки от артефактов, стимуляторов, еды и выносливости. Сразу видно, что именно защищает от радиации, огня или пси-воздействия и насколько.",
+   "Автор — тот же человек, что сделал DLTX и DXML, мод написан аккуратно: перехватывает методы класса окна инвентаря из базового ui_inventory, файлы игры не заменяет. Цвета, положение отрезков и учёт голода и сна настраиваются в MCM.",
+   "На телефоне полоски остаются того же размера, что и в базовой игре, — мод добавляет к ним цвет, а не мелкий текст, поэтому читаемость не страдает."
+  ],
+  "features": [
+   [
+    "Вклад каждого источника",
+    "Броня, артефакты, стимуляторы и еда — разными цветами на одной полоске"
+   ],
+   [
+    "Без замены файлов",
+    "Перехват методов UIInventory, совместим с другими модами инвентаря"
+   ],
+   [
+    "Настройки в MCM",
+    "Цвета, смещение отрезков, режимы совместимости"
+   ],
+   [
+    "Русский перевод",
+    "Тексты меню настроек есть в text/rus"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Проверены все сценарии (zz_ui_inventory_better_stats_bars, better_stats_bars_mcm) по mod_ref: вызовов движка вне справочника нет; ui_inventory.UIInventory и utils_ui есть в базе. Вызовы actor_status_thirst.get_last_drink/actor_status_sleep.get_last_sleep, которых нет в 1.5.3, защищены проверкой «if ... and func then». Модед-экзе не требуется, шейдеров и dll нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Close-up of a battered S.T.A.L.K.E.R. inventory screen on a rugged field tablet, colored stat bars glowing over a worn gas mask and artifacts on a wooden crate, dim bunker light, cinematic, no text"
+ },
+ {
+  "id": "enhanced_task_hud",
+  "title": "Enhanced Task HUD",
+  "author": "PsiRunner",
+  "source": "https://github.com/PsiRunner/enhanced-task-hud",
+  "download": "https://github.com/PsiRunner/enhanced-task-hud/archive/98e7fc665a9b832bcf71ae6aa863fd0bbff94383.zip",
+  "version": "1.2.0",
+  "size_mb": 0.1,
+  "category": "Интерфейс",
+  "tagline": "Текущее задание всегда на экране",
+  "description": [
+   "Выводит название и описание активного задания прямо на экран, без открытия КПК. Клавишей можно перелистывать активные задания.",
+   "Девять цветовых тем по группировкам, размер шрифта, выравнивание, фон и положение на экране — всё в MCM."
+  ],
+  "features": [
+   [
+    "Задание на экране",
+    "Название и описание"
+   ],
+   [
+    "Перелистывание",
+    "Клавиша смены задания"
+   ],
+   [
+    "Темы",
+    "9 цветов группировок или свой"
+   ],
+   [
+    "Положение",
+    "Координаты X/Y, размер шрифта"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 2 сценария, xml окна, текстура; базовых файлов не заменяет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "Cinematic first-person view of the Zone at dusk with a subtle translucent task tracker overlay in the corner, distant Pripyat skyline, stalker's rifle in view"
+ },
+ {
+  "id": "immersive_run_timer",
+  "title": "Immersive Run Timer",
+  "author": "Sephellive",
+  "source": "https://github.com/sephellive/sephellive-immersive-run-timer",
+  "download": "https://github.com/sephellive/sephellive-immersive-run-timer/archive/fbcd0aeedc08ba6c1742ea83ffea77caedbd4a56.zip",
+  "version": "коммит fbcd0ae от 2026-09-11 (1.5.10)",
+  "size_mb": 0.03,
+  "category": "Интерфейс",
+  "tagline": "Часы прохождения на экране в стилизованной рамке",
+  "description": [
+   "Показывает на экране время текущего прохождения в одной из пяти стилизованных рамок (радиационный прибор, полевой хронометр, карта Зоны и др.) или простым текстом.",
+   "Положение задаётся ползунками в MCM с предпросмотром, размер простого текста — от 1 до 4. Рамки по умолчанию уменьшены до 60% — на телефоне стоит увеличить. Есть русские тексты в правильной кодировке."
+  ],
+  "features": [
+   [
+    "Время прохождения",
+    "На экране постоянно"
+   ],
+   [
+    "Пять рамок",
+    "Или простой текст"
+   ],
+   [
+    "Позиция и размер",
+    "Ползунки в MCM"
+   ],
+   [
+    "Русский",
+    "Меню на русском"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 3 сценария, xml, 5 текстур. Проверка по mod_ref: вызовов вне справочника нет; шрифты GetFontLetterica16Russian/Graffiti — функции движка. Мелковат по умолчанию (60%), но размер настраивается.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Old Soviet field chronometer with a glowing dial strapped to a stalker's wrist, rain and fog of the Zone behind, cinematic S.T.A.L.K.E.R. close-up, no text"
+ },
+ {
+  "id": "instant_tooltip_plus",
+  "title": "Instant Tooltip+",
+  "author": "GlorifiedPig",
+  "source": "https://github.com/GlorifiedPig/instant-tooltip-plus",
+  "download": "https://github.com/GlorifiedPig/instant-tooltip-plus/archive/a61d1133d3bd5cdc6818406886d9a3e26bf8aca4.zip",
+  "version": "коммит a61d113 от 2026-06-13",
+  "size_mb": 1.0,
+  "category": "Интерфейс",
+  "tagline": "Подсказки к предметам появляются мгновенно",
+  "description": [
+   "Убирает задержку перед показом подсказки к предмету в инвентаре, тайнике, мастерской и при торговле. На телефоне это заметно: подсказка появляется сразу после касания, а не через полсекунды.",
+   "Клавишами Ctrl на клавиатуре подсказки можно скрыть или инвертировать — на телефоне это не нужно, по умолчанию работает мгновенный показ."
+  ],
+  "features": [
+   [
+    "Мгновенно",
+    "Без задержки показа"
+   ],
+   [
+    "Везде",
+    "Инвентарь, мастерская, торговля, подробности"
+   ],
+   [
+    "Один сценарий",
+    "Без настроек и зависимостей"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "gamedata: 1 сценарий instant_tooltip_plus.script (меняет поле delay у окон ui_inventory, ui_itm_details, ui_workshop). Проверка по mod_ref: вызовов вне справочника нет. 1 МБ архива — обложка.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Stalker inventory screen on a cracked old tablet with an item info card instantly popping up over a rifle icon, dim bunker, cinematic S.T.A.L.K.E.R. mood, no text"
+ },
+ {
+  "id": "interactive_pda_reports",
+  "title": "Interactive PDA Reports",
+  "author": "YeikoD",
+  "source": "https://github.com/YeikoD/STALKER-Anomaly--InteractivePDAReports",
+  "download": "https://github.com/YeikoD/STALKER-Anomaly--InteractivePDAReports/archive/6e5962277d8bed902de97cae3f9c8a4c9ef07289.zip",
+  "version": "коммит 6e59622 от 2026-07-16",
+  "size_mb": 9.3,
+  "category": "Интерфейс",
+  "tagline": "Герой и другие сталкеры переписываются в ПДА о стычках, находках и обысках",
+  "description": [
+   "Оживляет ленту сообщений ПДА: когда вы обыскиваете труп, убиваете кого-то или находите тайник, ваш персонаж сам отправляет сообщение, а другие сталкеры отвечают — по-разному в зависимости от отношения к погибшему (друг, враг, нейтрал).",
+   "Много вариантов реплик, частота и типы сообщений настраиваются в MCM. Есть полный русский перевод (text/rus) рядом с английским и испанским.",
+   "Сообщения выводятся стандартным окном новостей базовой игры, поэтому читаются так же, как обычные сообщения ПДА."
+  ],
+  "features": [
+   [
+    "Живая лента ПДА",
+    "Реплики героя и ответы сталкеров"
+   ],
+   [
+    "Учитывает отношения",
+    "Разные ответы для друзей, врагов и нейтралов"
+   ],
+   [
+    "Русский перевод",
+    "Полный набор текстов в text/rus"
+   ],
+   [
+    "Настройки",
+    "Частота и типы сообщений в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 2 сценария и 24 xml текстов. Проверка по mod_ref: вызовов вне справочника нет, события из базы, разделов не добавляет. Большая часть 9 МБ архива — картинки fomod; сам мод весит меньше 0,2 МБ.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Stalker sitting by a campfire at night reading messages on a glowing old PDA, other stalkers silhouetted in the background, abandoned village, cinematic S.T.A.L.K.E.R. mood, no text"
+ },
+ {
+  "id": "enhanced_ground_items",
+  "title": "ITsPorkys Enhanced Ground Items",
+  "author": "ITsPorky",
+  "source": "https://github.com/ITsPorky/ITsPorky_EnhancedGroundItems",
+  "download": "https://github.com/ITsPorky/ITsPorky_EnhancedGroundItems/archive/9ecf467a1ed688798706c89a8ea52f1cc7a0da0b.zip",
+  "version": "1.0.0 (коммит 9ecf467)",
+  "size_mb": 52,
+  "category": "Интерфейс",
+  "tagline": "Метки предметов на земле и карточка характеристик при взгляде",
+  "description": [
+   "По клавише включаются маркеры на лежащих рядом предметах (дальность 1–50 м), а при взгляде на предмет — окно с его характеристиками. Больше не нужно ползать по траве в поисках патронов.",
+   "Всё включается и выключается в MCM. Архив ветки большой из-за анимированных картинок описания, сама игровая часть — три сценария."
+  ],
+  "features": [
+   [
+    "Маркеры предметов",
+    "На земле в заданном радиусе"
+   ],
+   [
+    "Карточка предмета",
+    "Характеристики при взгляде"
+   ],
+   [
+    "Переключение",
+    "Клавиша в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария, без замены базовых файлов.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "First-person view in a ruined warehouse with small glowing markers floating above scattered ammo and medkits on the floor, a stat card hovering near a rifle, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "kill_tracker",
+  "title": "KillTracker",
+  "author": "Ishmaeel (по мотивам Body Dots от RavenAscendant)",
+  "source": "https://github.com/Ishmaeel/kill-tracker",
+  "download": "https://github.com/Ishmaeel/kill-tracker/archive/8bbf95eea005ed7ae28b39bcbd6baa84af67fb7d.zip",
+  "version": "коммит 8bbf95e от 13.10.2024",
+  "size_mb": 2.2,
+  "category": "Интерфейс",
+  "tagline": "Убитые вами враги отмечаются точками на карте КПК",
+  "description": [
+   "Если у вас в слоте КПК модели 3 с заряженной батареей, каждый убитый вами человек или мутант отмечается точкой на карте и миникарте. Отметка снимается, когда тело обыскано.",
+   "Удобно находить трупы после перестрелки в траве и темноте и не терять добычу."
+  ],
+  "features": [
+   [
+    "Точки на карте",
+    "Только ваши убийства"
+   ],
+   [
+    "Снимается при обыске",
+    "Карта не захламляется"
+   ],
+   [
+    "Нужен КПК 3.1",
+    "Логичное ограничение"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Один сценарий: level.map_add_object_spot_ser / map_remove_object_spot (есть). Заменяет configs/ui/map_spots_relations.xml — сверил с нашим: отличие только в метке deadbody (добавлена метка на большой карте).",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A glowing PDA map held in a gloved hand showing small grey dots marking fallen enemies, blurred battlefield with bodies in tall grass behind, dusk, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "minimap_toggle",
+  "title": "MiniMap Toggle",
+  "author": "RavenAscendant (RAX)",
+  "source": "https://github.com/RAX-Anomaly/MiniMapToggle",
+  "download": "https://github.com/RAX-Anomaly/MiniMapToggle/archive/76b2e0ba152eaac5c613c0b10d7bf92934c9bdbf.zip",
+  "version": "коммит 76b2e0b от 2022-01-05",
+  "size_mb": 0.01,
+  "category": "Интерфейс",
+  "tagline": "Скрыть и показать миникарту кнопкой",
+  "description": [
+   "Добавляет в MCM кнопку, которая прячет и показывает миникарту. На телефоне это освобождает угол экрана, который часто занят кнопками управления.",
+   "Крошечный мод из одного сценария, есть русские тексты."
+  ],
+  "features": [
+   [
+    "Миникарта по кнопке",
+    "Показ и скрытие"
+   ],
+   [
+    "Один сценарий",
+    "Почти не влияет на производительность"
+   ],
+   [
+    "Русский",
+    "Тексты в text/rus"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 1 сценарий и 2 xml текстов. Проверка по mod_ref: вызовов вне справочника нет, события из базы.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "First-person view in an abandoned Zone village with an empty clean screen corner, fog, ruined houses, cinematic S.T.A.L.K.E.R. mood, no text"
+ },
+ {
+  "id": "new_item_highlight",
+  "title": "NewItemHighlight",
+  "author": "RavenAscendant (RAX)",
+  "source": "https://github.com/RAX-Anomaly/NewItemHighlight",
+  "download": "https://github.com/RAX-Anomaly/NewItemHighlight/archive/fdc182f11586c90705f533d1f8054486f4d74f31.zip",
+  "version": "коммит fdc182f от 17.07.2021",
+  "size_mb": 0.01,
+  "category": "Интерфейс",
+  "tagline": "Подсвечивает только что подобранные предметы в рюкзаке",
+  "description": [
+   "Новые предметы в инвентаре получают отметку, пока вы их не просмотрите. После обыска нескольких трупов сразу видно, что прибавилось в рюкзаке.",
+   "Маленький мод из двух сценариев, настраивается через MCM."
+  ],
+  "features": [
+   [
+    "Отметка новых вещей",
+    "Значок на иконке недавно полученного предмета"
+   ],
+   [
+    "Сбрасывается сама",
+    "Отметка пропадает после просмотра"
+   ],
+   [
+    "Настройки",
+    "Через MCM"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Два сценария и текст, без замены базовых файлов. Общий с SortingPlus файл rax_persistent_highlight.script — того же автора.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Stalker's gloved hands sorting freshly looted items under a flashlight beam in a dark basement, one item faintly glowing, cinematic, S.T.A.L.K.E.R. mood"
+ },
+ {
+  "id": "rerun_new_game_templates",
+  "title": "ReRun — шаблоны новой игры",
+  "author": "Sorano (curesadrain)",
+  "source": "https://github.com/curesadrain/ReRun",
+  "download": "https://github.com/curesadrain/ReRun/archive/f21432a380415bf2d401787c987b47ee201d10b1.zip",
+  "version": "коммит f21432a от 2026-11-01",
+  "size_mb": 0.5,
+  "category": "Интерфейс",
+  "tagline": "Сохранённые шаблоны персонажа для экрана новой игры",
+  "description": [
+   "Добавляет на экран создания новой игры кнопку шаблонов: можно сохранить имя, группировку, иконку, стартовую карту, сложность, экономику, деньги и снаряжение и потом начать новое прохождение в один клик.",
+   "Сделан на DXML: базовые ui_mm_faction_select.xml и ui_mm_faction_select.script не перезаписываются, кнопка добавляется поверх. Окно шаблонов сделано крупным шрифтом letterica18 с контрастными полями — хорошо для телефона.",
+   "В архиве шесть вариантов расположения кнопки (папки 01–06) — ставится основная папка 00_Core и один вариант. Есть русские тексты."
+  ],
+  "features": [
+   [
+    "Шаблоны персонажа",
+    "Сохранение и загрузка настроек новой игры"
+   ],
+   [
+    "DXML",
+    "Не заменяет файлы экрана новой игры"
+   ],
+   [
+    "Крупный шрифт",
+    "Окно рассчитано на читаемость"
+   ],
+   [
+    "Выбор места кнопки",
+    "6 вариантов в fomod"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Состав: 00_Core/gamedata (сценарий modxml_new_game_templates, xml, 3 текстуры) и варианты 01–06 с одним xml. Проверка по mod_ref: вызовов вне справочника нет, событий и зависимостей нет. DXML у нас поддерживается.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Stalker standing at the edge of the Zone at dawn choosing his gear laid out on a tarp, rifle, PDA and backpack, cinematic S.T.A.L.K.E.R. composition, no text"
+ },
+ {
+  "id": "sorting_plus",
+  "title": "SortingPlus",
+  "author": "RavenAscendant (RAX), Ishmaeel",
+  "source": "https://github.com/RAX-Anomaly/SortingPlus",
+  "download": "https://github.com/RAX-Anomaly/SortingPlus/releases/download/latest/SortingPlus.2022.09.15.zip",
+  "version": "2022.09.15",
+  "size_mb": 0.04,
+  "category": "Интерфейс",
+  "tagline": "Рюкзак по полочкам: группировка предметов, избранное и хлам",
+  "description": [
+   "Включает спрятанную в базовой игре группировку предметов по видам в инвентаре, у торговца и в тайниках, и расширяет её: порядок групп настраивается в sortingplus.ltx или через MCM.",
+   "Предмет можно пометить как избранный (клавиша K) — тогда «Переложить всё» его не тронет, или как хлам (клавиша J) — тогда он сам отправляется в окно продажи у торговцев, которые такое покупают. Метки подсвечиваются цветом."
+  ],
+  "features": [
+   [
+    "Группы предметов",
+    "Оружие, патроны, еда, медицина и т.д. идут блоками"
+   ],
+   [
+    "Избранное",
+    "Защищено от переноса кнопкой «Всё»"
+   ],
+   [
+    "Хлам",
+    "Сам уходит в окно продажи"
+   ],
+   [
+    "Свой порядок",
+    "Через MCM или sortingplus.ltx"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Только сценарии, тексты и иконки; подменяет методы ui_inventory.UIInventory, которые есть в базовой 1.5.3 (наш ui_inventory.script не изменён относительно базы). MCM необязателен.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 3.0 (по сведениям производных модов)",
+  "image_prompt": "An open stalker backpack with neatly sorted gear laid out on a tarp: ammo boxes, canned food, medkits, a rifle, in a ruined Pripyat apartment at golden hour, cinematic, gritty"
+ },
+ {
+  "id": "stack_toggle",
+  "title": "Stack Toggle",
+  "author": "bellyillish",
+  "source": "https://github.com/bellyillish/stack-toggle",
+  "download": "https://github.com/bellyillish/stack-toggle/archive/feb131d457960f1caa79ce04b06f966d8409b73b.zip",
+  "version": "коммит feb131d от 2025-06-13",
+  "size_mb": 6.4,
+  "category": "Интерфейс",
+  "tagline": "Кнопка включения и выключения стопок предметов в инвентаре",
+  "description": [
+   "Добавляет в инвентарь кнопку, которая разворачивает стопки одинаковых предметов в отдельные ячейки и обратно. Удобно вытащить из стопки один предмет — на телефоне это проще, чем возиться с маленьким окном выбора количества.",
+   "Кнопку можно передвинуть в MCM, отдельные типы предметов (болты, нашивки) можно оставить всегда в стопках. Кнопка добавляется через DXML, базовые xml не заменяются. Есть русский текст."
+  ],
+  "features": [
+   [
+    "Стопки по кнопке",
+    "Развернуть и свернуть"
+   ],
+   [
+    "DXML",
+    "Кнопка без замены xml инвентаря"
+   ],
+   [
+    "Исключения",
+    "Что всегда держать стопкой"
+   ],
+   [
+    "Русский",
+    "Тексты в text/rus"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 3 сценария (в т.ч. modxml_ui_stack_toggle), 3 xml, 1 текстура; 6 МБ архива — исходники картинок. Проверка по mod_ref: функций вне справочника нет. Событие mcm_option_change посылает сам MCM.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Inventory grid of a stalker's stash with identical ammo boxes split into separate cells, worn metal case, bunker light, cinematic S.T.A.L.K.E.R. still life, no text"
+ },
+ {
+  "id": "status_icons_toggle",
+  "title": "Status Icons Toggle",
+  "author": "Expand (expand0501)",
+  "source": "https://github.com/expand0501/status-icons-toggle",
+  "download": "https://github.com/expand0501/status-icons-toggle/archive/26df272ca41b6423f664e7b3f88555a87ed59df6.zip",
+  "version": "коммит 26df272 от 2026-11-17",
+  "size_mb": 0.05,
+  "category": "Интерфейс",
+  "tagline": "Включение и выключение каждой иконки состояния на экране по отдельности",
+  "description": [
+   "Позволяет в MCM скрыть любые отдельные значки состояния на экране: кровотечение, радиацию, голод, усталость, действие стимуляторов и т.д. Удобно убрать постоянно висящие иконки, которые на маленьком экране закрывают обзор.",
+   "Мод ничего не заменяет: он оборачивает функции стандартного actor_status.script базовой игры. В сохранения ничего не пишет — можно ставить и убирать посреди прохождения.",
+   "Тексты меню есть на русском. На телефоне только разгружает экран."
+  ],
+  "features": [
+   [
+    "Каждая иконка отдельно",
+    "Свой переключатель в MCM"
+   ],
+   [
+    "Без замены файлов",
+    "Обёртка над actor_status базовой игры"
+   ],
+   [
+    "Безопасно для сохранений",
+    "Ничего не хранит"
+   ],
+   [
+    "Русский",
+    "Перевод меню настроек"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Файлы в src/gamedata (2 сценария, 2 xml текста). Проверка по mod_ref: вызовов вне справочника нет, нужен только ui_mcm; actor_status — сценарий базы. Автор прямо пишет: работает с ванильным actor_status.script, файлы не заменяет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 4.0",
+  "image_prompt": "First-person view in the Zone at dusk, minimalist clean HUD with only a few small status icons in the corner, rusty fence and fog, cinematic S.T.A.L.K.E.R. atmosphere, no text"
+ },
+ {
+  "id": "anomaly_stashfix",
+  "title": "Fix Stale Stash IDs (anomaly-stashfix)",
+  "author": "simonwdev",
+  "source": "https://github.com/simonwdev/anomaly-stashfix",
+  "download": "https://github.com/simonwdev/anomaly-stashfix/releases/download/v1.0.0/anomaly-stashfix-v1.0.0.zip",
+  "version": "1.0.0",
+  "size_mb": 0.02,
+  "category": "Исправления",
+  "tagline": "Исправляет ошибку 1.5.3, из-за которой награда-тайник попадает в объект, который нельзя открыть",
+  "description": [
+   "Ошибка базовой игры: менеджер тайников хранит кандидатов по номерам объектов, а номера после удаления объектов переиспользуются. В итоге отметка тайника иногда ведёт к предмету, который вовсе не ящик, — открыть его нельзя, а отметка не исчезает.",
+   "Мод не даёт этому случаться и умеет чистить сохранения, где такая «вечная» отметка уже появилась. Ошибка есть в чистой 1.5.3 без модов.",
+   "Работает заплаткой на лету, без замены файлов, поэтому ни с чем не конфликтует."
+  ],
+  "features": [
+   [
+    "Корректные тайники",
+    "награда всегда попадает в настоящий тайник"
+   ],
+   [
+    "Ремонт сохранений",
+    "убирает уже испорченные отметки"
+   ],
+   [
+    "Без замены файлов",
+    "заплатка поверх treasure_manager"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Один сценарий zzz_stashfix_stale_ids.script, файлы базы не заменяются. Оборачивает функции treasure_manager базы; вызовов движка и событий вне справочника нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "AGPL-3.0",
+  "image_prompt": "Cinematic shot of a hidden stalker stash in a mossy concrete pipe in the Zone, a rusty ammo box half-buried, soft morning fog, beam of light falling on it, no text"
+ },
+ {
+  "id": "blindside_reanimation",
+  "title": "Blindside's Weapons Reanimation and Rebalance (Legacy)",
+  "author": "Blindside (перезалив Grokitach)",
+  "source": "https://github.com/Grokitach/blindside_reanimation_legacy",
+  "download": "https://github.com/Grokitach/blindside_reanimation_legacy/archive/91d19c6e96365bdf7392a1667a4bfd994a583be4.zip",
+  "version": "18.11.2024",
+  "size_mb": 139,
+  "format": "zip",
+  "category": "Оружие",
+  "tagline": "Новые анимации и звуки для 33 ванильных стволов",
+  "description": [
+   "Перерисованные анимации, звуки и частично модели для ванильного оружия: семейство АК, АКС-74У, РПК, СКС, СВТ, Мосинка, ППШ, ТОЗ, Сайга, Вепрь, ПМ, ПБ, АПС, «Форт», «Грач», Кипарис, Vz.61, L85 и другие. Плюс ребаланс отдачи.",
+   "В архиве опция «Vanilla Weapon Stats» — те же анимации без изменений характеристик. Есть настройка поля зрения в прицеле (MCM)."
+  ],
+  "features": [
+   [
+    "33 ствола",
+    "перерисованные анимации"
+   ],
+   [
+    "Новые звуки",
+    "weapon_sounds.ltx"
+   ],
+   [
+    "Ребаланс",
+    "или ванильные характеристики"
+   ],
+   [
+    "Поле зрения в прицеле",
+    "MCM-настройка"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "teivaz_gunslinger",
+   "weapon_fix_rebalance"
+  ],
+  "compat": "Все ссылки на секции (прицелы, глушители, патроны, звуки) сверены с базовыми настройками 1.5.3 — отсутствующих нет. Сценарии scope_fov_mcm/scoping_hud_fov: только actor_on_weapon_zoom_in/out и консольная hud_fov. Модели .ogf/.omf формата Anomaly, шейдеров нет.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "first-person view of a stalker reloading an AK-74 in a ruined building, detailed hands and magazine, dust in light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "weapon_fix_rebalance",
+  "title": "Fix And Rebalance of Weapon Stats",
+  "author": "MazConelly",
+  "source": "https://github.com/MazConelly/Fix-And-Rebalance-of-Weapon-Stats",
+  "download": "https://github.com/MazConelly/Fix-And-Rebalance-of-Weapon-Stats/releases/download/v1.4/Fix.And.Rebalance.of.Weapon.Stats.7z",
+  "version": "1.4",
+  "size_mb": 0.6,
+  "format": "7z",
+  "category": "Оружие",
+  "tagline": "Реалистичный баланс дальности, скорострельности и веса патронов",
+  "description": [
+   "Пересмотр характеристик ванильного оружия по реальным образцам: пистолеты — для ближнего боя (75–150 м), пистолеты-пулемёты — 150–250 м, 5,56 — около 500 м, 9×39 — 400 м, снайперские винтовки — дальше всех. Взамен — меньше вес, выше скорострельность и скорость пули.",
+   "Включены исправления скорострельности (HellblaueHoelle, Georg_Ravioli для АН-94) и облегчённые патроны (ReWeight Ammo). Для ванили нужна папка «00 Base game» в fomod."
+  ],
+  "features": [
+   [
+    "Дальность по калибру",
+    "без снайперства из пистолета"
+   ],
+   [
+    "Скорострельность",
+    "исправленные значения"
+   ],
+   [
+    "Лёгкие патроны",
+    "ReWeight Ammo"
+   ],
+   [
+    "DLTX",
+    "без замены файлов"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "blindside_reanimation"
+  ],
+  "compat": "00 Base game: 255 секций ![…] в DLTX — все есть в базовых настройках 1.5.3 (сверено); mod_parts на базовый parts.ltx. Без сценариев и шейдеров. Остальные папки fomod — заплатки для чужих паков, не нужны.",
+  "confidence": "high",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "table with disassembled rifles, ammunition boxes and calipers in a stalker workshop, ballistic charts on the wall, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "itheon_new_tasks",
+  "title": "iTheon's New Tasks Addon",
+  "author": "iTheon",
+  "source": "https://github.com/Grokitach/iTheon-New-Tasks-Addon",
+  "download": "https://github.com/Grokitach/iTheon-New-Tasks-Addon/archive/08c9fc0a6f2c55cd6a71724bc3e1b8b975cbb66c.zip",
+  "version": "0.4.1a (коммит в ветке master)",
+  "size_mb": 5,
+  "category": "Сюжет",
+  "tagline": "Два сюжетных цикла и полтора десятка новых заданий от Петренко, Лукаша, Сахарова, Сидоровича и других",
+  "description": [
+   "Большой набор новых заданий, которые заметно отличаются от однотипных «принеси-убей». Защита Барахолки от бандитского набега, уничтожение военного вертолёта, удержание части Лиманска против штурма Монолита, охота на контролёра без повреждения головы, ночные расследования пропаж сталкеров на Тёмной долине и Свалке.",
+   "Два длинных сюжетных цикла: «Живой огонь» (начинается в Баре после «Живой легенды» и отключения Выжигателя) и «Тайна болот», продолжающая истории других заданий. У квестов свои диалоги, озвучка и несколько новых моделей.",
+   "Задания выдают важные персонажи базовой игры — Петренко, Лукаш, Душман, Сахаров, Воронин, Кузнецов, Сидорович, Бармен, Холод и другие."
+  ],
+  "features": [
+   [
+    "Сюжетные циклы",
+    "«Живой огонь» и «Тайна болот» с несколькими этапами"
+   ],
+   [
+    "Задания от лидеров",
+    "новые поручения от ключевых персонажей группировок"
+   ],
+   [
+    "Ночные расследования",
+    "мистические задания, доступные с 22:00 до 3:00"
+   ],
+   [
+    "Свои диалоги и звуки",
+    "озвученные реплики и новые модели"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Только gamedata: 34 сценария, 22 ltx, 14 xml, звуки, 5 моделей. Файлы базы не заменяются. Диалоги добавляются через DXML (modxml_nta.script, событие on_xml_read) — у нас есть; автор пишет про «модифицированный движок» именно ради DXML/DLTX. Сверка 34 сценариев: событий и вызовов движка вне справочника нет; ссылки bind_physic_object.generic_physics_binder и game_relations.ENEMIES есть в 1.5.3 (класс и константа).",
+  "confidence": "high",
+  "saves": "new_items",
+  "license": "MIT",
+  "image_prompt": "Cinematic night scene in the Zone, a lone stalker with a flashlight investigating an abandoned village at Darkscape, eerie fog, distant silhouettes, moonlight through dead trees, tense horror atmosphere, no text"
+ },
+ {
+  "id": "aoldri_addon_deps",
+  "title": "Anomaly Addon Dependencies (Radial Menu, Universal Animation Scripts)",
+  "author": "Aoldri",
+  "source": "https://github.com/Aoldri/anomaly-addon-deps",
+  "download": "https://github.com/Aoldri/anomaly-addon-deps/releases/download/v2.8.2/AnomalyAddonDependencies.zip",
+  "version": "2.8.2",
+  "size_mb": 0.06,
+  "category": "Библиотеки",
+  "tagline": "Библиотеки для модов: круговое меню и общие сценарии анимаций оружия и детекторов",
+  "description": [
+   "Две служебные библиотеки, которые требуют многие современные моды. Anomaly Radial Menu — готовое круговое меню, через которое моды показывают выбор действий.",
+   "Universal Animation Scripts — общий слой для анимаций: переходы между анимациями, прерывание бега, перезарядка в прицеле, правильные анимации при клине и при детекторе в руке. Моды анимаций подключаются к нему вместо того, чтобы спорить за одни и те же функции.",
+   "В комплекте примеры для авторов модов; игроку их ставить не нужно."
+  ],
+  "features": [
+   [
+    "Круговое меню",
+    "общий интерфейс выбора для модов"
+   ],
+   [
+    "Анимации",
+    "переходы, прерывание бега, перезарядка в прицеле"
+   ],
+   [
+    "Совместимость",
+    "необязательные связи с другими модами проверяются на наличие"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "В выпуске папки AnomalyRadialMenu и «Universal Animation Scripts» (по gamedata в каждой) и два примера ARM-example*. Файлы базы не заменяются. 14 сценариев сверены: вызовов движка и событий вне справочника нет; arti_jamming, enhanced_animations, zzz_ea_addon_backpack вызываются только под проверкой «if модуль then».",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "install_dirs": [
+   "AnomalyRadialMenu",
+   "Universal Animation Scripts"
+  ],
+  "image_prompt": "Cinematic first-person view of a stalker's gloved hands holding a rifle and an anomaly detector in a dark tunnel of the Zone, faint radial glow of a choice wheel overlay suggested by light, no text"
+ },
+ {
+  "id": "npcs_die_in_anomalies",
+  "title": "Beef's NPCs Die in Anomalies",
+  "author": "TheRealBeef",
+  "source": "https://github.com/TheRealBeef/Beefs-NPCs-die-in-Anomalies",
+  "download": "https://github.com/TheRealBeef/Beefs-NPCs-die-in-Anomalies/archive/e297c52793795c8ef997db6c4164dc68b18f4155.zip",
+  "version": "коммит e297c52 от 07.11.2021",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Аномалии опасны не только для игрока",
+  "description": [
+   "В базовой игре НПС неуязвимы для аномалий. С модом сталкеры и враги получают урон, а у мест с аномалиями появляются тела с добычей.",
+   "Отдельно настраиваются компаньоны, важные НПС (торговцы, сюжетные) и остальные: всегда, никогда или с шансом. Радиус действия ограничивает нагрузку и лишнюю добычу."
+  ],
+  "features": [
+   [
+    "Урон от аномалий",
+    "Для НПС в радиусе от игрока"
+   ],
+   [
+    "Три группы",
+    "Компаньоны, важные, остальные"
+   ],
+   [
+    "Шанс",
+    "Вероятность для каждой группы"
+   ],
+   [
+    "Радиус",
+    "По умолчанию 150 м"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Событие npc_on_before_hit и IsAnomaly — базовые. Заменяет game_difficulties.script — сверил с 1.5.3: все 14 функций на месте; наш файл не отличается от базы.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A dead stalker lying near a shimmering gravitational anomaly in a foggy forest clearing, his backpack scattered, distant figure watching, cinematic S.T.A.L.K.E.R. atmosphere"
+ },
+ {
+  "id": "fast_corpse_clear",
+  "title": "Fast Corpse Clear",
+  "author": "nikAizuddin (на основе кода Alundaio)",
+  "source": "https://github.com/nikAizuddin/fast-corpse-clear",
+  "download": "https://github.com/nikAizuddin/fast-corpse-clear/archive/e6822d808b396bd3f97cc0d249f863c98543b6b5.zip",
+  "version": "коммит e6822d8 от 10.01.2020",
+  "size_mb": 0.01,
+  "category": "Геймплей",
+  "tagline": "Тела убитых убираются быстрее — меньше нагрузка на телефон",
+  "description": [
+   "Меняет пределы менеджера трупов: тела, не нужные сюжету, удаляются сразу, как только выполнены условия. На слабых устройствах это уменьшает число объектов на локации.",
+   "Минус — тела могут исчезать до обыска, поэтому лучше в паре с метками убитых."
+  ],
+  "features": [
+   [
+    "Быстрая уборка",
+    "Нулевые пороги удаления"
+   ],
+   [
+    "Сюжетные тела не трогает",
+    "Как в базовой логике"
+   ],
+   [
+    "Меньше объектов",
+    "Полезно для производительности"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Заменяет базовый release_body_manager.script — сверил с 1.5.3: те же 9 функций, изменены только константы; наш файл не отличается от базы.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "CC0 1.0",
+  "image_prompt": "An empty battlefield in the Zone at dawn, only bloodstains and spent casings left where bodies lay, fog rolling over, cinematic S.T.A.L.K.E.R. mood"
+ },
+ {
+  "id": "mugging_squads",
+  "title": "Mugging Squads",
+  "author": "demonized (themrdemonized)",
+  "source": "https://github.com/themrdemonized/STALKER-Anomaly-Mugging-Squads",
+  "download": "https://github.com/themrdemonized/STALKER-Anomaly-Mugging-Squads/archive/b5cb755599959b6a0eb03cb5350125b240e12e67.zip",
+  "version": "коммит b5cb755 от 02.05.2024",
+  "size_mb": 2.9,
+  "category": "Геймплей",
+  "tagline": "Бандиты останавливают и требуют отдать вещи — или стреляют",
+  "description": [
+   "Отряды бандитов (и других недружелюбных группировок по настройке) иногда перехватывают игрока: подходят, окликают и требуют отдать часть снаряжения. Можно откупиться, попробовать договориться или начать бой.",
+   "Сделано своим поведением ИИ и диалогами с озвучкой. Безопасные локации, частота, требуемые ранги и репутация задаются в MCM."
+  ],
+  "features": [
+   [
+    "Ограбление на дороге",
+    "Отряд сам выходит на игрока"
+   ],
+   [
+    "Выбор",
+    "Отдать вещи, поговорить или драться"
+   ],
+   [
+    "Озвучка",
+    "Свои реплики бандитов"
+   ],
+   [
+    "Гибкие условия",
+    "Частота, ранги, безопасные зоны"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Ядро на событиях squad_on_update, npc_on_before_hit, server_entity_on_unregister (все есть) и своей схеме ИИ на property_evaluator. Единственный вызов вне нашего движка — debug_render в отладочном режиме, по умолчанию выключенном; в MCM отладку не включать.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Three bandits in tracksuits and leather jackets blocking a dirt road in the Zone, one pointing a sawed-off shotgun at the viewer, foggy morning, cinematic S.T.A.L.K.E.R. tension"
+ },
+ {
+  "id": "not_enough_npcs",
+  "title": "Not Enough NPCs",
+  "author": "explorerbee, kostyumier, dzimka",
+  "source": "https://github.com/explorerbeer/Not-Enough-NPCs",
+  "download": "https://github.com/explorerbeer/Not-Enough-NPCs/archive/ba485055f4b3044502238f5fab6ba525a515e4ba.zip",
+  "version": "коммит ba48505 от 24.03.2025",
+  "size_mb": 62,
+  "category": "Геймплей",
+  "tagline": "Медики и механики на базах группировок — с диалогами и заданиями",
+  "description": [
+   "Добавляет недостающих ключевых НПС — медиков и механиков — на базы группировок: Кордон, Свалка, Тёмная долина, Кладбище техники, Янтарь, Затон, Юпитер, окрестности Припяти. У каждого своя модель, портрет и диалоги, медики лечат раненых, механики чинят и улучшают.",
+   "Есть верстак механика на Свалке и задания. Русский текст написан авторами."
+  ],
+  "features": [
+   [
+    "Новые медики",
+    "Лечение и торговля медициной"
+   ],
+   [
+    "Новые механики",
+    "Ремонт, улучшения, верстак"
+   ],
+   [
+    "Свои модели",
+    "Уникальные персонажи и портреты"
+   ],
+   [
+    "Диалоги и задания",
+    "Русская локализация"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 7 сценариев; НПС заселяются через DLTX-правки смарт-террейнов (mod_*.ltx) и DXML (modxml_nep.script) — то, что у нас работает. Верстак ставится сценарием alife_create при первом обновлении. Заменяет utils_stpk.script — все 133 функции 1.5.3 на месте. Новые .ogf-модели персонажей — стоит проверить их загрузку на телефоне.",
+  "confidence": "medium",
+  "saves": "new_items",
+  "license": "не указана (модели Dux — проприетарные)",
+  "image_prompt": "A field medic in a worn Loner jacket treating a wounded stalker inside a makeshift clinic in an abandoned building, mechanic's workbench in the background, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "outfit_parts_overhaul",
+  "title": "Outfit Parts Overhaul (OPO)",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/anomaly-opo",
+  "download": "https://github.com/ahuyn/anomaly-opo/releases/download/latest/anomaly-opo.2023.05.05.zip",
+  "version": "2023.05.05",
+  "size_mb": 0.27,
+  "category": "Геймплей",
+  "tagline": "Броня из деталей: чини даже разбитый костюм, если хватает запчастей",
+  "description": [
+   "Костюм состоит из деталей (ткань, пластины, огнеупорный слой и т.д.). Максимальное состояние брони = 20% + 80% от среднего состояния деталей. Разный урон бьёт по разным деталям: псевдособака рвёт ткань, кислота плавит пластины.",
+   "Ремонтные наборы подходят под класс брони и чинят разные детали; детали можно менять и использовать как опорные. Чинить можно с 0% без верстака, если есть материалы. В архиве — варианты: крафт брони, наборы модификаций, совместимость с Outfit Speed."
+  ],
+  "features": [
+   [
+    "Детали костюма",
+    "Предел состояния зависит от деталей"
+   ],
+   [
+    "Разный урон",
+    "Тип повреждения бьёт по своим деталям"
+   ],
+   [
+    "Ремонт с нуля",
+    "Любым набором, без верстака"
+   ],
+   [
+    "Варианты",
+    "armor crafter, armor_modkits, патч скорости"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 9 сценариев основной части; зависимости (trader_autoinject, encyclopedia, workshop_autoinject, inv_upgrades, repair_custom) вкладываются при сборке выпуска — проверены в репозитории anomaly-dependencies. Папку «wpo patch» не ставить (WPO требует модифицированный движок).",
+  "confidence": "medium",
+  "saves": "new_items",
+  "license": "не указана",
+  "image_prompt": "A stalker repairing a torn armored suit with glue and armor plates by lantern light in an abandoned workshop, tools scattered, cinematic S.T.A.L.K.E.R. realism"
+ },
+ {
+  "id": "thirst_hunger_sleep_palmic",
+  "title": "Palmic Hunger, Thirst, Sleep and Radiation adjustment",
+  "author": "palmic (на основе Arszi's Radiation Overhaul)",
+  "source": "https://github.com/palmic/palmic-thirst-hunger-sleep-adjustment",
+  "download": "https://github.com/palmic/palmic-thirst-hunger-sleep-adjustment/archive/6f8532af7482a2e9442a8a58a172f890dec470aa.zip",
+  "version": "1.0 (коммит 6f8532a)",
+  "size_mb": 0.3,
+  "category": "Геймплей",
+  "tagline": "Голод, жажда и сон в реалистичном темпе",
+  "description": [
+   "Перенастраивает потребности: при покое жажда заметна примерно через сутки, опасна — через двое; при ходьбе, беге и спринте нарастает в 2,3, 5 и 10 раз быстрее. Похожим образом пересчитаны голод и сон.",
+   "Цель — не таскать канистры воды и не пить каждые пару часов, но и не забывать о еде в долгом походе."
+  ],
+  "features": [
+   [
+    "Жажда",
+    "Зависит от нагрузки"
+   ],
+   [
+    "Голод и сон",
+    "Новые темпы"
+   ],
+   [
+    "Радиация",
+    "Правки Arszi's Radiation"
+   ],
+   [
+    "Напитки и лекарства",
+    "Пересчитаны свойства"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "food_poisoning"
+  ],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Заменяет базовые actor_status_sleep.script и actor_status_thirst.script — сверил с 1.5.3, все базовые функции на месте (12 из 12, плюс свои), но написан для 1.5.1. Заменяет целиком items_drink.ltx, items_drugs.ltx и creatures/actor.ltx — правки других модов в этих файлах будут потеряны.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A tired stalker drinking from a battered canteen beside a dusty road under scorching sun, empty water bottles in his pack, heat haze over the Zone, cinematic"
+ },
+ {
+  "id": "powered_exos",
+  "title": "Powered Exos",
+  "author": "arti (ahuyn), HarukaSai",
+  "source": "https://github.com/ahuyn/anomaly-exo",
+  "download": "https://github.com/ahuyn/anomaly-exo/releases/download/latest/anomaly-exo.2024.11.28.zip",
+  "version": "2.2 (2024.11.28)",
+  "size_mb": 3.6,
+  "category": "Геймплей",
+  "tagline": "Экзоскелетам нужны батареи и блоки питания",
+  "description": [
+   "Экзоскелеты больше не работают вечно: заряд тратится при беге и особенно при спринте, ходьба и присед бесплатны. Без заряда сервоприводы отключаются и герой еле ползёт.",
+   "Военные батареи покупаются с 3-го уровня репутации или снимаются с убитых в экзо. Блоки питания увеличивают ёмкость, а редкие дают особые способности по двойному нажатию бега. Есть вариант со звуками сервоприводов."
+  ],
+  "features": [
+   [
+    "Заряд экзоскелета",
+    "Расход при беге и спринте"
+   ],
+   [
+    "Батареи",
+    "Покупка, крафт, добыча"
+   ],
+   [
+    "Блоки питания",
+    "Ёмкость и особые способности"
+   ],
+   [
+    "Звуки сервоприводов",
+    "Отдельный вариант в архиве"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. Событие trader_on_restock — из вкладываемого trader_autoinject. Перед установкой снять экзоскелет (иначе без батареи останетесь «приклеенным»).",
+  "confidence": "medium",
+  "saves": "new_items",
+  "license": "не указана",
+  "image_prompt": "A stalker in a heavy exoskeleton swapping a glowing military battery pack in a ruined factory at night, sparks, blue light, cinematic S.T.A.L.K.E.R. scene"
+ },
+ {
+  "id": "tasks_qol_pack",
+  "title": "Tasks QoL Pack (The Job Can Wait, The Northern Job, PDA Taskboard Fix)",
+  "author": "Serious (Bence7661)",
+  "source": "https://github.com/Bence7661/Serious_Tasks_QoL_Pack",
+  "download": "https://github.com/Bence7661/Serious_Tasks_QoL_Pack/archive/b45f73f4cde4b9c721a4ac98fa1455ceaac852d8.zip",
+  "version": "3.0.4 (коммит b45f73f)",
+  "size_mb": 0.5,
+  "category": "Геймплей",
+  "tagline": "Задания удобнее: цели на дальних и северных картах, исправленная доска заданий КПК",
+  "description": [
+   "Набор из трёх модов про задания. The Job Can Wait и The Northern Job расширяют выбор заданий на доске КПК — цели могут располагаться на той же, соседних или дальних картах, в том числе на севере Зоны (режим поиска целей для спасения агента, штурма и замеров задаётся в MCM); PDA Taskboard Fix чинит ошибку доски заданий КПК, из-за которой можно было взять не то задание.",
+   "Настройки The Job Can Wait — в MCM. Если в игре стояли эти моды по отдельности — их нужно убрать."
+  ],
+  "features": [
+   [
+    "Режим поиска целей",
+    "Та же, соседние или дальние карты"
+   ],
+   [
+    "Северные задания",
+    "Заказы с целями ближе к центру Зоны"
+   ],
+   [
+    "Исправленная доска",
+    "Задание по TaskId, без путаницы"
+   ],
+   [
+    "Авто-совместимость",
+    "Сам подхватывает некоторые моды"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 27 сценариев. Заменяет базовые tasks_*.script и ui_pda_taskboard_tab.script — функции сверил с 1.5.3, расхождение только в tasks_guide (две локальные функции перенесены). Наш порт эти файлы не менял.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "A PDA taskboard glowing on a stalker's wrist with several job markers across a northern Zone map, cold wind, ruined radar towers in the distance, cinematic"
+ },
+ {
+  "id": "gardener_of_the_zone",
+  "title": "(DLTX) Gardener of the Zone V6.2.1",
+  "author": "YuriVernadsky",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/gardener-of-the-zone",
+  "download": "https://www.moddb.com/addons/start/230258",
+  "version": "6.2.1 (11.05.2026)",
+  "size_mb": 1371,
+  "format": "rar",
+  "category": "Графика",
+  "tagline": "Мёртвая трава в духе Misery и новая растительность всех уровней",
+  "description": [
+   "Переработка травы и растительности почти всех уровней Зоны в мрачном «мизеровском» духе с элементами Absolute Nature: Кордон, Болота, Свалка, Янтарь, Тёмная долина, Рыжий лес, Припять, ЧАЭС, Затон, Юпитер и другие. Новые камыши и деревья мёртвой осени.",
+   "Пак большой (1,34 ГБ), с установщиком fomod и DLTX. Автор требует умеренную плотность травы (r__detail_density 0.46 и ниже) — на телефоне лучше ставить ещё ниже."
+  ],
+  "features": [
+   [
+    "Все уровни",
+    "своя трава для каждой локации"
+   ],
+   [
+    "Мёртвая Зона",
+    "выгоревшая растительность"
+   ],
+   [
+    "Мип-уровни",
+    "лучше дальность прорисовки"
+   ],
+   [
+    "fomod",
+    "выбор вариантов"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "panceride_autumn_optimized",
+   "aydins_grass_tweaks",
+   "yawm_winter",
+   "classic_textures",
+   "golden_autumn_retexture"
+  ],
+  "compat": "Страница ModDB: текстуры травы и деревьев плюс сетки детализации уровней и DLTX, шейдеров и exe нет. Плотная трава может нагружать телефон — уверенность средняя.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Creative Commons",
+  "image_prompt": "dead grey-brown grass fields of the Zone under heavy overcast sky, twisted dead trees, abandoned watchtower, lone stalker, Misery-style bleakness, cinematic"
+ },
+ {
+  "id": "classic_moving_clouds",
+  "title": "Classic Moving Clouds [1.5.1/1.5.2]",
+  "author": "enixgamer",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/classic-moving-clouds-151",
+  "download": "https://www.moddb.com/addons/start/217763",
+  "version": "1.5.1",
+  "size_mb": 0.1,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Плывущие облака, как в оригинальной трилогии",
+  "description": [
+   "Возвращает классический эффект движущихся облаков в погоду Anomaly — небо снова «живое». Сами текстуры неба не меняются, правятся настройки погодных циклов.",
+   "Крошечный мод из файлов настроек погоды, проверен автором на 1.5.2. Есть заплатки для Extended Draw Distance и Soundscape Overhaul."
+  ],
+  "features": [
+   [
+    "Движение облаков",
+    "классический эффект"
+   ],
+   [
+    "Под погоду Anomaly",
+    "настроено под ванильные циклы"
+   ],
+   [
+    "Крошечный",
+    "80 КБ"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "potautumn"
+  ],
+  "compat": "ModDB: zip с настройками погоды (configs/environment), без шейдеров и exe. Конфликтует с другими модами погоды. Для 1.5.3 файлы погоды не менялись по сути, но это нужно проверить в игре.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "time-lapse feeling of clouds drifting over abandoned industrial complex in the Zone, dramatic sky, long shadows, cinematic S.T.A.L.K.E.R. still"
+ },
+ {
+  "id": "kvma_hd_models_realism",
+  "title": "KVMA HD MODELS REALISM",
+  "author": "KVMA",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/kvma-hd-models-realism",
+  "download": "https://www.moddb.com/addons/start/279974",
+  "version": "3.2 (17.10.2026)",
+  "size_mb": 2046,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Полная переработка моделей НПС: реальный камуфляж и снаряжение",
+  "description": [
+   "Целые группировки переделаны или собраны с нуля: у каждой свой камуфляж и снаряжение — «Свобода» в флектарне со старым снаряжением НАТО, военные единообразны, одиночки и бандиты разнообразны.",
+   "Пак очень большой (2 ГБ) и требует новой игры. В установщике есть вариант с DLTX и без — для нас нужен вариант DLTX."
+  ],
+  "features": [
+   [
+    "Модели с нуля",
+    "для всех группировок"
+   ],
+   [
+    "Реальный камуфляж",
+    "флектарн, НАТО и др."
+   ],
+   [
+    "Разнообразие",
+    "одиночки и бандиты индивидуальны"
+   ],
+   [
+    "Установщик",
+    "DLTX-вариант и дополнения"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "fixed_vanilla_models"
+  ],
+  "compat": "ModDB: 7z с fomod, внутри meshes/textures и настройки персонажей (DLTX-вариант), шейдеров и exe нет. Тяжёлый пак, новая игра обязательна — уверенность средняя из-за объёма правок персонажей.",
+  "confidence": "medium",
+  "saves": "new_game",
+  "license": "Public Domain",
+  "image_prompt": "squad of Freedom stalkers in flecktarn camouflage and old NATO gear in a forest clearing, realistic detail, overcast light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "panceride_autumn_optimized",
+  "title": "Optimized Grass And Trees by PanceRide - Autumn Edition v1",
+  "author": "PanceRide, оптимизация VodkaPivin",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/optimized-grass-and-trees-by-panceride-autumn-edition-v1",
+  "download": "https://www.moddb.com/addons/start/306157",
+  "version": "v1",
+  "size_mb": 1454,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Новые осенние трава и деревья, пережатые в BC7",
+  "description": [
+   "Оптимизированная версия популярного пака травы и деревьев PanceRide в осеннем варианте. Все текстуры пережаты в BC7 без потери качества, поэтому пак легче оригинала.",
+   "Наш движок раскладывает BC7 программно, так что пак работает и на телефоне, но весит почти 1,5 ГБ — ставить имеет смысл на мощные телефоны с запасом памяти."
+  ],
+  "features": [
+   [
+    "Новая растительность",
+    "трава и деревья PanceRide"
+   ],
+   [
+    "Осенняя палитра",
+    "жёлто-зелёные тона"
+   ],
+   [
+    "BC7",
+    "меньше места при том же качестве"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "aydins_grass_tweaks",
+   "yawm_winter"
+  ],
+  "compat": "ModDB: архив zip с текстурами (DDS BC7), без шейдеров и exe. Формат BC7 наш движок декодирует сам (glTexture.cpp, bcdec_bc7). Тяжёлый — большие текстуры порт уменьшает до 2048.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "lush autumn forest edge in the Zone, tall yellowing grass, dense trees, rusty radio tower in the distance, warm low sun, stalker crouching in the grass, cinematic"
+ },
+ {
+  "id": "potautumn",
+  "title": "POTAUTUMN Performance Textures & Weather 0.3",
+  "author": "30HA",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/potautumn-performance-textures-weather",
+  "download": "https://www.moddb.com/addons/start/239006",
+  "version": "0.3 (04.10.2022)",
+  "size_mb": 1925,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Облегчённая осень для слабых машин: текстуры ≤1024 и погода",
+  "description": [
+   "Сборка осенних текстур из Autumn Dark, Structures Redux и Autumn Season Redux, пережатая и уменьшенная до 1024 пикселей. Задумана для слабых ПК — для телефона это как раз то, что нужно: меньше видеопамяти и быстрее загрузка.",
+   "В комплекте отдельная осенняя погода. Текстуры упакованы в .db. Новая игра не нужна, удаляется без последствий."
+  ],
+  "features": [
+   [
+    "Текстуры до 1024",
+    "меньше памяти, быстрее загрузка"
+   ],
+   [
+    "Осень целиком",
+    "растительность, лоды, вода, строения"
+   ],
+   [
+    "Своя погода",
+    "осенние циклы погоды (по желанию)"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "aydins_grass_tweaks",
+   "panceride_autumn_optimized",
+   "yawm_winter",
+   "classic_textures",
+   "classic_moving_clouds",
+   "persistent_weather"
+  ],
+  "compat": "ModDB: текстуры в архивах .db + файлы погоды (configs/environment), шейдеров и exe нет. Погода может конфликтовать с другими погодными модами — автор предупреждает. Заплатку для Soundscape Overhaul не ставить.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Creative Commons",
+  "image_prompt": "overcast autumn morning over Cordon, sepia-toned trees and grass, low fog, abandoned BTR, stalker walking along railway, muted colors, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "stalker2_mutant_models",
+  "title": "S.T.A.L.K.E.R. 2 HoC - Mutants Models",
+  "author": "Aphrodite_child",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/stalker-2-hoc-mutants-models",
+  "download": "https://www.moddb.com/addons/start/316727",
+  "version": "2026",
+  "size_mb": 1299,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Мутанты из S.T.A.L.K.E.R. 2 на ванильных скелетах",
+  "description": [
+   "Заменяет классических мутантов моделями из S.T.A.L.K.E.R. 2: кровососы, снорки, слепые собаки, плоти, тушканы, полтергейсты и другие. Модели высокополигональные, но привязаны к ванильным скелетам, анимациям и хитбоксам.",
+   "Пак тяжёлый (1,3 ГБ) — для мощных телефонов. Текстуры больше 2048 порт уменьшит сам."
+  ],
+  "features": [
+   [
+    "Модели из HoC",
+    "новый облик мутантов"
+   ],
+   [
+    "Ванильные анимации",
+    "скелеты и хитбоксы совпадают"
+   ],
+   [
+    "Установщик",
+    "выбор мутантов в fomod"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "umbrellord_hd_mutant_models"
+  ],
+  "compat": "ModDB: zip с fomod, внутри meshes/monsters и textures, шейдеров и exe нет. Высокополигональные модели могут нагружать телефон — уверенность средняя.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "new-generation bloodsucker from S.T.A.L.K.E.R. 2 lunging in a dark tunnel, wet skin, red eyes, flashlight glare, cinematic horror"
+ },
+ {
+  "id": "shoc_poltergeists",
+  "title": "ShoC Poltergeists (Tosox Mini Mods)",
+  "author": "Tosox",
+  "source": "https://github.com/Tosox/Tosox-Mini-Mods-Repo",
+  "download": "https://github.com/Tosox/Tosox-Mini-Mods-Repo/archive/2fe6c665fb381da04b79976346243b14c43c49b9.zip",
+  "version": "2025.12.01",
+  "size_mb": 0.3,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Полтергейсты как в «Тени Чернобыля»: облик и тела после смерти",
+  "description": [
+   "Возвращает полтергейстам облик из «Теней Чернобыля» (своя текстура) и оставляет их тела после убийства, а не растворяет мгновенно.",
+   "Это один из модулей сборника мини-модов Тосокса; в архиве нужна папка «ShoC Poltergeists» — остальные модули ставятся по желанию."
+  ],
+  "features": [
+   [
+    "Текстура ТЧ",
+    "act_poltergeyst.dds"
+   ],
+   [
+    "Тела остаются",
+    "как в оригинале"
+   ],
+   [
+    "Крошечный",
+    "один сценарий"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Папка ShoC Poltergeists: gamedata/textures/act/act_poltergeyst.dds и сценарий-заплатка bind_monster.generic_object_binder.death_callback / safe_release_manager.release (базовые модули). Посторонних вызовов нет. Архив — сборник, ставить только эту папку.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "ghostly poltergeist floating in a dark abandoned building, flying debris, eerie blue glow, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "yawm_winter",
+  "title": "Yet Another Winter Mod v2.2",
+  "author": "Daedalus-Prime",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/yet-another-winter-mod-21-rc-18",
+  "download": "https://www.moddb.com/addons/start/201590",
+  "version": "2.2 (13.02.2021, для 1.5.1)",
+  "size_mb": 1798,
+  "format": "7z",
+  "category": "Графика",
+  "tagline": "Снежная Зона: зимние текстуры окружения и снегопад вместо дождя",
+  "description": [
+   "Самый известный зимний пак для Anomaly: «зимует» почти все текстуры окружения — землю, растительность, крыши, — меняет звук шагов на хруст снега, а вместо дождя запускает снегопад частицами вокруг игрока (на выбор сильный, средний, слабый или без снега).",
+   "Пак большой (1,8 ГБ) и рассчитан на 1.5.1. В комплекте есть правленый файл шейдера освещения для ПК — на телефоне он просто не используется, основная часть мода — текстуры, звуки и сценарий снега. Снегопад частицами может нагружать слабые телефоны: лучше выбирать лёгкий вариант."
+  ],
+  "features": [
+   [
+    "Зимнее окружение",
+    "снег на земле, деревьях и строениях"
+   ],
+   [
+    "Снегопад",
+    "сценарий частиц вместо дождя, 4 силы"
+   ],
+   [
+    "Звуки шагов",
+    "хруст снега"
+   ],
+   [
+    "Туман метели",
+    "увеличенная дальность тумана в снег"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "simple_autumn_retexture",
+   "simple_autumn_no_leaves",
+   "autumn_dark",
+   "potautumn",
+   "panceride_autumn_optimized",
+   "classic_textures",
+   "meteor_showers"
+  ],
+  "compat": "ModDB: архив 7z, основное содержимое — текстуры (db/gamedata), звуки шагов и сценарий снегопада, плюс заплатки particles.xr для чужих модов эффектов (не ставить). Внутри есть файл shaders (hmodel.h) — наш движок шейдеры ПК не читает, на работу текстур это не влияет. Сценарий снега написан под 1.5.1 — нужна проверка на 1.5.3.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Public Domain",
+  "image_prompt": "snow-covered Chernobyl exclusion zone, abandoned Pripyat apartment blocks under heavy snowfall, frozen trees, stalker in winter camo with gas mask, cold blue light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "ztr_textures",
+  "title": "Zone Textures Rework (ZTR) 0.1 BETA",
+  "author": "osocre08",
+  "source": "https://github.com/osocre08/ZTR-0.1-BETA",
+  "download": "https://github.com/osocre08/ZTR-0.1-BETA/archive/74123ae4092ee6fd15919d44b550242fb9934a8a.zip",
+  "version": "0.1 BETA (16.11.2025)",
+  "size_mb": 1450,
+  "format": "zip",
+  "category": "Графика",
+  "tagline": "Новые текстуры кирпича, бетона, металла, дерева и плитки по всей Зоне",
+  "description": [
+   "Переработка текстур окружения: кирпич, бетон, металл, крыши, полы, плитка, дерево, камень — 321 текстура с картами рельефа. Автор сохраняет атмосферу «Зова Припяти», но заменяет устаревшие материалы современными.",
+   "Часть текстур в 4К: на телефоне порт уменьшает их до 2048, так что выигрыш в чёткости меньше, а архив большой (около 1,4 ГБ)."
+  ],
+  "features": [
+   [
+    "321 текстура",
+    "строительные материалы мира"
+   ],
+   [
+    "Карты рельефа",
+    "_bump для каждой"
+   ],
+   [
+    "Стиль ЗП",
+    "без «чужеродного» реализма"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "classic_textures"
+  ],
+  "compat": "Дерево репозитория: только gamedata/textures (.dds + .thm), ни шейдеров, ни сценариев. 13 файлов больше 2048 (уменьшатся). Лицензия CC BY-NC-SA.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 4.0",
+  "image_prompt": "detailed weathered brick and concrete walls of an abandoned Soviet factory in the Zone, moss and rust, sunlight beams through broken roof, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "hev_suit",
+  "title": "HEV Suit for Anomaly",
+  "author": "unsurp4ssed",
+  "source": "https://github.com/unsurp4ssed/anomaly_HEV",
+  "download": "https://github.com/unsurp4ssed/anomaly_HEV/releases/download/main/stalkerHEV2026-1.3.zip",
+  "version": "1.3 (2026)",
+  "size_mb": 1.3,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Костюм HEV с голосом бортового компьютера из Half-Life",
+  "description": [
+   "Добавляет костюмы HEV (и PCV) с узнаваемым голосом-информатором: предупреждения о радиации, химии, кровопотере, низком заряде, кончившихся патронах, введении морфина и состоянии здоровья.",
+   "Костюмы продаются у Германа, Сахарова и Душмана, у каждого свои иконки. Голос и сигналы настраиваются в MCM."
+  ],
+  "features": [
+   [
+    "Голос HEV",
+    "30+ фраз-предупреждений"
+   ],
+   [
+    "Несколько костюмов",
+    "HEV, PCV, варианты"
+   ],
+   [
+    "Свои иконки",
+    "icons_texture"
+   ],
+   [
+    "MCM",
+    "настройки голоса"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии на базовых событиях (actor_on_update, actor_on_before_hit, actor_item_to_slot, ActorMenu_on_item_drag_drop); вызов get_ammo_count защищён проверкой наличия. Внешний вид костюма — ванильная модель учёного; icons_texture поддерживается движком.",
+  "confidence": "medium",
+  "saves": "new_items",
+  "license": "",
+  "image_prompt": "scientist in an orange hazard suit with HEV-like armor standing in an anomaly field, HUD warning glow, cinematic S.T.A.L.K.E.R. crossover"
+ },
+ {
+  "id": "monolith_voice_greetings",
+  "title": "Monolith Voice Greetings",
+  "author": "Expand",
+  "source": "https://github.com/expand0501/monolith-voice-greetings",
+  "download": "https://github.com/expand0501/monolith-voice-greetings/releases/download/v1.0.0/Monolith_Voice_Greetings_by_Expand_1.0.0.zip",
+  "version": "1.0.0",
+  "size_mb": 0.01,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Дружественный «Монолит» наконец здоровается вслух",
+  "description": [
+   "У «Монолита» в игре все приветствия — пустые файлы, поэтому дружественные монолитовцы здороваются молча. Мод даёт им голосовые приветствия других группировок (по умолчанию «Грех» и военные), в противогазе — приглушённые.",
+   "Каждый боец сохраняет один и тот же «голос». Файлы игры и голоса не заменяются, ставится и снимается посреди прохождения."
+  ],
+  "features": [
+   [
+    "Голос для Монолита",
+    "приветствия других группировок"
+   ],
+   [
+    "Маска",
+    "приглушённый вариант"
+   ],
+   [
+    "Постоянный голос",
+    "у каждого бойца свой"
+   ],
+   [
+    "MCM",
+    "выбор группировок"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Сценарий и звуковые секции script_sound_mvg.ltx (подключаются базовым #include script_sound_*.ltx), пути к ванильным голосам human\\greh_1 и др. Вызовы сверены с mod_ref.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 4.0",
+  "image_prompt": "Monolith fighter in grey-green armor raising a hand in greeting near the Chernobyl NPP sarcophagus, eerie glow, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "musamb_disabler",
+  "title": "MusAmbients Disabler",
+  "author": "faseor",
+  "source": "https://github.com/faseor/MusAmb-Disabler",
+  "download": "https://github.com/faseor/MusAmb-Disabler/releases/download/v1.0.0-beta/MusAmbients_Disabler_v1.0.0-beta.zip",
+  "version": "1.0.0-beta",
+  "size_mb": 0.1,
+  "format": "zip",
+  "category": "Звук",
+  "tagline": "Фоновая музыка стихает на базах, в дождь и во время выброса",
+  "description": [
+   "Выключает фоновую музыку-эмбиент, когда герой заходит на территорию группировок, и включает обратно в пути. Также музыка гаснет в дождь и грозу, во время выброса и пси-шторма.",
+   "Переходы громкости плавные, всё настраивается в MCM (или во встроенном файле настроек). Мод в бета-версии, проверен автором на 1.5.3."
+  ],
+  "features": [
+   [
+    "Тишина на базах",
+    "музыка у группировок выключается"
+   ],
+   [
+    "По погоде",
+    "дождь и гроза"
+   ],
+   [
+    "Выбросы",
+    "и пси-шторма"
+   ],
+   [
+    "Плавные переходы",
+    "затухание громкости"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Сценарии используют только базовые события и собственные (AddScriptCallback внутри мода); перехват exec_console_cmd для громкости. Вызовы сверены с mod_ref. MCM необязателен. Бета — уверенность средняя.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "quiet faction base at dusk, Duty guards by sandbags, still air, faint rain, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "ammo_attachments_auto_favorite",
+  "title": "Ammo & Attachments Auto Favorite",
+  "author": "HarukaSai, Sephellive",
+  "source": "https://github.com/sephellive/sephellive-ammo-attachments-auto-favorite",
+  "download": "https://github.com/sephellive/sephellive-ammo-attachments-auto-favorite/archive/c482c5753090133fc5e5ec62d34b27d5bde592f6.zip",
+  "version": "коммит c482c57 от 2026-09-11 (1.0.2)",
+  "size_mb": 0.02,
+  "category": "Интерфейс",
+  "tagline": "Подходящие патроны и обвесы сами помечаются «избранным» в инвентаре",
+  "description": [
+   "Следит за оружием в слотах и автоматически отмечает избранным подходящие к нему патроны, а также совместимые прицелы, глушители и подствольники. В инвентаре сразу видно, что относится к вашему оружию, — не нужно вчитываться в мелкие названия.",
+   "Два независимых модуля (патроны и обвесы) — в fomod можно выбрать один или оба. Ручные отметки не трогает."
+  ],
+  "features": [
+   [
+    "Авто-избранное патронов",
+    "Совместимые с оружием в слотах"
+   ],
+   [
+    "Авто-избранное обвесов",
+    "Прицелы, глушители, подствольники"
+   ],
+   [
+    "Два модуля",
+    "Ставятся по отдельности"
+   ]
+  ],
+  "requires": [
+   "sorting_plus"
+  ],
+  "conflicts": [],
+  "compat": "Архив без папки gamedata: варианты «00 Ammo Auto Favorite/scripts» и «01 Attachments Auto Favorite/scripts», по одному сценарию. Проверка по mod_ref: вызовов вне справочника нет. Нужна функция zzz_rax_sortingplus_mcm.set_favorite из SortingPlus.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Ammo boxes and rifle scopes neatly arranged on a workbench with small star markers, stalker hideout, soft lamp light, cinematic S.T.A.L.K.E.R. still life, no text"
+ },
+ {
+  "id": "pda_icons_anomalyhope",
+  "title": "AnomalyHope PDA Icons",
+  "author": "Sephellive",
+  "source": "https://github.com/sephellive/sephellive-anomalyhope-pda-icons",
+  "download": "https://github.com/sephellive/sephellive-anomalyhope-pda-icons/releases/download/v0.2.0/AnomalyHope-PDA-Icons-v0.2.0.zip",
+  "version": "выпуск v0.2.0 от 2026-10-22",
+  "size_mb": 0.03,
+  "category": "Интерфейс",
+  "tagline": "Новые аккуратные значки меток на карте ПДА",
+  "description": [
+   "Заменяет значки меток на карте ПДА на новый единый набор: 247 типов меток сведены в 50 понятных категорий с продуманной палитрой. Делается через DXML — исходные привязки, направление, уровни и анимации меток сохраняются.",
+   "Внимание для телефона: значки сделаны компактнее стандартных («убирает слишком крупные метки») — на маленьком экране могут читаться хуже. Стоит проверить на устройстве.",
+   "Ставить нужно архив выпуска: в ветке репозитория текстура хранится через Git LFS и в zip ветки её нет."
+  ],
+  "features": [
+   [
+    "Единый стиль",
+    "50 категорий вместо разнобоя"
+   ],
+   [
+    "DXML",
+    "Без замены xml меток"
+   ],
+   [
+    "Сохраняет поведение",
+    "Направления, уровни, анимации"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Выпуск AnomalyHope-PDA-Icons-v0.2.0.zip (около 25 КБ): сценарий modxml_anomalyhope_pda_icons и атлас текстур. Проверка по mod_ref: вызовов вне справочника нет. Автор пишет «нужны модед-экзе с DXML» — DXML есть у нас в движке. Средняя уверенность: значки мельче базовых.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Glowing PDA map of the Zone with neat minimalist marker icons, stalker's hand holding the device, dusk light, cinematic S.T.A.L.K.E.R. framing, no text"
+ },
+ {
+  "id": "eras_immersive_hud",
+  "title": "Era's Immersive HUD",
+  "author": "gabrweu (Era)",
+  "source": "https://github.com/gabrweu/stalker-eras-immersive-hud",
+  "download": "https://github.com/gabrweu/stalker-eras-immersive-hud/archive/3865c9cc4a48ece4de7d476af1625bcffffbca5a.zip",
+  "version": "коммит 3865c9c от 2026-07-07",
+  "size_mb": 1.5,
+  "category": "Интерфейс",
+  "tagline": "Прячет элементы интерфейса и показывает их только когда нужно",
+  "description": [
+   "Делает экран чистым: миникарта, полоска здоровья, патроны, сообщения ПДА и прочее скрываются и появляются по событиям — когда открыт инвентарь, после выстрела (патроны), при ранении. Каждый элемент настраивается отдельно в MCM.",
+   "Мод не перезаписывает файлы интерфейса и не использует hud_draw, поэтому совместим с другими модами. Есть дополнительная поддержка компаса, магазинов, здоровья питомца, скрытности и токсичного воздуха — включается сама, если эти моды стоят.",
+   "Ограничение у нас: событие on_news_received есть только в модед-экзе, поэтому показ сообщений ПДА по приходу новости работать не будет, остальное работает. Тексты меню только на английском."
+  ],
+  "features": [
+   [
+    "Чистый экран",
+    "Элементы появляются по ситуации"
+   ],
+   [
+    "Настройка каждого элемента",
+    "Режимы показа в MCM"
+   ],
+   [
+    "Без замены файлов",
+    "Совместим с другими модами интерфейса"
+   ],
+   [
+    "Поддержка модов",
+    "Компас, магазины, скрытность — если установлены"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 9 сценариев, 3 xml, 3 текстуры; fomod для вариантов. Проверка по mod_ref: функций вне справочника нет. События on_news_received и on_dart_post_refresh у нас не посылаются — RegisterScriptCallback в axr_main базы молча пропускает неизвестные события, вылета нет, просто не сработает эта часть. Модули поддержки других модов защищены проверками.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Immersive first-person view through a gas mask in a misty swamp of the Zone, almost no HUD, faint compass at the top, cinematic S.T.A.L.K.E.R. atmosphere, no text"
+ },
+ {
+  "id": "inventory_icons_retouched",
+  "title": "Inventory Icons Retouched For Contrast And Color",
+  "author": "AssFat",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/inventory-icons-retouched-for-contrast-and-color",
+  "download": "https://www.moddb.com/addons/start/180431",
+  "version": "1.04 (17.07.2019)",
+  "size_mb": 25,
+  "format": "rar",
+  "category": "Интерфейс",
+  "tagline": "Иконки инвентаря без блёклых, выцветших цветов",
+  "description": [
+   "Иконки инвентаря Anomaly выглядят выцветшими. Мод поднимает их контраст и насыщенность и меняет фон рамки окна инвентаря.",
+   "В архив вложен проект для GIMP, если захочется подправить цвета самому."
+  ],
+  "features": [
+   [
+    "Контраст и цвет",
+    "иконки не блёклые"
+   ],
+   [
+    "Фон рамки",
+    "обновлённый ui_actor_menu"
+   ],
+   [
+    "Проект GIMP",
+    "для своей правки"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "revision_of_icons"
+  ],
+  "compat": "Страница ModDB: только текстуры интерфейса (атласы иконок, ui_actor_menu.dds), шейдеров и exe нет. Мод 2019 года — атлас мог устареть для 1.5.3, поэтому уверенность средняя.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "close-up of a rugged PDA-style inventory screen with vivid item icons, ammo and gear, dim bunker background, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "itheon_pda_taskboard",
+  "title": "iTheon's PDA Taskboard",
+  "author": "iTheon (lTheon)",
+  "source": "https://github.com/lTheon/iTheon-PDA-Taskboard",
+  "download": "https://github.com/lTheon/iTheon-PDA-Taskboard/archive/0144d3066a86db3af07f943edc06d7dba658359a.zip",
+  "version": "коммит 0144d30 от 2025-03-05",
+  "size_mb": 0.3,
+  "category": "Интерфейс",
+  "tagline": "Новая вкладка ПДА со всеми доступными заданиями от сталкеров поблизости",
+  "description": [
+   "Добавляет в ПДА вкладку «Доска заданий»: по кнопке обновления собирает задания у всех торговцев и сталкеров в округе и показывает их списком по категориям. Принять задание или перейти к следующему можно прямо оттуда, не бегая к каждому NPC.",
+   "Встроен сценарий optimized_time_events от Demonized — автор указывает его как обязательный для ванильной «Аномалии». Настройки радиуса и поведения — в MCM. Тексты есть на русском.",
+   "Учтите: мод заменяет pda_16.xml целиком (чтобы добавить вкладку), поэтому конфликтует с другими модами, заменяющими этот файл."
+  ],
+  "features": [
+   [
+    "Все задания в одном месте",
+    "Список по категориям из ПДА"
+   ],
+   [
+    "Принять из ПДА",
+    "Не нужно идти к выдающему"
+   ],
+   [
+    "Русский перевод",
+    "Тексты вкладки и меню настроек"
+   ],
+   [
+    "Настройки",
+    "Радиус и поведение в MCM"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 5 сценариев, xml, 1 текстура. Проверка по mod_ref: функций вне справочника нет. Необязательный модуль igi_description (из другого мода) вызывается только под проверкой «if not (igi_description and ...) then return». Заменяет configs/ui/pda_16.xml.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "указана в LICENSE",
+  "image_prompt": "Stalker in a bunker studying a large PDA screen with a board of pinned job notes, warm lamp light, maps on the wall, cinematic S.T.A.L.K.E.R. atmosphere, no text"
+ },
+ {
+  "id": "persistent_favorites",
+  "title": "Persistent Favorites",
+  "author": "gabrweu",
+  "source": "https://github.com/gabrweu/stalker-persistent-favorites",
+  "download": "https://github.com/gabrweu/stalker-persistent-favorites/releases/download/1.0/persistent-favorites-1.0.zip",
+  "version": "1.0",
+  "size_mb": 0.11,
+  "category": "Интерфейс",
+  "tagline": "Избранное и хлам SortingPlus переживают новое прохождение",
+  "description": [
+   "Метки «избранное» и «хлам» из SortingPlus хранятся не в сохранении, а в отдельном файле — новое прохождение начинается с уже размеченным инвентарём.",
+   "При первом запуске берёт метки из текущего сохранения. Если удалить мод, SortingPlus вернётся к обычному поведению."
+  ],
+  "features": [
+   [
+    "Общие метки",
+    "Для всех прохождений"
+   ],
+   [
+    "Автоимпорт",
+    "Из текущего сохранения"
+   ],
+   [
+    "Безопасное удаление",
+    "Без последствий"
+   ]
+  ],
+  "requires": [
+   "sorting_plus"
+  ],
+  "conflicts": [],
+  "compat": "Сценарии прочитаны с raw.githubusercontent.com и сверены с mod_ref.txt: все вызовы level.*/game.*, методы объектов и события RegisterScriptCallback есть в нашем движке или базовой 1.5.3; шейдеров, exe/dll нет. 3 сценария; utils_data.cfg_file — класс базовой 1.5.3. Пишет файл настроек в gamedata/configs — на телефоне нужно проверить, что эта папка доступна для записи.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "WTFPL",
+  "image_prompt": "A stalker's inventory spread on a table with a few items marked by coloured tags, a notebook listing favourite gear, lamp light, cinematic S.T.A.L.K.E.R. still life"
+ },
+ {
+  "id": "revision_of_icons",
+  "title": "Revision of Icons 1.5.1",
+  "author": "Maximilyan",
+  "source": "https://www.moddb.com/mods/stalker-anomaly/addons/new-weapon-and-item-icons",
+  "download": "https://www.moddb.com/addons/start/186414",
+  "version": "07.03.2021",
+  "size_mb": 4,
+  "format": "rar",
+  "category": "Интерфейс",
+  "tagline": "Более яркие и чёткие иконки оружия и предметов",
+  "description": [
+   "Переработанный атлас иконок снаряжения: оружие и предметы в инвентаре становятся чётче и ярче, легче различаются на глаз.",
+   "Совместимость с Boomsticks and Sharpsticks и Anomaly Magazines уже встроена (если они стоят). Новая игра не нужна."
+  ],
+  "features": [
+   [
+    "Чёткие иконки",
+    "оружие и предметы"
+   ],
+   [
+    "Ярче цвета",
+    "легче различать"
+   ],
+   [
+    "Встроенная совместимость",
+    "BaS и Anomaly Magazines"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "inventory_icons_retouched"
+  ],
+  "compat": "Страница ModDB: заменяет ui_icon_equipment.dds, шейдеров и exe нет. Сделан под 1.5.1 — если в 1.5.3 появились новые иконки, на месте некоторых может быть старая картинка, поэтому уверенность средняя. Конфликтует со всеми модами, меняющими ui_icon_equipment.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "Proprietary",
+  "image_prompt": "stalker inventory laid out on a wooden table, rifles, pistols, medkits and artifacts neatly arranged, crisp lighting, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "ui_alignment_patcher",
+  "title": "STALKER UI Alignment Patcher",
+  "author": "Saint (August Saint Freytag)",
+  "source": "https://github.com/AugustSaintFreytag/stalker-ui-alignment-patcher",
+  "download": "https://github.com/AugustSaintFreytag/stalker-ui-alignment-patcher/archive/e4d197563919c5f97a1bbbdba53284e24471dd30.zip",
+  "version": "коммит e4d1975 от 2024-07-18",
+  "size_mb": 0.05,
+  "category": "Интерфейс",
+  "tagline": "DXML-правка выравнивания текстов в меню, окнах и подсказках",
+  "description": [
+   "Через DXML на лету правит xml интерфейса при загрузке: выравнивает заголовки и подписи по центру или краю, задаёт отступы и высоту строк там, где базовая «Аномалия» оставила текст кривым, — в меню настроек, выборе сложности, окне управления, подсказках к предметам.",
+   "Правила лежат в одном файле настроек (modxml_ui_alignment_patcher_config), поэтому мод не конфликтует с другими модами, меняющими те же xml: правка накладывается поверх.",
+   "Внимание для телефона: в разделе назначения клавиш шрифт заголовков меняется на graffiti19/22 — проверить читаемость на экране. Мод также целиком заменяет сценарий ui_itm_details.script (окно подсказки предмета)."
+  ],
+  "features": [
+   [
+    "DXML вместо замены xml",
+    "Совместим с любыми модами интерфейса"
+   ],
+   [
+    "Ровные подписи",
+    "Центровка и отступы в меню, списках и окнах"
+   ],
+   [
+    "Гибкие правила",
+    "Сопоставление по пути элемента в xml"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Состав: только gamedata/scripts (3 сценария). DXML у нас работает (on_xml_read). Проверка по mod_ref: вызовы utils_ui.UIInfoItem/UIHint/UICellItem — это классы базового utils_ui.script, они есть. Заменяет ui_itm_details.script — если другой мод тоже его меняет, работает тот, что ниже. Средняя уверенность из-за замены сценария и смены шрифтов.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "Old Soviet computer terminal in an abandoned Zone laboratory, neatly aligned glowing interface panels, dust in the air, green phosphor glow, cinematic S.T.A.L.K.E.R. mood, no text"
+ },
+ {
+  "id": "tactical_compass",
+  "title": "Tactical Compass",
+  "author": "explorerbeer",
+  "source": "https://github.com/explorerbeer/tactical_compass",
+  "download": "https://github.com/explorerbeer/tactical_compass/archive/6f31bf5c7c27586ffd67e49d318123096aa9bbc0.zip",
+  "version": "коммит 6f31bf5 от 2026-10-12",
+  "size_mb": 6.6,
+  "category": "Интерфейс",
+  "tagline": "Компас-полоса сверху экрана с метками заданий, тайников и спутников",
+  "description": [
+   "Добавляет полосу компаса в духе современных игр: стороны света, метки заданий, тайников, спутников и других точек карты с расстоянием. Видимые категории, дальность и масштаб настраиваются в MCM, тексты есть на русском.",
+   "Для телефона полезно: направление к цели видно без открытия ПДА. Масштаб компаса регулируется — можно сделать крупнее.",
+   "Ставить нужно только папку release/gamedata: в репозитории есть старые версии (deprecated) с заменой axr_main и bind_stalker, их ставить нельзя."
+  ],
+  "features": [
+   [
+    "Компас с метками",
+    "Задания, тайники, спутники с расстоянием"
+   ],
+   [
+    "Масштаб и дальность",
+    "Настраиваются в MCM"
+   ],
+   [
+    "Русский",
+    "Тексты в text/rus"
+   ],
+   [
+    "Поддержка модов ПДА",
+    "Метки Milspec PDA и Personal Adjustable Waypoint, если стоят"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Проверена release/gamedata: 8 сценариев tc_*, xml, текстуры. Проверка по mod_ref: функций вне справочника нет. level.map_get_object_spots_by_id (только модед-экзе) вызывается под проверкой «if level.map_get_object_spots_by_id» — без неё начальный поиск меток просто медленнее. wd_map_spots — необязательный мод, тоже под проверкой. Средняя уверенность: в архиве лишние старые папки deprecated. Лаунчер ставит только папку release (остальное — старые версии deprecated).",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "image_prompt": "Stalker on a hill overlooking the Zone at sunrise, a subtle compass strip with distant marker glows in the sky area, cinematic S.T.A.L.K.E.R. wide shot, no text",
+  "install_dirs": [
+   "release"
+  ]
+ },
+ {
+  "id": "ammo_check",
+  "title": "AmmoCheck",
+  "author": "arti (ahuyn)",
+  "source": "https://github.com/ahuyn/AmmoCheck",
+  "download": "https://github.com/ahuyn/AmmoCheck/releases/download/pre-release/AmmoCheck.2022.12.07.zip",
+  "version": "07.12.2022",
+  "size_mb": 0.01,
+  "format": "zip",
+  "category": "Оружие",
+  "tagline": "Проверка остатка патронов в магазине без счётчика на экране",
+  "description": [
+   "Клавиша проверки магазина: герой оценивает, сколько осталось патронов — «полный», «больше половины», «почти пусто» — без точного счётчика. Если у оружия есть анимация проверки, она проигрывается.",
+   "Работает и отдельно, и вместе с Mags Redux (тогда учитывает магазины и патрон в патроннике)."
+  ],
+  "features": [
+   [
+    "Оценка остатка",
+    "словами, без цифр"
+   ],
+   [
+    "Анимация",
+    "anm_ammo_check, если есть"
+   ],
+   [
+    "Mags Redux",
+    "интеграция при наличии"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Один сценарий; без Mags Redux переходит в самостоятельный режим (проверка magazine_binder). play_hud_motion есть в движке. Событие actor_on_hud_animation_play наш движок не шлёт — от него зависит только второстепенная часть.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "first-person close-up of a stalker pulling out a rifle magazine to check remaining rounds, dim bunker light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "teivaz_gunslinger",
+  "title": "Gunslinger guns & animations for Anomaly (Teivaz)",
+  "author": "Teivaz, Gunslinger team",
+  "source": "https://github.com/Grokitach/teivaz_anomaly_gunslinger",
+  "download": "https://github.com/Grokitach/teivaz_anomaly_gunslinger/archive/d31ed61d91629329dec67c81706959ec8b2fd642.zip",
+  "version": "20.09.2024",
+  "size_mb": 1570,
+  "format": "zip",
+  "category": "Оружие",
+  "tagline": "Оружие и анимации «Ганслингера» вместо ванильных",
+  "description": [
+   "Порт моделей и анимаций из «Ганслингера» на ванильные стволы Anomaly: АЕК, MP5 (с вариантами), P90, пистолеты (Beretta, Colt 1911, Glock, USP, Walther, Five-seveN и др.), ПМ/ПБ/АПС, SIG 550/552, ТОЗ-34.",
+   "Архив — набор папок по стволам, можно ставить выборочно. Весь архив весит около 1,5 ГБ, часть текстур в 4К (порт уменьшит до 2048).",
+   "Стволы из этого списка меняют вид и анимации там, где уже встречаются в Anomaly. Это отдельный порт Teivaz для Anomaly. Полный «Ганслингер» для «Зова Припяти» и набор Boomsticks and Sharpsticks (BaS) — другие моды. «Гроза» остаётся обычной."
+  ],
+  "features": [
+   [
+    "Анимации Ганслингера",
+    "плавные перезарядки"
+   ],
+   [
+    "Выбор по стволам",
+    "отдельные папки"
+   ],
+   [
+    "Пистолеты",
+    "большой набор замен"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [
+   "blindside_reanimation"
+  ],
+  "compat": "Секции всех ltx сверены с базой 1.5.3: всё на месте, кроме папки Groza (ссылается на отсутствующую wpn_groza_scope_sounds — НЕ ставить) и заплатки для B&S. Сценариев и шейдеров нет. Уверенность средняя из-за размера и выборочной установки. Лаунчер ставит все папки, кроме Groza (install_dirs).",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "GPL-3.0",
+  "image_prompt": "first-person view holding a Gunslinger-style MP5 with detailed hands, aiming down a dark corridor of an underground lab, cinematic S.T.A.L.K.E.R.",
+  "install_dirs": [
+   "AEK",
+   "MP5TACO, MP5, MP5SD",
+   "P90",
+   "PISTOL PACK SERIES REPLACER",
+   "PM,PB,PMM, APS",
+   "SIG550",
+   "TOZ"
+  ]
+ },
+ {
+  "id": "inspect_weapons_expanded",
+  "title": "Inspect Weapons Expanded",
+  "author": "NWBArk (на основе fsttime и artifax)",
+  "source": "https://github.com/NWBArk/InspectWeaponsExpanded",
+  "download": "https://github.com/NWBArk/InspectWeaponsExpanded/releases/download/v1.12/InspectWeapons_Expanded_v1.12.zip",
+  "version": "1.12",
+  "size_mb": 1.5,
+  "format": "zip",
+  "category": "Оружие",
+  "tagline": "Осмотр оружия по долгому нажатию, как в современных шутерах",
+  "description": [
+   "Долгое нажатие перезарядки запускает осмотр оружия — проигрывается анимация «покоя» ствола, как в Call of Duty. Можно выбрать одиночное, двойное или долгое нажатие и скрывать интерфейс на время осмотра.",
+   "Работает со всеми стволами, у которых есть анимация anm_bore (у ванильных она есть)."
+  ],
+  "features": [
+   [
+    "Осмотр",
+    "анимации anm_bore"
+   ],
+   [
+    "Режим клавиши",
+    "одиночное, двойное, долгое"
+   ],
+   [
+    "Без интерфейса",
+    "по желанию"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Основные сценарии без вызовов вне mod_ref. Размытие (DoF) через консольную ssfx_wpn_dof_1 — у нас есть только ssfx_wpn_dof_2, поэтому размытие не работает (выключить в MCM). Заплатку «Bokeh shader» (shaders/r3) не ставить. Событие отмены ванильной анимации покоя у нас не приходит — осмотр работает, но и ванильный «покой» сохраняется.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "",
+  "image_prompt": "first-person view of a stalker turning and inspecting a scoped rifle in hand, detailed hands, warm campfire light, cinematic S.T.A.L.K.E.R."
+ },
+ {
+  "id": "loadouts_rebalanced",
+  "title": "Anomaly Loadouts Rebalanced",
+  "author": "RowanMaBoot",
+  "source": "https://github.com/RowanMaBoot/AnomalyLoadoutsRebalanced",
+  "download": "https://github.com/RowanMaBoot/AnomalyLoadoutsRebalanced/archive/d64bd6820eba7fce5555a6182c24461852459042.zip",
+  "version": "2.0.1 (коммит d64bd68 от 05.03.2023)",
+  "size_mb": 1,
+  "category": "Сюжет",
+  "tagline": "Переработанное снаряжение НПС всех группировок по рангам: каждая сторона вооружена по-своему",
+  "description": [
+   "Пересобранные списки оружия и снаряжения НПС для всех группировок и всех рангов. Военные новички не бегают с винтовками времён войны, Монолит не держит в руках K98, ветераны и легенды получают снаряжение по статусу.",
+   "При установке можно выбрать дополнительные варианты: усиленные армия, Монолит, наёмники и экологи, а также поддержку оружейного пакета BaS.",
+   "Списки разложены по отдельным файлам на каждую группировку и ранг, поэтому их легко править и дополнять."
+  ],
+  "features": [
+   [
+    "Снаряжение по рангам",
+    "отдельные списки для каждого ранга группировки"
+   ],
+   [
+    "Варианты",
+    "усиленные армия, Монолит, наёмники, экологи"
+   ],
+   [
+    "Поддержка BaS",
+    "отдельная папка для оружейного пакета"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Только ltx, сценариев нет. Установщик fomod: 00. Main (обязательно) и необязательные 01–06 (01 и 03 — только при установленном BaS). Заменяет configs/items/settings/npc_loadouts/npc_loadouts.ltx: сравнил с 1.5.3 — та же структура, файлы разнесены через шаблонное подключение, которое наш движок поддерживает. Мод под 1.5.2, но использует только оружие базовой игры.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "install_dirs": [
+   "00. Main"
+  ],
+  "image_prompt": "Cinematic shot of a disciplined military squad in the Zone with modern AK rifles patrolling past a rusted BTR, cold morning mist, Soviet ruins, realistic gritty tone, no text"
+ },
+ {
+  "id": "dialog_greetings",
+  "title": "Dialog Greetings",
+  "author": "Expand (expand0501)",
+  "source": "https://github.com/expand0501/dialog-greetings",
+  "download": "https://github.com/expand0501/dialog-greetings/releases/download/v1.0.5/Dialog_Greetings_by_Expand_1.0.5.zip",
+  "version": "1.0.5",
+  "size_mb": 0.01,
+  "category": "Сюжет",
+  "tagline": "Сталкеры здороваются, когда вы заговариваете с ними, а не каждый раз, проходя мимо",
+  "description": [
+   "НПС приветствуют вас своим голосом и с подписью в момент начала разговора. Надоедливое «здорово» при каждом проходе в трёх метрах можно выключить, как и окрики «убери оружие».",
+   "Враждебные, раненые и безголосые персонажи (торговцы) молчат, спутники — по желанию. Есть пауза между приветствиями одного и того же НПС и шанс приветствия.",
+   "Ничего не заменяет в файлах игры и безопасно ставится и снимается посреди прохождения."
+  ],
+  "features": [
+   [
+    "Приветствие при разговоре",
+    "реплика в начале диалога"
+   ],
+   [
+    "Меньше шума",
+    "без приветствий при каждом проходе и окриков из-за оружия"
+   ],
+   [
+    "Настройка",
+    "пауза, шанс, спутники — в меню настроек"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata в src/: 2 сценария, звуковой ltx (подключается шаблоном script_sound_*.ltx базы), тексты. Файлы базы не заменяются. Метод actor:get_talking_npc() из модифицированного движка проверяется на наличие, при отсутствии используется запасной путь (used_npc_id). Остальные вызовы есть в справочнике.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "своя (Expand), см. LICENSE",
+  "image_prompt": "Cinematic shot of a grizzled loner stalker nodding a greeting to the player in a crowded bar in the Zone, smoky interior, dim yellow lamps, other stalkers drinking in the background, no text"
+ },
+ {
+  "id": "dynamic_npc_armor_visuals",
+  "title": "Dynamic NPC Armor Visuals (DNPCAV)",
+  "author": "RavenAscendant, xcvb, Sneaky",
+  "source": "https://github.com/RAX-Anomaly/DNPCAV",
+  "download": "https://github.com/RAX-Anomaly/DNPCAV/archive/54720789064769cda530f99d7ded481bbd459d53.zip",
+  "version": "коммит 5472078 от 03.09.2022",
+  "size_mb": 0.3,
+  "category": "Сюжет",
+  "tagline": "НПС, подобравшие броню получше, надевают её — и это видно по их внешнему виду",
+  "description": [
+   "Когда сталкер поднимает или получает костюм лучше своего, он переодевается: модель НПС меняется на соответствующую броне. Мир выглядит живее — отряды со временем «обрастают» трофейным снаряжением.",
+   "Сюжетные персонажи не трогаются, учитываются ограничения группировок. Дополнительно можно поставить модуль, при котором броня остаётся на телах и с них её можно снять, и экспериментальный модуль раздевания трупов.",
+   "Набор дополнительных моделей не нужен, если уже стоит другой мод на разнообразие НПС."
+  ],
+  "features": [
+   [
+    "Смена облика",
+    "модель НПС меняется под надетую броню"
+   ],
+   [
+    "Трофеи",
+    "броня с тел через отдельный модуль"
+   ],
+   [
+    "Защита сюжета",
+    "сюжетные НПС не переодеваются"
+   ]
+  ],
+  "requires": [],
+  "conflicts": [],
+  "compat": "Папки-варианты: «00 Dynamic_NPC_Armor_Visuals» (сценарий) и «00 xDNPCAV ltx…» (настройки) обязательны, 01 и 08 — по желанию, 07 — экспериментальный. 3 сценария, файлы базы не заменяются. Вызовов движка и событий вне справочника нет (npc_on_item_take, get_visual_name, ini_file_ex — есть).",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "CC BY-NC-SA 3.0",
+  "install_dirs": [
+   "00 Dynamic_NPC_Armor_Visuals",
+   "00 xDNPCAV ltx required for new install uncheck to keep user modified ltx",
+   "01 NPCs_loot_outfits"
+  ],
+  "image_prompt": "Cinematic shot of a stalker in a mismatched looted exoskeleton and old leather jacket walking through a ruined Pripyat street, golden dusk light, grim determined look, no text"
+ },
+ {
+  "id": "factions_of_the_zone",
+  "title": "Factions of the Zone",
+  "author": "devinhorowitz",
+  "source": "https://github.com/devinhorowitz/factionsofthezone",
+  "download": "https://github.com/devinhorowitz/factionsofthezone/releases/download/v1.1.0/FactionsOfTheZone-1.1.0.zip",
+  "version": "1.1.0",
+  "size_mb": 0.25,
+  "category": "Сюжет",
+  "tagline": "Группировки как живые силы: воюют за территорию, заключают перемирия и союзы, а вы можете основать свою",
+  "description": [
+   "«Облегчённая Война группировок» для сюжетной игры. Раз в игровые сутки исход стычек меняет отношения между группировками: начинаются войны, перемирия и союзы, и каждая новость приходит на КПК голосом самой группировки.",
+   "Новая вкладка КПК показывает, кто где держит землю и где идут бои, а на карте отмечены фронты. Ваши убийства тоже учитываются: воюйте за одну сторону или выступайте посредником.",
+   "Можно основать собственную группировку: она начинает с друзьями и врагами вашей прежней, а ваши спутники становятся её первыми бойцами."
+  ],
+  "features": [
+   [
+    "Живая политика",
+    "войны, перемирия и союзы из реальных стычек"
+   ],
+   [
+    "Вкладка КПК и карта",
+    "территории, фронты и места боёв"
+   ],
+   [
+    "Своя группировка",
+    "основание фракции через меню настроек"
+   ],
+   [
+    "Новости КПК",
+    "сообщения о сдвигах фронтов голосом группировок"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "gamedata: 18 сценариев (все свои, fotz_*), интерфейс через DXML, тексты на русском. Файлы базы не заменяются. Единственный вызов модифицированного движка level.map_get_object_spot_static защищён проверкой (local get = level.map_get_object_spot_static; get and get(...)) — без него просто нет подписи у отметки. Событие homestead_on_before_settler_leave регистрируется только если стоит мод Homestead. Автор ориентируется на ГАММА, поэтому medium.",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "MIT",
+  "image_prompt": "Cinematic wide shot of two faction squads exchanging fire across a ruined industrial complex in the Zone, Duty in red and black armor versus Freedom in green, tracer fire, smoke, dramatic sunset, no text"
+ },
+ {
+  "id": "gifts_from_companions",
+  "title": "Gifts From Companions",
+  "author": "ebrnrd",
+  "source": "https://github.com/ebrnrd/gifts_from_companions_anomaly",
+  "download": "https://github.com/ebrnrd/gifts_from_companions_anomaly/archive/95691b0c5c6f5ee0b22e643c87b16ee1408dac00.zip",
+  "version": "коммит 95691b0 от 24.12.2023",
+  "size_mb": 0.1,
+  "category": "Сюжет",
+  "tagline": "Спутники крепнут дружбой с вами и время от времени делятся подарками",
+  "description": [
+   "У отряда появляется «дружба»: она растёт со временем, от совместных убийств людей и мутантов и падает, если кто-то из спутников погибает. Без спутников счётчик сбрасывается.",
+   "Время от времени товарищ протягивает подарок с короткой фразой: еду, питьё, медикаменты, ремкомплекты, патроны или всякий хлам. Чем крепче дружба, тем лучше подарки.",
+   "Дополнительно — несколько заданий от спутников. Списки подарков легко правятся в отдельном сценарии."
+  ],
+  "features": [
+   [
+    "Дружба отряда",
+    "растёт в бою и со временем, падает при потерях"
+   ],
+   [
+    "Подарки",
+    "восемь категорий предметов, зависят от дружбы"
+   ],
+   [
+    "Реплики и задания",
+    "фразы спутников и поручения от них"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Две папки с gamedata (gifts_from_companions — ядро, Gifts_From_Companions — задания), ставить обе. 5 сценариев, файлы базы не заменяются. Вызовов движка вне справочника нет; xr_effects.setup_bounty_task и on_init_delivery_task определяются сценариями заданий базы 1.5.3 (tasks_bounty, tasks_delivery).",
+  "confidence": "medium",
+  "saves": "safe",
+  "license": "не указана",
+  "install_dirs": [
+   "gifts_from_companions",
+   "Gifts_From_Companions"
+  ],
+  "image_prompt": "Cinematic shot of a stalker companion handing a can of food to the player by a campfire in the Zone at night, warm firelight on weary faces, guitar leaning on a log, no text"
+ },
+ {
+  "id": "red_moon",
+  "title": "RE:D Moon",
+  "author": "Sermegshimin",
+  "source": "https://github.com/Sermegshimin/RED-Moon",
+  "download": "https://github.com/Sermegshimin/RED-Moon/archive/47cf4168f932ca993d014bcf9e033d182f3cdf60.zip",
+  "version": "1.3 (коммит 47cf416 от 08.01.2025)",
+  "size_mb": 60,
+  "category": "Сюжет",
+  "tagline": "Два новых события в Зоне: Кровавая луна с ордами взрывающихся зомби и Ползучий туман с пауками",
+  "description": [
+   "Кроме выбросов и пси-бурь в Зоне появляются ещё два события. Кровавая луна наступает ночью: Зону заполняют зомби, которые взрываются после смерти. Ползучий туман приходит утром вместе с мелкими и крупными пауками — мелких можно отпинывать ногой.",
+   "Динамические новости КПК предсказывают события, сообщают о них во время и обсуждают после. Во время Кровавой луны по желанию запрещён сон.",
+   "Каждое событие ставится отдельно (установщик с вариантами), частота и параметры настраиваются в меню."
+  ],
+  "features": [
+   [
+    "Кровавая луна",
+    "ночное нашествие взрывающихся зомби"
+   ],
+   [
+    "Ползучий туман",
+    "утренние волны пауков"
+   ],
+   [
+    "Новости",
+    "предсказания и реакции сталкеров в КПК"
+   ],
+   [
+    "Выбор при установке",
+    "события ставятся по отдельности"
+   ]
+  ],
+  "requires": [
+   "mcm"
+  ],
+  "conflicts": [],
+  "compat": "Установщик fomod с папками main, blood moon, crawling mist, patch — у каждой своя gamedata; модели, текстуры, звуки, 13 сценариев, частиц и шейдеров нет. Заменяет surge_manager.script — сравнил с 1.5.3: это файл 1.5.3 плюс несколько вставок вызова менеджеров событий; в наш слой правок surge_manager не входит. monsters.ltx/stalkers.ltx заменены на подключение шаблоном #include \"m_*.ltx\" — наш движок шаблоны в include поддерживает (Xr_ini.cpp, FS.file_list по маске). Вызовы движка (level.stop_weather_fx и др.) есть в справочнике; классы новостей, сна, биндеров подменяются методами базы.",
+  "confidence": "medium",
+  "saves": "new_items",
+  "license": "не указана",
+  "install_dirs": [
+   "main",
+   "blood moon",
+   "crawling mist"
+  ],
+  "image_prompt": "Cinematic night shot of a huge blood-red moon over the Zone, hordes of shambling zombified stalkers emerging from crimson fog among dead trees, a lone stalker aiming a rifle, horror atmosphere, no text"
+ }
+]

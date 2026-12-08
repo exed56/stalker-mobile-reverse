@@ -1,0 +1,182 @@
+---- *** Трансфер хабара ГГ *** ----
+
+--[[
+Таблицы:
+forget_items - Предметы, которые всегда игнорируются
+esc_drug - Выдача в пещере
+
+Функции:
+esc_pes - создаем переход в пещеру
+
+esc_drug_load - возврат хабара из ящика
+esc_drug_unload - перенос инвентаря ГГ в ящик перед сном в пещере
+esc_drug_wpn - вложит в руки ГГ болт
+
+pes_drug_load - выдача хабара - сон в пещере
+pes_drug_unload - очистка инвентаря ГГ при выходе из сна
+pes_drug_wpn - вложит оружие в руки ГГ
+--]]
+
+--- Таблицы и переменные --------------------------------------------------
+local forget_items = {
+}
+
+local esc_drug = {
+    ["device_pda"] = 1,
+    ["af_dik_pes"] = 5,
+    ["af_part_monolit_pes"] = 1,
+    ["af_spirit_pes"] = 1,
+    ["ammo_12x76_zhekan"] = 3,
+    ["ammo_7.62x39_ap"] = 2,
+    ["ammo_9x18_pmm"] = 2,
+    ["device_torch_nv_blue_switch_upg"] = 1,
+    ["flaska"] = 1,
+    ["kolbasa"] = 1,
+    ["mag_20_aps_ammo_9x18_pmm"] = 2,
+    ["mag_30_ammo_7.62x39_ap"] = 3,
+    ["medkit"] = 3,
+    ["outfit_stalker_uniq"] = 1,
+    ["wpn_apb"] = 1,
+    ["wpn_protecta"] = 1,
+    ["wpn_ak104_uniq"] = 1,
+}
+
+--- Таблицы и переменные ------------------------------------------ end ---
+
+function esc_pes()
+    local pos = vector():set(-137.352, 2.572, 31.869)
+    local dir = vector():set(0, 0, 1)
+    dsh.teleport_actor_level("peshera", pos, dir)
+end
+
+function esc_drug_unload() -- убрать все у ГГ при перехода с кордона в пещеру
+    local box = level_object_by_sid(1)
+
+    for i = 0, db.actor:object_count() - 1 do
+        local obj = db.actor:object(i)
+        local sect = obj and obj:section()
+        if not forget_items[sect] then
+            db.actor:transfer_item(obj, box)
+        end
+    end
+
+    local money = db.actor:money()
+    amk.save_variable("esc_drug_money", money)
+end
+
+function esc_drug_load() -- вернуть все ГГ при возврате на кордон
+
+    -- удаляем все вещи ГГ именно в момент возврата - что б не воровали
+    for i = 0, db.actor:object_count() - 1 do
+        local obj = db.actor:object(i)
+        local sect = obj and obj:section()
+        if not forget_items[sect] then
+            amk.remove_item(obj)
+        end
+    end
+
+    local box = level_object_by_sid(1)
+    -- возращать только из бокса
+    for id = 1, box and INVALID_ID - 1 or 0 do
+        local obj = level.object_by_id(id)
+        if obj then
+            if obj:parent() and obj:parent():id() == box:id() then
+                box:transfer_item(obj, db.actor)
+            end
+        end
+    end
+
+    local money = amk.load_variable("esc_drug_money")
+    -- порт: переменной может не быть (сохранение между снятием и возвратом вещей) — деньги не трогаем,
+    -- раньше здесь была ошибка сценария «arithmetic on local 'money' (a nil value)»
+    if money then
+        money = db.actor:money() - money
+        db.actor:give_money(-money)
+    end
+    amk.del_variable("esc_drug_money")
+
+    local peshera_items_count = ogse.load_var_safe("peshera_items_count")
+    for i = 0, peshera_items_count do
+        local peshera_item = ogse.load_var_safe("peshera_item_" .. i)
+        amk.remove_item(peshera_item)
+    end
+end
+
+function esc_drug_wpn()
+    dsh.exec_on_update(function() db.actor:activate_slot(5) end) -- в руки болт )
+end
+
+function pes_drug_unload()
+    -- скрыть инвентарь если уже открыт, анимация запуститься сама если надо
+    if level.main_input_receiver() then
+        level.start_stop_menu(level.main_input_receiver(), true)
+    end
+
+    level.add_cam_effector("camera_effects\\prison_1.anm", 25, false, "")
+    level.add_pp_effector("yantar_underground_psi.ppe", 2007, false)
+
+    local pos = vector():set(-210.394, -22.882, -125.813)
+    local dir = vector():set(0, 0, 1)
+    dsh.teleport_actor_level("l01_escape", pos, dir)
+end
+
+function pes_drug_load()
+    -- удаляем псевдо сидора
+    local sobj = g_alife:object("esc_sidor2")
+    if sobj then
+        g_alife:release(sobj, true)
+    end
+
+    for k, v in pairs(esc_drug) do
+        for i = 1, v do
+            amk.spawn_item_in_inv(k)
+        end
+    end
+
+    db.actor:give_money(67300)
+end
+
+function pes_drug_wpn()
+    db.actor:set_actor_direction(-3.2)
+
+    local slots = {
+        ["wpn_ak104_uniq"] = 2,
+        ["wpn_protecta"] = 13,
+    }
+
+    -- разложить предметы по слотам
+    for i = 0, db.actor:object_count() - 1 do
+        local obj = db.actor:object(i)
+        local sect = obj and obj:section()
+        if not forget_items[sect] then
+            if slots[sect] then
+               local inv_item = obj:get_inventory_item()
+               inv_item.slot = slots[sect]
+            end
+            if obj:is_outfit() or obj:is_weapon() or obj:is_torch() then
+                db.actor:move_to_slot(obj, false)
+            elseif obj:is_ammo() and get_bool(sect, "is_mag") then
+                db.actor:move_to_beltAmmo(obj)
+            end
+        end
+    end
+
+    dsh.exec_on_update(function()
+
+        for i = 0, db.actor:object_count() - 1 do -- для артов что б после костюма залетели
+            local obj = db.actor:object(i)
+            local sect = obj and obj:section()
+            if not forget_items[sect] then
+                if obj:is_artefact() then
+                    db.actor:move_to_belt(obj)
+                end
+
+                ogse.save_var("peshera_items_count", db.actor:object_count())
+                ogse.save_var("peshera_item_" .. i, obj:id())
+            end
+        end
+
+        -- в руки пушку основную
+        db.actor:activate_slot(2)
+    end)
+end

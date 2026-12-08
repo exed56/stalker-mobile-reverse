@@ -1,0 +1,2566 @@
+local TAG = "[BLOODPOOLS]"
+local CONFIG_PATH = "bloodpools\\settings.ltx"
+local SETTINGS_SECTION = "bloodpools"
+local STATE_A, STATE_B = "bloodpools_state_a", "bloodpools_state_b"
+local STATE_SECTIONS = { STATE_A, STATE_B }
+local CONFIG_SCHEMA, STATE_SCHEMA, POLICY = 3, 1, 1
+local PARTICLE_PREFIX = "bloodpools\\"
+local MAX_ID = tonumber(INVALID_ID) or 65535
+local BI_NONE, MAX_CLOCK, MAX_COORD = 65535, 2147483647, 1000000
+local MAX_POOL_SLOTS, LEGACY_POOL_SLOTS, NO_BONE = 8, 3, "none"
+local UNKNOWN_DAMAGE = "legacy_unknown"
+
+local PROFILE_SPECS = {
+    bibliotekar = { classes = { "fracture_s" },
+        visuals = { "monsters\\bibliotekar\\", "monsters\\izlom\\izlom" },
+        included_sections = { m_bibliotekar_e = true, bibliotekar = true,
+            bibliotekar_brown = true, buddy_bibliotekar = true, cp_bibliotekar_1 = true } },
+    deathclaw = { classes = { "fracture_s" }, visuals = { "monsters\\deathclaw\\" } },
+    boar = { classes = { "boar_s" }, visuals = { "monsters\\mutant_boar\\" } },
+    flesh = { classes = { "flesh_s" }, visuals = { "monsters\\flesh\\" } },
+    controller = { classes = { "controller_s" },
+        visuals = { "monsters\\controller\\", "monsters\\kontroler\\" } },
+    zombie = { classes = { "zombie_s" },
+        visuals = { "monsters\\zombi\\", "monsters\\zombie_babka\\", "monsters\\ghoul\\" },
+        excluded_sections = { scelet_strong = true } },
+    bloodsucker = { classes = { "bloodsucker_s" }, visuals = { "monsters\\krovosos\\" } },
+    fracture = { classes = { "fracture_s" }, visuals = { "monsters\\izlom\\" } },
+    pseudodog = { classes = { "pseudodog_s", "psy_dog_s" },
+        excluded_classes = { "psy_dog_phantom_s", "phantom" },
+        visuals = { "monsters\\pseudodog\\" } },
+    dog = { classes = { "dog_s" }, visuals = { "monsters\\dog\\" },
+        excluded_sections = { dog_skeleton = true } },
+    poltergeist = { classes = { "poltergeist_s" }, visuals = { "monsters\\poltergeist\\" } },
+    burer = { classes = { "burer_s" }, visuals = { "monsters\\burer\\" } },
+    karlik = { classes = { "karlik_s" },
+        visuals = { "monsters\\karlik\\", "monsters\\karlito\\" } },
+    cat = { classes = { "cat_s" },
+        visuals = { "monsters\\cat\\", "monsters\\cat_friend\\" } },
+    chimera = { classes = { "chimera_s" }, visuals = { "monsters\\chimera\\" } },
+    frog = { classes = { "tushkano_s" },
+        visuals = { "monsters\\frog\\", "monsters\\tushkano\\tushkano_dead" },
+        included_sections = { m_frog_e = true, frog_normal = true } },
+    pseudogigant = { classes = { "gigant_s" }, visuals = { "monsters\\psevdogigant\\" } },
+    medwed = { classes = { "gigant_s" },
+        visuals = { "monsters\\bigmom\\", "monsters\\medwed\\" } },
+    ratlike = { classes = { "tushkano_s" }, visuals = { "monsters\\rat\\krisavolk_" } },
+    snork = { classes = { "snork_s" }, visuals = { "monsters\\snork\\" } },
+    swamp = { classes = { "tushkano_s" }, visuals = { "monsters\\swamp\\" } },
+    tushkano = { classes = { "tushkano_s" }, visuals = { "monsters\\tushkano\\" } },
+}
+local PROFILE_ORDER = { "boar", "flesh", "controller", "zombie", "bloodsucker",
+    "bibliotekar", "deathclaw", "fracture", "pseudodog", "dog", "poltergeist",
+    "burer", "karlik", "cat", "chimera", "frog", "pseudogigant", "medwed",
+    "ratlike", "snork", "swamp", "tushkano" }
+local HALF_SIZE_PROFILES = { stalker = true, controller = true, zombie = true,
+    bloodsucker = true, bibliotekar = true, deathclaw = true, fracture = true,
+    pseudodog = true, dog = true, poltergeist = true, burer = true, karlik = true,
+    cat = true, frog = true, ratlike = true, snork = true, swamp = true,
+    tushkano = true }
+local HEAD_BONE_MARKERS = { "head", "neck", "jaw", "skull", "scull", "face", "brain", "eye" }
+local CHEST_BONE_MARKERS = { "spine", "chest", "torso", "rib", "thorax", "clavicle" }
+local PELVIS_BONES = { "bip01_pelvis", "boma_pelvis", "elkpelvis", "pelvis" }
+
+local config_ini, settings, signals_manager
+local owners, pending_ids, deferred, recent_hits = {}, {}, {}, {}
+local probe_queue, probe_queued = {}, {}
+local log_once_keys = {}
+local attached, faulted = false, false
+local last_activation_rt, last_wash_rt, last_runtime_rt, wash_cursor
+
+local RETRYABLE = {
+    dynamic = true, material = true, no_floor = true, ray_error = true,
+    slope = true, support = true, surface_break = true,
+}
+local ALLOWED_DAMAGE = { bullet = true, explosion = true, monster = true }
+local SURFACE_FLAG_NAMES = { "flActorObstacle", "flBloodmark", "flBounceable",
+    "flClimable", "flDynamic", "flInjurious", "flLiquid", "flPassable",
+    "flSlowDown", "flSuppressShadows", "flSuppressWallmarks" }
+
+local function trim(v)
+    return type(v) == "string" and (string.gsub(v, "^%s*(.-)%s*$", "%1")) or ""
+end
+
+local function norm(v)
+    return string.lower(trim(v))
+end
+
+local function stored_damage_kind(v)
+    v = norm(v)
+    return (ALLOWED_DAMAGE[v] or v == UNKNOWN_DAMAGE) and v or nil
+end
+
+local function finite(v)
+    return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+local function in_range(v, low, high)
+    return finite(v) and v >= low and v <= high
+end
+
+local function integer(v, low, high)
+    return in_range(v, low, high) and v == math.floor(v)
+end
+
+local function text(v, limit, empty)
+    return type(v) == "string" and (empty or v ~= "") and string.len(v) <= limit
+        and string.find(v, "%c") == nil
+end
+
+local function identifier(v, limit)
+    return text(v, limit or 260, false)
+        and string.match(v, "^[a-z0-9_%.%-\128-\255]+$") ~= nil
+end
+
+local function level_identifier(v)
+    return text(v, 128, false) and string.match(v, "^[a-z0-9_%.%-]+$") ~= nil
+end
+
+local function normalize_material(v)
+    return string.gsub(norm(v), "/", "\\")
+end
+
+local function material_identifier(v)
+    return text(v, 260, false) and string.match(v, "^[a-z0-9_%.%-\\]+$") ~= nil
+        and (v == "unknown" or v == "default"
+            or string.sub(v, 1, 10) == "materials\\"
+            or string.sub(v, 1, 8) == "objects\\")
+end
+
+local function particle_identifier(v)
+    return text(v, 260, false) and string.match(v, "^[a-z0-9_\\]+$") ~= nil
+        and string.sub(v, 1, string.len(PARTICLE_PREFIX)) == PARTICLE_PREFIX
+end
+
+local function safe_log(message)
+    pcall(function()
+        local line = TAG .. " " .. tostring(message)
+        if type(log3) == "function" then log3(line)
+        elseif type(printf) == "function" then printf("%s", line) end
+    end)
+end
+
+local function log_once(key, message)
+    key = tostring(key)
+    if log_once_keys[key] then return end
+    log_once_keys[key] = true
+    safe_log(message)
+end
+
+local function surface_telemetry(result)
+    local data = { element = -1, raw_flags = "unavailable",
+        flags = "unavailable", transparency = "unavailable" }
+    local ok, value = pcall(function() return result.element end)
+    value = ok and tonumber(value) or nil
+    if integer(value, 0, MAX_CLOCK) then data.element = value end
+    local material_ok, material = pcall(function() return result.mtl end)
+    if not material_ok or not material then return data end
+    ok, value = pcall(function() return material.Flags:get() end)
+    value = ok and tonumber(value) or nil
+    if integer(value, 0, 4294967295) then data.raw_flags = string.format("%.0f", value) end
+    local names, complete = {}, true
+    for _, name in ipairs(SURFACE_FLAG_NAMES) do
+        local flag_ok, enabled = pcall(function()
+            local flag = SGameMtlFlags and SGameMtlFlags[name] or nil
+            if flag == nil then error("flag unavailable") end
+            return material.Flags:test(flag)
+        end)
+        if not flag_ok or type(enabled) ~= "boolean" then complete = false
+        elseif enabled then table.insert(names, name) end
+    end
+    if complete then data.flags = #names > 0 and table.concat(names, ",") or "none" end
+    ok, value = pcall(function() return tonumber(material.fVisTransparencyFactor) end)
+    if ok and finite(value) then data.transparency = string.format("%.3f", value) end
+    return data
+end
+
+local function bool_value(v)
+    v = norm(v)
+    if v == "true" or v == "on" or v == "yes" or v == "1" then return true end
+    if v == "false" or v == "off" or v == "no" or v == "0" then return false end
+end
+
+local function config_string(key)
+    if not config_ini:section_exist(SETTINGS_SECTION)
+        or not config_ini:line_exist(SETTINGS_SECTION, key)
+    then error("missing setting " .. tostring(key)) end
+    local ok, value = pcall(function() return config_ini:r_string(SETTINGS_SECTION, key) end)
+    value = ok and trim(value) or ""
+    if not text(value, 260, false) then error("invalid setting " .. tostring(key)) end
+    return value
+end
+
+local function config_number(key, low, high, whole)
+    local value = tonumber(config_string(key))
+    if not in_range(value, low, high) or (whole and value ~= math.floor(value)) then
+        error("invalid number " .. tostring(key))
+    end
+    return value
+end
+
+local function config_bool(key)
+    local value = bool_value(config_string(key))
+    if value == nil then error("invalid boolean " .. tostring(key)) end
+    return value
+end
+
+local function load_configuration()
+    local ok, ini = pcall(function() return ini_file(CONFIG_PATH) end)
+    if not ok or not ini then error("cannot load " .. CONFIG_PATH) end
+    config_ini = ini
+    if config_number("schema_version", 1, 1000, true) ~= CONFIG_SCHEMA
+        or config_number("state_schema_version", 1, 1000, true) ~= STATE_SCHEMA
+        or config_number("policy_revision", 1, 1000, true) ~= POLICY
+    then error("unsupported schema") end
+
+    settings = {
+        enabled = config_bool("enabled"),
+        spread_particle = norm(config_string("spread_particle")),
+        settled_particle = norm(config_string("settled_particle")),
+        wash_particle_1 = norm(config_string("wash_particle_1")),
+        wash_particle_2 = norm(config_string("wash_particle_2")),
+        wash_particle_3 = norm(config_string("wash_particle_3")),
+        wash_particle_4 = norm(config_string("wash_particle_4")),
+        spread_particle_small = norm(config_string("spread_particle_small")),
+        settled_particle_small = norm(config_string("settled_particle_small")),
+        wash_particle_1_small = norm(config_string("wash_particle_1_small")),
+        wash_particle_2_small = norm(config_string("wash_particle_2_small")),
+        wash_particle_3_small = norm(config_string("wash_particle_3_small")),
+        wash_particle_4_small = norm(config_string("wash_particle_4_small")),
+        spread_particle_half = norm(config_string("spread_particle_half")),
+        settled_particle_half = norm(config_string("settled_particle_half")),
+        wash_particle_1_half = norm(config_string("wash_particle_1_half")),
+        wash_particle_2_half = norm(config_string("wash_particle_2_half")),
+        wash_particle_3_half = norm(config_string("wash_particle_3_half")),
+        wash_particle_4_half = norm(config_string("wash_particle_4_half")),
+        wash_stage_count = config_number("wash_stage_count", 2, 10, true),
+        spread_duration_ms = config_number("spread_duration_ms", 1000, 120000, true),
+        settle_sample_ms = config_number("settle_sample_ms", 50, 2000, true),
+        settle_stable_ms = config_number("settle_stable_ms", 100, 10000, true),
+        settle_timeout_ms = config_number("settle_timeout_ms", 500, 30000, true),
+        probe_retry_ms = config_number("probe_retry_ms", 250, 5000, true),
+        settle_distance_m = config_number("settle_distance_m", 0.001, 0.5, false),
+        movement_check_ms = config_number("movement_check_ms", 1000, 60000, true),
+        movement_distance_m = config_number("movement_distance_m", 0.1, 5, false),
+        lethal_hit_window_ms = config_number("lethal_hit_window_ms", 100, 30000, true),
+        max_pools_per_corpse = config_number("max_pools_per_corpse", 1, MAX_POOL_SLOTS, true),
+        max_pools_stalker = config_number("max_pools_stalker", 1, MAX_POOL_SLOTS, true),
+        max_pools_boar = config_number("max_pools_boar", 1, MAX_POOL_SLOTS, true),
+        max_pools_flesh = config_number("max_pools_flesh", 1, MAX_POOL_SLOTS, true),
+        max_pools_controller = config_number("max_pools_controller", 1, MAX_POOL_SLOTS, true),
+        max_pools_zombie = config_number("max_pools_zombie", 1, MAX_POOL_SLOTS, true),
+        max_pools_bloodsucker = config_number("max_pools_bloodsucker", 1, MAX_POOL_SLOTS, true),
+        max_pools_fracture = config_number("max_pools_fracture", 1, MAX_POOL_SLOTS, true),
+        max_pools_pseudodog = config_number("max_pools_pseudodog", 1, MAX_POOL_SLOTS, true),
+        max_pools_dog = config_number("max_pools_dog", 1, MAX_POOL_SLOTS, true),
+        max_pools_poltergeist = config_number("max_pools_poltergeist", 1, MAX_POOL_SLOTS, true),
+        max_pools_burer = config_number("max_pools_burer", 1, MAX_POOL_SLOTS, true),
+        max_pools_karlik = config_number("max_pools_karlik", 1, MAX_POOL_SLOTS, true),
+        max_pools_bibliotekar = config_number("max_pools_bibliotekar", 1, MAX_POOL_SLOTS, true),
+        max_pools_cat = config_number("max_pools_cat", 1, MAX_POOL_SLOTS, true),
+        max_pools_chimera = config_number("max_pools_chimera", 1, MAX_POOL_SLOTS, true),
+        max_pools_deathclaw = config_number("max_pools_deathclaw", 1, MAX_POOL_SLOTS, true),
+        max_pools_frog = config_number("max_pools_frog", 1, MAX_POOL_SLOTS, true),
+        max_pools_pseudogigant = config_number("max_pools_pseudogigant", 1, MAX_POOL_SLOTS, true),
+        max_pools_medwed = config_number("max_pools_medwed", 1, MAX_POOL_SLOTS, true),
+        max_pools_ratlike = config_number("max_pools_ratlike", 1, MAX_POOL_SLOTS, true),
+        max_pools_snork = config_number("max_pools_snork", 1, MAX_POOL_SLOTS, true),
+        max_pools_swamp = config_number("max_pools_swamp", 1, MAX_POOL_SLOTS, true),
+        max_pools_tushkano = config_number("max_pools_tushkano", 1, MAX_POOL_SLOTS, true),
+        max_pending = config_number("max_pending", 1, 64, true),
+        max_deferred = config_number("max_deferred", 1, 1024, true),
+        ray_start_height_m = config_number("ray_start_height_m", 0.1, 3, false),
+        ray_length_m = config_number("ray_length_m", 0.2, 10, false),
+        min_ray_range_m = config_number("min_ray_range_m", 0.001, 1, false),
+        max_floor_above_anchor_m = config_number("max_floor_above_anchor_m", 0, 1, false),
+        max_floor_drop_m = config_number("max_floor_drop_m", 0.05, 3, false),
+        probe_radius_m = config_number("probe_radius_m", 0.1, 2, false),
+        max_ring_floor_delta_m = config_number("max_ring_floor_delta_m", 0.01, 1, false),
+        min_probe_samples = config_number("min_probe_samples", 5, 9, true),
+        min_hard_samples = config_number("min_hard_samples", 1, 9, true),
+        max_slope_degrees = config_number("max_slope_degrees", 0.1, 30, false),
+        max_plane_residual_m = config_number("max_plane_residual_m", 0.001, 0.5, false),
+        max_residual_span_m = config_number("max_residual_span_m", 0.001, 0.5, false),
+        floor_epsilon_m = config_number("floor_epsilon_m", 0.001, 0.05, false),
+        clip_guard_full_half_extent_m = config_number("clip_guard_full_half_extent_m", 0.5, 2, false),
+        clip_guard_small_half_extent_m = config_number("clip_guard_small_half_extent_m", 0.25, 1.5, false),
+        clip_guard_full_grid_divisions = config_number("clip_guard_full_grid_divisions", 4, 14, true),
+        clip_guard_small_grid_divisions = config_number("clip_guard_small_grid_divisions", 4, 12, true),
+        clip_guard_max_upstep_m = config_number("clip_guard_max_upstep_m", 0.005, 0.2, false),
+        clip_guard_max_local_discontinuity_m = config_number("clip_guard_max_local_discontinuity_m", 0.005, 0.2, false),
+        clip_guard_max_orientation_delta_degrees = config_number("clip_guard_max_orientation_delta_degrees", 0.1, 15, false),
+        clip_guard_center_search_radius_m = config_number("clip_guard_center_search_radius_m", 0, 1.5, false),
+        clip_guard_max_center_candidates = config_number("clip_guard_max_center_candidates", 1, 2, true),
+        clip_guard_max_rays_per_probe = config_number("clip_guard_max_rays_per_probe", 128, 1024, true),
+        clip_guard_max_probes_per_tick = config_number("clip_guard_max_probes_per_tick", 1, 1, true),
+        activation_distance_m = config_number("activation_distance_m", 5, 300, false),
+        activation_refresh_ms = config_number("activation_refresh_ms", 100, 5000, true),
+        particle_retry_ms = config_number("particle_retry_ms", 500, 60000, true),
+        max_active_spread = config_number("max_active_spread", 1, 64, true),
+        max_active_settled = config_number("max_active_settled", 1, 256, true),
+        rain_min_density = config_number("rain_min_density", 0, 0.5, false),
+        rain_wash_game_seconds = config_number("rain_wash_game_seconds", 60, 3600, true),
+        rain_sample_ms = config_number("rain_sample_ms", 250, 10000, true),
+        rain_max_rays_per_tick = config_number("rain_max_rays_per_tick", 1, 64, true),
+        rain_intensity_weighted = config_bool("rain_intensity_weighted"),
+        rain_cover_ray_start_m = config_number("rain_cover_ray_start_m", 0.01, 2, false),
+        rain_cover_ray_length_m = config_number("rain_cover_ray_length_m", 5, 500, false),
+        rain_max_step_game_seconds = config_number("rain_max_step_game_seconds", 1, 300, false),
+        log_success = config_bool("log_success"),
+    }
+    settings.settled_particles = {
+        settings.settled_particle, settings.wash_particle_1, settings.wash_particle_2,
+        settings.wash_particle_3, settings.wash_particle_4,
+    }
+    settings.settled_particles_small = {
+        settings.settled_particle_small, settings.wash_particle_1_small,
+        settings.wash_particle_2_small, settings.wash_particle_3_small,
+        settings.wash_particle_4_small,
+    }
+    settings.settled_particles_half = {
+        settings.settled_particle_half, settings.wash_particle_1_half,
+        settings.wash_particle_2_half, settings.wash_particle_3_half,
+        settings.wash_particle_4_half,
+    }
+    settings.settled_particles_by_variant = {
+        full = settings.settled_particles, small = settings.settled_particles_small,
+    }
+    settings.profiles = {
+        stalker = { id = "stalker", pool_limit = settings.max_pools_stalker,
+            fallback_bone = "bip01_pelvis" },
+    }
+    for _, id in ipairs(PROFILE_ORDER) do
+        local spec = PROFILE_SPECS[id]
+        local class_ids, excluded_class_ids = {}, {}
+        for _, class_name in ipairs(spec.classes) do
+            local class_ok, class_id = pcall(function() return clsid[class_name] end)
+            if class_ok and class_id ~= nil then table.insert(class_ids, class_id) end
+        end
+        for _, class_name in ipairs(spec.excluded_classes or {}) do
+            local class_ok, class_id = pcall(function() return clsid[class_name] end)
+            if class_ok and class_id ~= nil then excluded_class_ids[class_id] = true end
+        end
+        settings.profiles[id] = { id = id, pool_limit = settings["max_pools_" .. id],
+            class_ids = class_ids, excluded_class_ids = excluded_class_ids, visuals = spec.visuals,
+            included_sections = spec.included_sections, excluded_sections = spec.excluded_sections }
+    end
+    local names, all_particles = {}, { settings.spread_particle, settings.spread_particle_small,
+        settings.spread_particle_half }
+    for _, value in ipairs(settings.settled_particles) do table.insert(all_particles, value) end
+    for _, value in ipairs(settings.settled_particles_small) do table.insert(all_particles, value) end
+    for _, value in ipairs(settings.settled_particles_half) do table.insert(all_particles, value) end
+    for _, value in ipairs(all_particles) do
+        if not particle_identifier(value) or names[value] then error("invalid particle contract") end
+        names[value] = true
+    end
+    if settings.wash_stage_count ~= #settings.settled_particles
+        or #settings.settled_particles ~= #settings.settled_particles_small
+        or #settings.settled_particles ~= #settings.settled_particles_half
+        or settings.max_pools_per_corpse ~= MAX_POOL_SLOTS
+        or settings.movement_check_ms ~= 5000
+        or math.abs(settings.movement_distance_m - 0.5) > 0.000001
+        or settings.settle_stable_ms >= settings.settle_timeout_ms
+        or settings.min_ray_range_m >= settings.ray_length_m
+        or settings.max_floor_above_anchor_m >= settings.ray_start_height_m
+        or settings.ray_start_height_m + settings.max_floor_drop_m > settings.ray_length_m
+        or settings.min_hard_samples > settings.min_probe_samples
+        or settings.clip_guard_full_grid_divisions % 2 ~= 0
+        or settings.clip_guard_small_grid_divisions % 2 ~= 0
+        or settings.clip_guard_small_half_extent_m >= settings.clip_guard_full_half_extent_m
+        or settings.clip_guard_max_rays_per_probe
+            < (settings.clip_guard_full_grid_divisions + 1)^2 + 8
+    then error("invalid settings contract") end
+    settings.settle_distance_sq = settings.settle_distance_m^2
+    settings.movement_distance_sq = settings.movement_distance_m^2
+    settings.activation_distance_sq = settings.activation_distance_m^2
+    settings.min_normal_y = math.cos(settings.max_slope_degrees * math.pi / 180)
+    settings.rain_wash_game_ms = settings.rain_wash_game_seconds * 1000
+    owners, pending_ids, deferred, recent_hits = {}, {}, {}, {}
+    probe_queue, probe_queued, log_once_keys = {}, {}, {}
+    last_activation_rt, last_wash_rt, last_runtime_rt, wash_cursor = nil, nil, nil, 1
+end
+
+local function runtime_ms()
+    local ok, value = pcall(function() return time_global() end)
+    value = ok and tonumber(value) or nil
+    return integer(value, 0, MAX_CLOCK) and value or nil
+end
+
+local function game_time()
+    local ok, value = pcall(function() return game.get_game_time() end)
+    return ok and value or nil
+end
+
+local function level_name()
+    local ok, value = pcall(function() return level.name() end)
+    value = ok and norm(value) or ""
+    return level_identifier(value) and value or nil
+end
+
+local function object_id(obj)
+    local ok, value = pcall(function() return obj:id() end)
+    value = ok and tonumber(value) or nil
+    return integer(value, 0, MAX_ID - 1) and value or nil
+end
+
+local function object_section(obj)
+    local ok, value = pcall(function() return obj:section() end)
+    value = ok and norm(value) or ""
+    return identifier(value) and value or nil
+end
+
+local function object_alive(obj)
+    local ok, value = pcall(function() return obj:alive() end)
+    if not ok or type(value) ~= "boolean" then return nil end
+    return value
+end
+
+local function is_stalker(obj)
+    local ok, value = pcall(function() return obj:is_stalker() end)
+    return ok and value == true
+end
+
+local function is_actor(obj)
+    local ok, value = pcall(function() return obj:is_actor() end)
+    return ok and value == true
+end
+
+local function is_monster(obj)
+    local ok, value = pcall(function() return obj:is_monster() end)
+    return ok and value == true
+end
+
+local function object_class(obj)
+    local ok, value = pcall(function() return obj:clsid() end)
+    return ok and value or nil
+end
+
+local function server_object(id)
+    if not g_alife then return nil end
+    local ok, value = pcall(function() return g_alife:object(id) end)
+    return ok and value or nil
+end
+
+local function server_id(obj)
+    local ok, value = pcall(function() return obj.id end)
+    value = ok and tonumber(value) or nil
+    return integer(value, 0, MAX_ID - 1) and value or nil
+end
+
+local function server_section(obj)
+    local ok, value = pcall(function() return obj:section_name() end)
+    value = ok and norm(value) or ""
+    return identifier(value) and value or nil
+end
+
+local function server_name(obj)
+    local ok, value = pcall(function() return obj:name() end)
+    value = ok and value or ""
+    return text(value, 260, false) and value or nil
+end
+
+local function object_visual(obj, server)
+    local ok, value = pcall(function()
+        local visual = server and server:get_visual() or nil
+        return visual and visual.visual_name or nil
+    end)
+    if not ok or type(value) ~= "string" or value == "" then
+        ok, value = pcall(function() return obj:get_visual_name() end)
+    end
+    value = ok and normalize_material(value) or ""
+    return text(value, 260, false) and value or nil
+end
+
+local function starts_with(value, prefix)
+    return type(value) == "string" and type(prefix) == "string"
+        and string.sub(value, 1, string.len(prefix)) == prefix
+end
+
+local function profile_for(obj, section, server)
+    if not obj or is_actor(obj) then return nil end
+    if is_stalker(obj) then return settings.profiles.stalker end
+    local class_id, visual = object_class(obj), object_visual(obj, server)
+    if class_id == nil or not visual then return nil end
+    for _, id in ipairs(PROFILE_ORDER) do
+        local profile, class_match = settings.profiles[id], false
+        if not profile.excluded_class_ids[class_id]
+            and (not profile.included_sections or profile.included_sections[section])
+            and not (profile.excluded_sections and profile.excluded_sections[section])
+        then
+            for _, allowed in ipairs(profile.class_ids) do
+                if class_id == allowed then class_match = true; break end
+            end
+            if class_match then
+                for _, prefix in ipairs(profile.visuals) do
+                    if starts_with(visual, prefix) then return profile end
+                end
+            end
+        end
+    end
+end
+
+local function bone_name(v)
+    v = norm(v)
+    return (v == NO_BONE or identifier(v, 128)) and v or NO_BONE
+end
+
+local function configured_bone(section, keys)
+    local ok, ini = pcall(function() return system_ini() end)
+    if not ok or not ini then return NO_BONE end
+    for _, key in ipairs(keys) do
+        local read_ok, value = pcall(function()
+            if not ini:line_exist(section, key) then return nil end
+            return ini:r_string(section, key)
+        end)
+        value = read_ok and bone_name(value) or NO_BONE
+        if value ~= NO_BONE then return value end
+    end
+    return NO_BONE
+end
+
+local function existing_bone(obj, name)
+    name = bone_name(name)
+    if name == NO_BONE then return NO_BONE end
+    local ok, id = pcall(function() return obj:get_bone_id(name) end)
+    return ok and integer(tonumber(id), 0, BI_NONE - 1) and name or NO_BONE
+end
+
+local function configured_fallback_bone(obj, section, profile)
+    local preferred = existing_bone(obj, profile.fallback_bone)
+    if preferred ~= NO_BONE then return preferred end
+    for _, name in ipairs(PELVIS_BONES) do
+        local pelvis = existing_bone(obj, name)
+        if pelvis ~= NO_BONE then return pelvis end
+    end
+    return configured_bone(section, { "bone_torso", "bone_spin" })
+end
+
+local function client_object(id)
+    local ok, value = pcall(function() return level.object_by_id(id) end)
+    return ok and value or nil
+end
+
+local function xyz(v)
+    if not v then return nil end
+    local ok, x, y, z = pcall(function()
+        return tonumber(v.x), tonumber(v.y), tonumber(v.z)
+    end)
+    if not ok or not in_range(x, -MAX_COORD, MAX_COORD)
+        or not in_range(y, -MAX_COORD, MAX_COORD)
+        or not in_range(z, -MAX_COORD, MAX_COORD)
+    then return nil end
+    return { x = x, y = y, z = z }
+end
+
+local function make_vector(v, y_offset)
+    v = xyz(v)
+    if not v then return nil end
+    local offset = tonumber(y_offset) or 0
+    if not finite(offset) then return nil end
+    local ok, result = pcall(function()
+        return vector():set(v.x, v.y + offset, v.z)
+    end)
+    return ok and result or nil
+end
+
+local function direction_vector(x, y, z)
+    if not finite(x) or not finite(y) or not finite(z) then return nil end
+    local ok, result = pcall(function() return vector():set(x, y, z) end)
+    return ok and result or nil
+end
+
+local function distance_sq(a, b)
+    a, b = xyz(a), xyz(b)
+    if not a or not b then return nil end
+    return (a.x - b.x)^2 + (a.y - b.y)^2 + (a.z - b.z)^2
+end
+
+local function context_for(obj, require_dead)
+    local id = obj and object_id(obj) or nil
+    if id == nil or is_actor(obj) then return nil end
+    local alive = object_alive(obj)
+    if alive == nil or (require_dead and alive) then return nil end
+    local section, level_id = object_section(obj), level_name()
+    local server = section and server_object(id) or nil
+    if not section or not level_id or not server or server_id(server) ~= id
+        or server_section(server) ~= section
+    then return nil end
+    local name = server_name(server)
+    local profile = name and profile_for(obj, section, server) or nil
+    if not name or not profile then return nil end
+    return { id = id, section = section, level_name = level_id,
+        server = server, server_name = name, alive = alive, profile_id = profile.id,
+        pool_limit = math.min(MAX_POOL_SLOTS, settings.max_pools_per_corpse, profile.pool_limit),
+        fallback_bone = configured_fallback_bone(obj, section, profile), anchor_bone = NO_BONE,
+        damage_kind = UNKNOWN_DAMAGE }
+end
+
+local function same_owner(context, owner)
+    return context and owner and context.id == owner.id and context.section == owner.section
+        and context.server_name == owner.server_name and context.level_name == owner.level_name
+        and (owner.profile_id == nil or context.profile_id == owner.profile_id)
+end
+
+local function resolve_owner(owner)
+    if not owner then return nil, "missing" end
+    local obj = client_object(owner.id)
+    if not obj then return nil, "transient" end
+    local context = context_for(obj, false)
+    if context then
+        if same_owner(context, owner) then
+            context.anchor_bone = bone_name(owner.anchor_bone)
+            context.damage_kind = stored_damage_kind(owner.damage_kind) or UNKNOWN_DAMAGE
+            return context
+        end
+        return nil, "mismatch"
+    end
+    local id, section = object_id(obj), object_section(obj)
+    if id and id ~= owner.id or section and section ~= owner.section then
+        return nil, "mismatch"
+    end
+    local actor_ok, actor = pcall(function() return obj:is_actor() end)
+    if actor_ok and actor == true then return nil, "mismatch" end
+    local server = server_object(owner.id)
+    if server then
+        local sid, ssection, name = server_id(server), server_section(server), server_name(server)
+        if sid and sid ~= owner.id or ssection and ssection ~= owner.section
+            or name and name ~= owner.server_name
+        then return nil, "mismatch" end
+        if section and not profile_for(obj, section, server) then return nil, "mismatch" end
+    end
+    local current_level = level_name()
+    if current_level and current_level ~= owner.level_name then return nil, "mismatch" end
+    return nil, "transient"
+end
+
+local function revalidate(context)
+    local fresh = context and context_for(client_object(context.id), true) or nil
+    if not same_owner(fresh, context) then return nil end
+    fresh.anchor_bone = bone_name(context.anchor_bone)
+    fresh.damage_kind = stored_damage_kind(context.damage_kind) or UNKNOWN_DAMAGE
+    return fresh
+end
+
+local function validated_bone_name(obj, bone_id)
+    bone_id = tonumber(bone_id)
+    if not integer(bone_id, 0, BI_NONE - 1) then return NO_BONE end
+    local ok, name = pcall(function() return obj:get_bone_name(bone_id) end)
+    name = ok and bone_name(name) or NO_BONE
+    if name == NO_BONE then return NO_BONE end
+    local id_ok, resolved = pcall(function() return obj:get_bone_id(name) end)
+    resolved = id_ok and tonumber(resolved) or nil
+    return resolved == bone_id and name or NO_BONE
+end
+
+local function marked_bone(name, markers)
+    for _, marker in ipairs(markers) do
+        if string.find(name, marker, 1, true) then return true end
+    end
+    return false
+end
+
+local function death_anchor_bone(section, bone)
+    bone = bone_name(bone)
+    if bone == NO_BONE then return NO_BONE end
+    local head = configured_bone(section, { "bone_head" })
+    if bone == head or marked_bone(bone, HEAD_BONE_MARKERS) then return bone end
+    local chest = configured_bone(section, { "bone_torso", "bone_spin" })
+    if bone == chest or marked_bone(bone, CHEST_BONE_MARKERS) then return bone end
+    return NO_BONE
+end
+
+local function bone_position(obj, name)
+    name = bone_name(name)
+    if name == NO_BONE then return nil end
+    local ok, bone = pcall(function() return obj:get_bone_id(name) end)
+    bone = ok and tonumber(bone) or nil
+    if integer(bone, 0, BI_NONE - 1) then
+        local pos_ok, pos = pcall(function() return obj:bone_position(name) end)
+        local result = pos_ok and xyz(pos) or nil
+        if result then return result end
+    end
+end
+
+local function classify_damage(hit_type, initiator)
+    hit_type = tonumber(hit_type)
+    if not finite(hit_type) then return nil end
+    local ok, bullet, explosion, wound, strike = pcall(function()
+        return hit_type == tonumber(hit.fire_wound), hit_type == tonumber(hit.explosion),
+            hit_type == tonumber(hit.wound), hit_type == tonumber(hit.strike)
+    end)
+    if not ok then return nil end
+    if bullet then return "bullet" end
+    if explosion then return "explosion" end
+    if (wound or strike) and is_monster(initiator) then return "monster" end
+end
+
+local function anchor_position(context)
+    local obj = context and client_object(context.id) or nil
+    if not obj then return nil end
+    local result = bone_position(obj, context.anchor_bone)
+        or bone_position(obj, context.fallback_bone)
+    if result then return result end
+    local root_ok, root = pcall(function() return obj:bone_position("") end)
+    result = root_ok and xyz(root) or nil
+    if result then return result end
+    local pos_ok, pos = pcall(function() return obj:position() end)
+    return pos_ok and xyz(pos) or nil
+end
+
+local function remember_hit(obj, hit_data)
+    local data_type = type(hit_data)
+    if not settings.enabled or (data_type ~= "table" and data_type ~= "userdata") then return end
+    local field_ok, ignored = pcall(function() return hit_data.ignore_hit end)
+    if field_ok and ignored == true then return end
+    local id = object_id(obj)
+    if id == nil then return end
+    recent_hits[id] = nil
+    local context = context_for(obj, false)
+    local power_ok, power = pcall(function() return hit_data.power end)
+    local bone_ok, bone_id = pcall(function() return hit_data.bone_id end)
+    local who_ok, who_id = pcall(function() return hit_data.who_id end)
+    local initiator_ok, initiator = pcall(function() return hit_data.who end)
+    local type_ok, hit_type = pcall(function() return hit_data.hit_type end)
+    power, bone_id, who_id = power_ok and tonumber(power) or nil,
+        bone_ok and tonumber(bone_id) or nil, who_ok and tonumber(who_id) or nil
+    local now = runtime_ms()
+    if not context or context.alive ~= true or not finite(power) or power <= 0 or not now then return end
+    local source = initiator_ok and initiator ~= nil and initiator or nil
+    if source then who_id = object_id(source) end
+    if not integer(who_id, 0, MAX_ID - 1) then who_id = nil end
+    if not source and who_id then source = client_object(who_id) end
+    local kind = classify_damage(type_ok and hit_type or nil, source)
+    if not kind or who_id == nil or (kind == "monster" and who_id == context.id) then return end
+    local bone = death_anchor_bone(context.section, validated_bone_name(obj, bone_id))
+    local who_section = source and object_section(source) or nil
+    recent_hits[context.id] = { id = context.id, section = context.section,
+        server_name = context.server_name, level_name = context.level_name,
+        profile_id = context.profile_id, bone = bone, who_id = who_id,
+        who_section = who_section, damage_kind = kind, started_rt = now }
+end
+
+local function consume_death_bone(obj, who, context)
+    local id = object_id(obj)
+    if id == nil then return NO_BONE, false end
+    local marker = recent_hits[id]
+    recent_hits[id] = nil
+    local now = runtime_ms()
+    if not marker or not context or not now or marker.id ~= context.id
+        or marker.section ~= context.section or marker.server_name ~= context.server_name
+        or marker.level_name ~= context.level_name or marker.profile_id ~= context.profile_id
+        or not ALLOWED_DAMAGE[marker.damage_kind]
+        or not integer(marker.who_id, 0, MAX_ID - 1)
+        or not integer(marker.started_rt, 0, MAX_CLOCK) or now < marker.started_rt
+        or now-marker.started_rt > settings.lethal_hit_window_ms
+    then return NO_BONE, false end
+    local killer_id = object_id(who)
+    if marker.who_id ~= killer_id
+        or marker.who_section and marker.who_section ~= object_section(who)
+    then return NO_BONE, false end
+    local ok, bone_id = pcall(function() return obj:get_bone_id(marker.bone) end)
+    bone_id = ok and tonumber(bone_id) or nil
+    return validated_bone_name(obj, bone_id) == marker.bone and marker.bone or NO_BONE,
+        true, marker.damage_kind
+end
+
+local function stop_particle(particle)
+    if not particle then return end
+    pcall(function() particle:stop_deffered() end)
+    pcall(function() particle:stop() end)
+end
+
+local function spawn_particle(name, floor, looped, yaw, pitch)
+    if not particle_identifier(name) then return nil, "name" end
+    local position = make_vector(floor, settings.floor_epsilon_m)
+    yaw, pitch = tonumber(yaw) or 0, tonumber(pitch) or 0
+    if not position or not in_range(yaw, -math.pi, math.pi)
+        or not in_range(pitch, 0, math.pi / 2)
+    then return nil, "position" end
+    local ok, particle = pcall(function() return particles_object(name) end)
+    if not ok or not particle then return nil, "create" end
+    local loop_ok, actual = pcall(function() return particle:looped() end)
+    if not loop_ok or actual ~= looped then stop_particle(particle); return nil, "loop" end
+    local play_ok = pcall(function()
+        particle:set_orientation(yaw, pitch, 0)
+        particle:set_position(position)
+        particle:play()
+    end)
+    if not play_ok then stop_particle(particle); return nil, "play" end
+    return particle
+end
+
+local function state_line(ini, section, key)
+    local ok, value = pcall(function() return ini:line_exist(section, key) end)
+    if not ok then return nil end
+    return value == true
+end
+
+local function wash_stage(progress)
+    if not integer(progress, 0, settings.rain_wash_game_ms) then return nil end
+    if progress >= settings.rain_wash_game_ms then return settings.wash_stage_count end
+    return math.min(settings.wash_stage_count - 1,
+        math.floor(progress * settings.wash_stage_count / settings.rain_wash_game_ms))
+end
+
+local function blank_pool()
+    return { status = "empty", floor = { x = 0, y = 0, z = 0 }, material = "none",
+        variant = "none", yaw = 0, pitch = 0, wash_ms = 0, wash_stage = 0 }
+end
+
+local function clone_state(source)
+    local result = {
+        schema_version = STATE_SCHEMA, policy_revision = POLICY,
+        state_version = source.state_version,
+        object_section = source.object_section, server_name = source.server_name,
+        level_name = source.level_name, mode = source.mode,
+        created_count = source.created_count,
+        anchor_bone = bone_name(source.anchor_bone),
+        damage_kind = stored_damage_kind(source.damage_kind),
+        last_anchor = xyz(source.last_anchor), pending_kind = source.pending_kind,
+        pending_anchor = xyz(source.pending_anchor), pools = {},
+        storage_section = source.storage_section,
+    }
+    for slot = 1, MAX_POOL_SLOTS do
+        local pool = source.pools and source.pools[slot] or blank_pool()
+        result.pools[slot] = {
+            status = pool.status, floor = xyz(pool.floor), material = pool.material,
+            variant = pool.variant, yaw = pool.yaw, pitch = pool.pitch,
+            wash_ms = pool.wash_ms, wash_stage = wash_stage(pool.wash_ms),
+        }
+    end
+    return result
+end
+
+local function state_valid(context, state)
+    if type(state) ~= "table" or state.schema_version ~= STATE_SCHEMA
+        or state.policy_revision ~= POLICY or not integer(state.state_version, 1, MAX_CLOCK)
+        or state.object_section ~= context.section or state.server_name ~= context.server_name
+        or state.level_name ~= context.level_name
+        or (state.mode ~= "pending" and state.mode ~= "tracking")
+        or bone_name(state.anchor_bone) ~= state.anchor_bone
+        or not stored_damage_kind(state.damage_kind)
+        or not integer(state.created_count, 0, MAX_POOL_SLOTS)
+        or state.created_count > context.pool_limit or not xyz(state.last_anchor)
+        or not xyz(state.pending_anchor) or type(state.pools) ~= "table"
+    then return false end
+    if state.mode == "pending" then
+        if state.created_count >= context.pool_limit
+            or (state.pending_kind ~= "initial" and state.pending_kind ~= "move")
+        then return false end
+    elseif state.pending_kind ~= "none" or distance_sq(state.pending_anchor, { x = 0, y = 0, z = 0 }) ~= 0 then
+        return false
+    end
+    for slot = 1, MAX_POOL_SLOTS do
+        local pool = state.pools[slot]
+        if type(pool) ~= "table" or not xyz(pool.floor) or not integer(pool.wash_ms, 0,
+            settings.rain_wash_game_ms) or pool.wash_stage ~= wash_stage(pool.wash_ms)
+        then return false end
+        if slot <= state.created_count then
+            if pool.status ~= "placed" and pool.status ~= "washed" then return false end
+            if not material_identifier(pool.material)
+                or (pool.variant ~= "full" and pool.variant ~= "small")
+                or not in_range(pool.yaw, -math.pi, math.pi)
+                or not in_range(pool.pitch, 0, math.pi / 2)
+                or (pool.status == "placed" and pool.wash_ms >= settings.rain_wash_game_ms)
+                or (pool.status == "washed" and pool.wash_ms ~= settings.rain_wash_game_ms)
+            then return false end
+        elseif pool.status ~= "empty" or pool.material ~= "none" or pool.variant ~= "none"
+            or pool.yaw ~= 0 or pool.pitch ~= 0 or pool.wash_ms ~= 0
+            or distance_sq(pool.floor, { x = 0, y = 0, z = 0 }) ~= 0
+        then return false end
+    end
+    return true
+end
+
+local function read_state_section(context, ini, section)
+    local keys = { "schema_version", "policy_revision", "state_version", "object_section",
+        "server_name", "level_name", "mode", "created_count", "last_anchor",
+        "pending_kind", "pending_anchor" }
+    local pool_suffixes = { "status", "floor", "material", "variant", "yaw", "pitch", "wash_ms" }
+    for slot = 1, LEGACY_POOL_SLOTS do
+        local prefix = "pool_" .. slot .. "_"
+        for _, suffix in ipairs(pool_suffixes) do
+            table.insert(keys, prefix .. suffix)
+        end
+    end
+    for _, key in ipairs(keys) do
+        local present = state_line(ini, section, key)
+        if present == nil then return nil, "section" end
+        if not present then return nil, "payload" end
+    end
+    local anchor_present = state_line(ini, section, "anchor_bone")
+    local damage_present = state_line(ini, section, "damage_kind")
+    if anchor_present == nil or damage_present == nil then return nil, "section" end
+    local optional_slots = {}
+    for slot = LEGACY_POOL_SLOTS + 1, MAX_POOL_SLOTS do
+        local count, prefix = 0, "pool_" .. slot .. "_"
+        for _, suffix in ipairs(pool_suffixes) do
+            local present = state_line(ini, section, prefix .. suffix)
+            if present == nil then return nil, "section" end
+            if present then count = count + 1 end
+        end
+        if count ~= 0 and count ~= #pool_suffixes then return nil, "payload" end
+        optional_slots[slot] = count == #pool_suffixes
+    end
+    local read_ok, state = pcall(function()
+        local result = {
+            schema_version = tonumber(ini:r_u32(section, "schema_version")),
+            policy_revision = tonumber(ini:r_u32(section, "policy_revision")),
+            state_version = tonumber(ini:r_u32(section, "state_version")),
+            object_section = norm(ini:r_string(section, "object_section")),
+            server_name = ini:r_string(section, "server_name"),
+            level_name = norm(ini:r_string(section, "level_name")),
+            mode = norm(ini:r_string(section, "mode")),
+            created_count = tonumber(ini:r_u32(section, "created_count")),
+            anchor_bone = anchor_present and norm(ini:r_string(section, "anchor_bone"))
+                or context.fallback_bone,
+            damage_kind = damage_present and norm(ini:r_string(section, "damage_kind"))
+                or UNKNOWN_DAMAGE,
+            last_anchor = xyz(ini:r_vector(section, "last_anchor")),
+            pending_kind = norm(ini:r_string(section, "pending_kind")),
+            pending_anchor = xyz(ini:r_vector(section, "pending_anchor")), pools = {},
+            storage_section = section,
+        }
+        for slot = 1, MAX_POOL_SLOTS do
+            if slot <= LEGACY_POOL_SLOTS or optional_slots[slot] then
+                local prefix = "pool_" .. slot .. "_"
+                local progress = tonumber(ini:r_u32(section, prefix .. "wash_ms"))
+                result.pools[slot] = {
+                    status = norm(ini:r_string(section, prefix .. "status")),
+                    floor = xyz(ini:r_vector(section, prefix .. "floor")),
+                    material = normalize_material(ini:r_string(section, prefix .. "material")),
+                    variant = norm(ini:r_string(section, prefix .. "variant")),
+                    yaw = tonumber(ini:r_float(section, prefix .. "yaw")),
+                    pitch = tonumber(ini:r_float(section, prefix .. "pitch")),
+                    wash_ms = progress, wash_stage = wash_stage(progress),
+                }
+            else result.pools[slot] = blank_pool() end
+        end
+        return result
+    end)
+    if not read_ok or not state_valid(context, state) then return nil, "payload" end
+    return state
+end
+
+local function read_state(context)
+    local ok, ini = pcall(function() return context.server:spawn_ini() end)
+    if not ok or not ini then return nil, "spawn_ini" end
+    local valid, present, transient = {}, false, false
+    for _, section in ipairs(STATE_SECTIONS) do
+        local section_ok, exists = pcall(function() return ini:section_exist(section) end)
+        if not section_ok then
+            transient = true
+        elseif exists then
+            present = true
+            local state, reason = read_state_section(context, ini, section)
+            if state then table.insert(valid, state)
+            elseif reason == "section" then transient = true end
+        end
+    end
+    if transient then return nil, "section" end
+    if #valid > 0 then
+        table.sort(valid, function(left, right)
+            if left.state_version ~= right.state_version then
+                return left.state_version > right.state_version
+            end
+            return left.storage_section < right.storage_section
+        end)
+        return valid[1]
+    end
+    return nil, present and "payload" or "absent"
+end
+
+local function state_equal(left, right)
+    if left.mode ~= right.mode or left.created_count ~= right.created_count
+        or left.anchor_bone ~= right.anchor_bone
+        or left.damage_kind ~= right.damage_kind
+        or left.pending_kind ~= right.pending_kind
+        or distance_sq(left.last_anchor, right.last_anchor) > 0.000025
+        or distance_sq(left.pending_anchor, right.pending_anchor) > 0.000025
+    then return false end
+    for slot = 1, MAX_POOL_SLOTS do
+        local a, b = left.pools[slot], right.pools[slot]
+        if a.status ~= b.status or a.material ~= b.material or a.variant ~= b.variant
+            or a.wash_ms ~= b.wash_ms or math.abs(a.yaw - b.yaw) > 0.0001
+            or math.abs(a.pitch - b.pitch) > 0.0001
+            or distance_sq(a.floor, b.floor) > 0.000025
+        then return false end
+    end
+    return true
+end
+
+local function write_state(context, previous, proposed)
+    context = revalidate(context)
+    if not context then return nil end
+    local prior = previous and previous.state_version or 0
+    if not integer(prior, 0, MAX_CLOCK - 1) then return nil end
+    local target
+    if prior == 0 then target = STATE_A
+    elseif previous.storage_section == STATE_A then target = STATE_B
+    elseif previous.storage_section == STATE_B then target = STATE_A
+    else return nil end
+    local state = clone_state(proposed)
+    state.state_version, state.storage_section = prior + 1, target
+    if not state_valid(context, state) then return nil end
+    local ok = pcall(function()
+        local ini = context.server:spawn_ini()
+        if not ini then error("spawn_ini missing") end
+        ini.readonly = false
+        if ini:section_exist(target) then ini:remove_section(target) end
+        ini:w_u32(target, "schema_version", STATE_SCHEMA)
+        ini:w_u32(target, "policy_revision", POLICY)
+        ini:w_string(target, "object_section", state.object_section)
+        ini:w_string(target, "server_name", state.server_name)
+        ini:w_string(target, "level_name", state.level_name)
+        ini:w_string(target, "mode", state.mode)
+        ini:w_u32(target, "created_count", state.created_count)
+        ini:w_string(target, "anchor_bone", state.anchor_bone)
+        ini:w_string(target, "damage_kind", state.damage_kind)
+        ini:w_vector(target, "last_anchor", make_vector(state.last_anchor, 0))
+        ini:w_string(target, "pending_kind", state.pending_kind)
+        ini:w_vector(target, "pending_anchor", make_vector(state.pending_anchor, 0))
+        for slot = 1, MAX_POOL_SLOTS do
+            local prefix, pool = "pool_" .. slot .. "_", state.pools[slot]
+            ini:w_string(target, prefix .. "status", pool.status)
+            ini:w_vector(target, prefix .. "floor", make_vector(pool.floor, 0))
+            ini:w_string(target, prefix .. "material", pool.material)
+            ini:w_string(target, prefix .. "variant", pool.variant)
+            ini:w_float(target, prefix .. "yaw", pool.yaw)
+            ini:w_float(target, prefix .. "pitch", pool.pitch)
+            ini:w_u32(target, prefix .. "wash_ms", pool.wash_ms)
+        end
+        ini:w_u32(target, "state_version", state.state_version)
+        context.server:save_spawn_ini()
+    end)
+    if not ok then return nil end
+    context.server = server_object(context.id)
+    if not context.server or server_id(context.server) ~= context.id
+        or server_section(context.server) ~= context.section
+        or server_name(context.server) ~= context.server_name
+    then return nil end
+    local readback = read_state(context)
+    if not readback or readback.storage_section ~= target
+        or readback.state_version ~= state.state_version
+        or not state_equal(readback, state)
+    then return nil end
+    return readback, context
+end
+
+local function remove_state(context, expected_alive)
+    if not context or context.alive ~= expected_alive then return false end
+    local fresh = context_for(client_object(context.id), false)
+    if not same_owner(fresh, context) or fresh.alive ~= expected_alive then return false end
+    local ok = pcall(function()
+        local ini = fresh.server:spawn_ini()
+        if not ini then error("spawn_ini missing") end
+        ini.readonly = false
+        local changed = false
+        for _, section in ipairs(STATE_SECTIONS) do
+            if ini:section_exist(section) then
+                ini:remove_section(section)
+                changed = true
+            end
+        end
+        if changed then fresh.server:save_spawn_ini() end
+    end)
+    if not ok then return false end
+    fresh = context_for(client_object(context.id), false)
+    if not same_owner(fresh, context) or fresh.alive ~= expected_alive then return false end
+    local verify_ok, ini = pcall(function() return fresh.server:spawn_ini() end)
+    if not verify_ok or not ini then return false end
+    for _, section in ipairs(STATE_SECTIONS) do
+        local exists_ok, exists = pcall(function() return ini:section_exist(section) end)
+        if not exists_ok or exists then return false end
+    end
+    return true
+end
+
+local function probe_log(context, reason, diagnostics, details)
+    log_once("probe-" .. context.id .. "-" .. tostring(reason), string.format(
+        "probe rejected id=%d section=%s level=%s reason=%s %s trace=%s",
+        context.id, context.section, context.level_name, tostring(reason),
+        details or "", table.concat(diagnostics or {}, "|")))
+end
+
+local function ray_sample(context, anchor, center, label, dx, dz)
+    if not rq_target or not rq_target.rqtStatic then return nil, "ray_error", label .. ":api" end
+    local corpse = client_object(context.id)
+    if not corpse then return nil, "ray_error", label .. ":corpse" end
+    local base = center or anchor
+    local origin_y = base.y + settings.ray_start_height_m
+    local origin = direction_vector(base.x + dx, origin_y, base.z + dz)
+    local direction = direction_vector(0, -1, 0)
+    if not origin or not direction then return nil, "ray_error", label .. ":vector" end
+    local ok, result = pcall(function()
+        return level.ray_query(origin, direction, settings.ray_length_m,
+            rq_target.rqtStatic, corpse)
+    end)
+    if not ok or not result then return nil, "ray_error", label .. ":query" end
+    local result_ok, hit = pcall(function() return result.result end)
+    if not result_ok or type(hit) ~= "boolean" then return nil, "ray_error", label .. ":result" end
+    if not hit then return nil, "no_floor", label .. ":miss" end
+    local range_ok, raw_range = pcall(function() return result.range end)
+    local range = range_ok and tonumber(raw_range) or nil
+    if not in_range(range, settings.min_ray_range_m, settings.ray_length_m) then
+        return nil, "ray_error", label .. ":range"
+    end
+    local hit_y = origin_y - range
+    local delta = hit_y - (center and center.y or anchor.y)
+    if center then
+        if math.abs(delta) > settings.max_ring_floor_delta_m then
+            return nil, "no_floor", string.format("%s:ring=%.3f", label, delta)
+        end
+    elseif delta > settings.max_floor_above_anchor_m or delta < -settings.max_floor_drop_m then
+        return nil, "no_floor", string.format("%s:center=%.3f", label, delta)
+    end
+    local object_ok, object = pcall(function() return result.object end)
+    if not object_ok or object ~= nil then return nil, "ray_error", label .. ":dynamic" end
+    local material_ok, raw = pcall(function() return result.mtl and result.mtl.m_Name or nil end)
+    local material = material_ok and normalize_material(raw) or ""
+    if not material_identifier(material) then material = "unknown" end
+    local telemetry = { element = -1, raw_flags = "unavailable",
+        flags = "unavailable", transparency = "unavailable" }
+    if label == "C" or string.sub(label, 1, 3) == "SC_" then
+        local telemetry_ok, value = pcall(surface_telemetry, result)
+        if telemetry_ok and type(value) == "table" then telemetry = value end
+    end
+    return { dx = dx, dz = dz, x = base.x + dx, y = hit_y, z = base.z + dz,
+        material = material, material_class = "hard", floor_delta = delta,
+        surface_element = telemetry.element, surface_raw_flags = telemetry.raw_flags,
+        surface_flags = telemetry.flags, surface_transparency = telemetry.transparency }, nil,
+        string.format("%s:%s:%.3f", label, material, delta)
+end
+
+local function center_sample(center)
+    return { dx = 0, dz = 0, x = center.x, y = center.y, z = center.z,
+        material = center.material, material_class = center.material_class, floor_delta = 0 }
+end
+
+local function fit_plane(samples)
+    if type(samples) ~= "table" or #samples < 3 then return nil, "support" end
+    local mx, mz, my = 0, 0, 0
+    for _, sample in ipairs(samples) do mx, mz, my = mx + sample.dx, mz + sample.dz, my + sample.y end
+    mx, mz, my = mx / #samples, mz / #samples, my / #samples
+    local xx, xz, zz, xy, zy = 0, 0, 0, 0, 0
+    for _, sample in ipairs(samples) do
+        local x, z, y = sample.dx - mx, sample.dz - mz, sample.y - my
+        xx, xz, zz = xx + x*x, xz + x*z, zz + z*z
+        xy, zy = xy + x*y, zy + z*y
+    end
+    local determinant = xx*zz - xz*xz
+    if not finite(determinant) or determinant <= 0.000001 then return nil, "support" end
+    local gx, gz = (xy*zz - zy*xz) / determinant, (zy*xx - xy*xz) / determinant
+    local ny = 1 / math.sqrt(1 + gx*gx + gz*gz)
+    local slope = finite(ny) and math.acos(math.max(-1, math.min(1, ny))) * 180 / math.pi or nil
+    if not slope or ny < settings.min_normal_y then return nil, "slope" end
+    local nx, nz = -gx*ny, -gz*ny
+    local pitch = math.acos(math.max(-1, math.min(1, ny)))
+    local yaw = pitch <= 0.000001 and 0 or math.atan2(nx, -nz)
+    if not in_range(yaw, -math.pi, math.pi) or not in_range(pitch, 0, math.pi/2) then
+        return nil, "slope"
+    end
+    return { gx = gx, gz = gz, nx = nx, ny = ny, nz = nz, slope = slope,
+        yaw = yaw, pitch = pitch, ix = math.cos(yaw), iz = math.sin(yaw),
+        kx = -math.cos(pitch)*math.sin(yaw), kz = math.cos(pitch)*math.cos(yaw) }
+end
+
+local function preliminary_offsets(half)
+    local radius, diagonal = math.min(settings.probe_radius_m, half), 0
+    diagonal = radius / math.sqrt(2)
+    return {
+        { "E", radius, 0 }, { "W", -radius, 0 }, { "N", 0, radius }, { "S", 0, -radius },
+        { "NE", diagonal, diagonal }, { "SE", diagonal, -diagonal },
+        { "NW", -diagonal, diagonal }, { "SW", -diagonal, -diagonal },
+    }
+end
+
+local function footprint_offsets(half, divisions, plane)
+    local midpoint, step, offsets = divisions/2, half*2/divisions, {}
+    for ring = 0, midpoint do
+        for row = 0, divisions do
+            for column = 0, divisions do
+                if math.max(math.abs(row-midpoint), math.abs(column-midpoint)) == ring then
+                    local i, k = -half + column*step, -half + row*step
+                    table.insert(offsets, { label = column .. "_" .. row,
+                        dx = plane.ix*i + plane.kx*k, dz = plane.iz*i + plane.kz*k,
+                        row = row, column = column })
+                end
+            end
+        end
+    end
+    return offsets
+end
+
+local function evaluate_footprint(context, anchor, center, variant, half, budget)
+    local divisions = variant == "small" and settings.clip_guard_small_grid_divisions
+        or settings.clip_guard_full_grid_divisions
+    local ray_count, material_set = 0, { [center.material] = true }
+    local preliminary = { center_sample(center) }
+    local function cast(offset, stage)
+        if ray_count >= budget then return nil, "clip_guard", stage .. ":budget" end
+        ray_count = ray_count + 1
+        return ray_sample(context, anchor, center, stage .. "_" .. offset.label, offset.dx, offset.dz)
+    end
+    for _, raw in ipairs(preliminary_offsets(half)) do
+        local offset = { label = raw[1], dx = raw[2], dz = raw[3] }
+        local sample, reason, diagnostic = cast(offset, "pre")
+        if not sample then
+            reason = reason == "no_floor" and "support" or (reason or "support")
+            return nil, reason, variant .. ":pre:" .. tostring(diagnostic), ray_count,
+                { hazard_dx = offset.dx, hazard_dz = offset.dz }
+        end
+        table.insert(preliminary, sample)
+        material_set[sample.material] = true
+    end
+    local plane, plane_reason = fit_plane(preliminary)
+    if not plane then return nil, plane_reason, variant .. ":pre-plane", ray_count end
+    local offsets, samples, grid = footprint_offsets(half, divisions, plane), {}, {}
+    local hard_count = 0
+    for _, offset in ipairs(offsets) do
+        local sample, reason, diagnostic
+        if math.abs(offset.dx) <= 0.000001 and math.abs(offset.dz) <= 0.000001 then
+            sample = center_sample(center)
+        else
+            sample, reason, diagnostic = cast(offset, "grid")
+        end
+        if not sample then
+            reason = reason == "no_floor" and "support" or (reason or "support")
+            return nil, reason, variant .. ":grid:" .. tostring(diagnostic), ray_count,
+                { hazard_dx = offset.dx, hazard_dz = offset.dz }
+        end
+        table.insert(samples, sample)
+        material_set[sample.material] = true
+        if sample.material_class == "hard" then hard_count = hard_count + 1 end
+        grid[offset.row .. ":" .. offset.column] = sample
+        for _, key in ipairs({ (offset.row-1) .. ":" .. offset.column,
+            (offset.row+1) .. ":" .. offset.column,
+            offset.row .. ":" .. (offset.column-1),
+            offset.row .. ":" .. (offset.column+1) })
+        do
+            local neighbour = grid[key]
+            if neighbour then
+                local horizontal = math.sqrt((sample.dx-neighbour.dx)^2 + (sample.dz-neighbour.dz)^2)
+                local limit = math.tan(settings.max_slope_degrees*math.pi/180)*horizontal
+                    + settings.clip_guard_max_local_discontinuity_m + 0.0001
+                local delta = math.abs(sample.y-neighbour.y)
+                if delta > limit then
+                    local high = sample.y >= neighbour.y and sample or neighbour
+                    local low = high == sample and neighbour or sample
+                    return nil, "surface_break", string.format("%s:early:%.3f/%.3f", variant,
+                        delta, limit), ray_count, { hazard_dx = high.dx, hazard_dz = high.dz,
+                        avoid_dx = high.dx-low.dx, avoid_dz = high.dz-low.dz }
+                end
+            end
+        end
+    end
+    if #samples < settings.min_probe_samples or hard_count < settings.min_hard_samples then
+        return nil, "support", variant .. ":support", ray_count
+    end
+    local final, final_reason = fit_plane(samples)
+    if not final then return nil, final_reason, variant .. ":final-plane", ray_count end
+    local dot = plane.nx*final.nx + plane.ny*final.ny + plane.nz*final.nz
+    local orientation_delta = math.acos(math.max(-1, math.min(1, dot))) * 180 / math.pi
+    if orientation_delta > settings.clip_guard_max_orientation_delta_degrees then
+        return nil, "surface_break", variant .. ":orientation", ray_count
+    end
+    local minimum, maximum, largest, up, up_sample = nil, nil, 0, 0, nil
+    for _, sample in ipairs(samples) do
+        local residual = sample.y - (center.y + plane.gx*sample.dx + plane.gz*sample.dz)
+        if not finite(residual) then return nil, "surface_break", variant .. ":residual", ray_count end
+        sample.residual = residual
+        minimum, maximum = minimum and math.min(minimum, residual) or residual,
+            maximum and math.max(maximum, residual) or residual
+        largest = math.max(largest, math.abs(residual))
+        if residual > up then up, up_sample = residual, sample end
+    end
+    local local_break, local_hazard, avoid_x, avoid_z = 0, nil, nil, nil
+    for row = 0, divisions do
+        for column = 0, divisions do
+            local sample = grid[row .. ":" .. column]
+            for _, neighbour in ipairs({ column < divisions and grid[row .. ":" .. (column+1)] or false,
+                row < divisions and grid[(row+1) .. ":" .. column] or false })
+            do
+                if neighbour then
+                    local difference = math.abs(sample.residual-neighbour.residual)
+                    if difference > local_break then
+                        local_break = difference
+                        local high = sample.residual >= neighbour.residual and sample or neighbour
+                        local low = high == sample and neighbour or sample
+                        local_hazard, avoid_x, avoid_z = high, high.dx-low.dx, high.dz-low.dz
+                    end
+                end
+            end
+        end
+    end
+    if up > settings.clip_guard_max_upstep_m
+        or local_break > settings.clip_guard_max_local_discontinuity_m
+    then
+        local local_failure = local_break > settings.clip_guard_max_local_discontinuity_m
+        local hazard = local_failure and local_hazard or up_sample
+        return nil, "surface_break", string.format("%s:up=%.3f local=%.3f", variant, up,
+            local_break), ray_count, hazard and { hazard_dx = hazard.dx, hazard_dz = hazard.dz,
+            avoid_dx = local_failure and avoid_x or nil,
+            avoid_dz = local_failure and avoid_z or nil } or nil
+    end
+    local span = maximum-minimum
+    if largest > settings.max_plane_residual_m or span > settings.max_residual_span_m then
+        return nil, "surface_break", variant .. ":surface", ray_count
+    end
+    local materials = {}
+    for material in pairs(material_set) do table.insert(materials, material) end
+    table.sort(materials)
+    return { floor = { x = center.x, y = center.y, z = center.z }, material = center.material,
+        footprint_variant = variant, footprint_half_extent_m = half,
+        footprint_sample_total = #offsets, preliminary_sample_count = #preliminary,
+        center_element = center.surface_element, center_raw_flags = center.surface_raw_flags,
+        center_flags = center.surface_flags, center_transparency = center.surface_transparency,
+        orientation_yaw = plane.yaw, orientation_pitch = plane.pitch,
+        orientation_delta_degrees = orientation_delta, slope_degrees = plane.slope,
+        largest_residual = largest, residual_span = span, largest_upstep = up,
+        largest_local_discontinuity = local_break, material_names = materials,
+        sample_count = #samples, hard_count = hard_count, neutral_count = 0 }, nil, nil, ray_count
+end
+
+local function center_offsets(hazard)
+    local result = { { label = "C", dx = 0, dz = 0 } }
+    if settings.clip_guard_center_search_radius_m <= 0
+        or settings.clip_guard_max_center_candidates <= 1 then return result end
+    local d = 1/math.sqrt(2)
+    local directions = { { "E",1,0,1 }, { "W",-1,0,2 }, { "N",0,1,3 }, { "S",0,-1,4 },
+        { "NE",d,d,5 }, { "NW",-d,d,6 }, { "SE",d,-d,7 }, { "SW",-d,-d,8 } }
+    local hx, hz = hazard and tonumber(hazard.avoid_dx or hazard.hazard_dx),
+        hazard and tonumber(hazard.avoid_dz or hazard.hazard_dz)
+    local length = hx and hz and math.sqrt(hx*hx + hz*hz) or 0
+    if length > 0.0001 then
+        local x, z = -hx/length, -hz/length
+        table.sort(directions, function(a, b)
+            local left, right = a[2]*x+a[3]*z, b[2]*x+b[3]*z
+            if math.abs(left-right) > 0.000001 then return left > right end
+            return a[4] < b[4]
+        end)
+    end
+    local direction = directions[1]
+    table.insert(result, { label = "R1" .. direction[1],
+        dx = direction[2]*settings.clip_guard_center_search_radius_m,
+        dz = direction[3]*settings.clip_guard_center_search_radius_m })
+    return result
+end
+
+local REASON_PRIORITY = { support = 1, no_floor = 1, surface_break = 2,
+    slope = 3, material = 4, ray_error = 5, clip_guard = 6 }
+
+local function stronger_reason(current, candidate)
+    candidate = candidate or "support"
+    if not current or (REASON_PRIORITY[candidate] or 0) > (REASON_PRIORITY[current] or 0) then
+        return candidate
+    end
+    return current
+end
+
+local function probe_floor(context, anchor)
+    local diagnostics, ray_count = {}, 1
+    local center, center_reason, center_diagnostic = ray_sample(context, anchor, nil, "C", 0, 0)
+    if not center then
+        probe_log(context, center_reason, { center_diagnostic or "C:unknown" }, "center rays=1")
+        return nil, center_reason
+    end
+    local full, full_reason, full_detail, full_rays, hazard = evaluate_footprint(context,
+        anchor, center, "full", settings.clip_guard_full_half_extent_m,
+        settings.clip_guard_max_rays_per_probe-ray_count)
+    ray_count = ray_count + (full_rays or 0)
+    if full then
+        full.center_offset_dx, full.center_offset_dz, full.center_offset_m = 0, 0, 0
+        full.candidate_count, full.ray_count = 1, ray_count
+        return full
+    end
+    table.insert(diagnostics, "full=" .. tostring(full_detail or full_reason))
+    local selected = stronger_reason(nil, full_reason)
+    local candidates = center_offsets(hazard)
+    local small_rays = 8 + (settings.clip_guard_small_grid_divisions+1)^2 - 1
+    local attempted, retry_reason = 0, nil
+    for index, candidate in ipairs(candidates) do
+        local required = small_rays + (index == 1 and 0 or 1)
+        if settings.clip_guard_max_rays_per_probe-ray_count < required then
+            selected = "clip_guard"
+            break
+        end
+        attempted = attempted + 1
+        local candidate_center, reason, diagnostic = center, nil, center_diagnostic
+        if index > 1 then
+            ray_count = ray_count + 1
+            candidate_center, reason, diagnostic = ray_sample(context, anchor, nil,
+                "SC_" .. candidate.label, candidate.dx, candidate.dz)
+        end
+        if not candidate_center then
+            reason = reason == "no_floor" and "support" or (reason or "support")
+            selected = stronger_reason(selected, reason)
+            if reason == "support" or reason == "ray_error" then
+                retry_reason = stronger_reason(retry_reason, reason)
+            end
+            table.insert(diagnostics, candidate.label .. "=" .. tostring(diagnostic or reason))
+        else
+            local small, small_reason, small_detail, used = evaluate_footprint(context, anchor,
+                candidate_center, "small", settings.clip_guard_small_half_extent_m,
+                settings.clip_guard_max_rays_per_probe-ray_count)
+            ray_count = ray_count + (used or 0)
+            if small then
+                small.center_offset_dx, small.center_offset_dz = candidate.dx, candidate.dz
+                small.center_offset_m = math.sqrt(candidate.dx^2 + candidate.dz^2)
+                small.candidate_count, small.ray_count = index, ray_count
+                return small
+            end
+            selected = stronger_reason(selected, small_reason)
+            if small_reason == "support" or small_reason == "no_floor" or small_reason == "ray_error" then
+                retry_reason = stronger_reason(retry_reason, small_reason)
+            end
+            table.insert(diagnostics, candidate.label .. "=" .. tostring(small_detail or small_reason))
+        end
+    end
+    selected = retry_reason or selected or "surface_break"
+    if not retry_reason and (selected == "surface_break" or selected == "slope") then
+        selected = "clip_guard"
+    end
+    probe_log(context, selected, diagnostics, string.format("footprints=%d/%d rays=%d/%d",
+        attempted, #candidates, ray_count, settings.clip_guard_max_rays_per_probe))
+    return nil, selected
+end
+
+local function stop_pool(pool)
+    if not pool then return end
+    stop_particle(pool.spread)
+    stop_particle(pool.settled)
+    pool.spread, pool.settled = nil, nil
+end
+
+local function stop_owner(owner)
+    if not owner then return end
+    for slot = 1, MAX_POOL_SLOTS do stop_pool(owner.pools and owner.pools[slot]) end
+end
+
+local function remove_probe(id, now)
+    if not probe_queued[id] then return false end
+    probe_queued[id] = nil
+    for index, queued_id in ipairs(probe_queue) do
+        if queued_id == id then table.remove(probe_queue, index); break end
+    end
+    local owner = owners[id]
+    if owner and finite(owner.probe_wait_started_rt) and finite(now)
+        and now >= owner.probe_wait_started_rt and finite(owner.deadline_rt)
+    then owner.deadline_rt = math.min(MAX_CLOCK,
+        owner.deadline_rt + now-owner.probe_wait_started_rt) end
+    if owner then owner.probe_wait_started_rt = nil end
+    return true
+end
+
+local function suspend_owner(owner, now)
+    if not owner or not finite(now) then return end
+    if not owner.suspended_since_rt then
+        remove_probe(owner.id, now)
+        owner.suspended_since_rt = now
+    end
+    owner.resolve_retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+end
+
+local function resume_owner(owner, now)
+    if owner and finite(owner.suspended_since_rt) and now >= owner.suspended_since_rt
+        and finite(owner.deadline_rt)
+    then owner.deadline_rt = math.min(MAX_CLOCK,
+        owner.deadline_rt+now-owner.suspended_since_rt) end
+    if owner then owner.suspended_since_rt, owner.resolve_retry_at = nil, nil end
+end
+
+local function resolve_runtime_owner(owner, now)
+    if not owner then return nil, "missing" end
+    if now < (owner.resolve_retry_at or 0) then return nil, "transient" end
+    local context, reason = resolve_owner(owner)
+    if context then resume_owner(owner, now); return context end
+    if reason ~= "mismatch" then suspend_owner(owner, now) end
+    return nil, reason
+end
+
+local function remove_owner(id, call_engine)
+    local owner = owners[id]
+    if owner and call_engine then stop_owner(owner) end
+    remove_probe(id)
+    owners[id], pending_ids[id], deferred[id], recent_hits[id] = nil, nil, nil, nil
+end
+
+local function clear_runtime(call_engine)
+    if call_engine then for _, owner in pairs(owners) do stop_owner(owner) end end
+    owners, pending_ids, deferred, recent_hits = {}, {}, {}, {}
+    probe_queue, probe_queued = {}, {}
+    last_activation_rt, last_wash_rt, last_runtime_rt, wash_cursor = nil, nil, nil, 1
+end
+
+local function rebase_runtime(now)
+    probe_queue, probe_queued = {}, {}
+    for _, owner in pairs(owners) do
+        owner.probe_wait_started_rt, owner.suspended_since_rt, owner.resolve_retry_at = nil, nil, nil
+        if owner.cleanup then
+            owner.cleanup_retry_at = now
+        elseif owner.mode == "pending" then
+            owner.deadline_rt = math.min(MAX_CLOCK, now+settings.settle_timeout_ms)
+            owner.next_sample_rt, owner.retry_at = now, now
+            owner.stable_since_rt, owner.stable_anchor, owner.last_sample_anchor = nil, nil, nil
+        else
+            owner.next_move_check_rt = math.min(MAX_CLOCK, now+settings.movement_check_ms)
+        end
+        for slot = 1, owner.created_count or 0 do
+            local pool = owner.pools[slot]
+            if pool then
+                stop_particle(pool.spread)
+                pool.spread, pool.spread_until_rt, pool.retry_at = nil, now, now
+                pool.rain_game_time, pool.rain_runtime_ms, pool.rain_weight = nil, nil, nil
+                pool.rain_open, pool.rain_time_factor = nil, nil
+            end
+        end
+    end
+    for _, item in pairs(deferred) do item.retry_at = now end
+    last_activation_rt, last_wash_rt, last_runtime_rt, wash_cursor = nil, nil, now, 1
+end
+
+local function enqueue_probe(owner, now)
+    if not owner or owner.mode ~= "pending" or probe_queued[owner.id] then return false end
+    table.insert(probe_queue, owner.id)
+    probe_queued[owner.id] = true
+    owner.probe_wait_started_rt = now
+    return true
+end
+
+local function pause_probe_queue(now)
+    local kept, seen = {}, {}
+    for _, id in ipairs(probe_queue) do
+        local owner = owners[id]
+        if owner and owner.mode == "pending" and not seen[id] then
+            if finite(owner.probe_wait_started_rt) and now >= owner.probe_wait_started_rt
+                and finite(owner.deadline_rt)
+            then owner.deadline_rt = math.min(MAX_CLOCK,
+                owner.deadline_rt + now-owner.probe_wait_started_rt) end
+            owner.probe_wait_started_rt = now
+            table.insert(kept, id)
+            seen[id] = true
+        elseif owner then
+            owner.probe_wait_started_rt = nil
+        end
+    end
+    probe_queue, probe_queued = kept, seen
+end
+
+local function pending_count()
+    local count = 0
+    for _ in pairs(pending_ids) do count = count + 1 end
+    return count
+end
+
+local function deferred_count()
+    local count = 0
+    for _ in pairs(deferred) do count = count + 1 end
+    return count
+end
+
+local function owner_snapshot(owner)
+    local state = {
+        state_version = owner.state_version, object_section = owner.section,
+        server_name = owner.server_name, level_name = owner.level_name,
+        storage_section = owner.storage_section,
+        mode = owner.mode, created_count = owner.created_count,
+        anchor_bone = owner.anchor_bone, damage_kind = owner.damage_kind,
+        last_anchor = owner.last_anchor, pending_kind = owner.pending_kind,
+        pending_anchor = owner.pending_anchor, pools = {},
+    }
+    for slot = 1, MAX_POOL_SLOTS do
+        local pool = owner.pools[slot]
+        state.pools[slot] = pool and {
+            status = pool.status, floor = pool.floor, material = pool.material,
+            variant = pool.variant, yaw = pool.yaw, pitch = pool.pitch,
+            wash_ms = pool.wash_ms,
+        } or blank_pool()
+    end
+    return clone_state(state)
+end
+
+local function same_pool_identity(left, right)
+    return left and right and left.status == right.status and left.material == right.material
+        and left.variant == right.variant
+        and math.abs(left.yaw-right.yaw) <= 0.0001
+        and math.abs(left.pitch-right.pitch) <= 0.0001
+        and distance_sq(left.floor, right.floor) <= 0.000025
+end
+
+local function same_pool_visual(left, right)
+    return same_pool_identity(left, right) and left.wash_stage == right.wash_stage
+end
+
+local function same_pool_rain(left, right)
+    return same_pool_identity(left, right) and left.status == "placed"
+end
+
+local function apply_state(context, state, now)
+    if not ALLOWED_DAMAGE[state.damage_kind] and state.mode == "pending" then
+        state = clone_state(state)
+        state.mode, state.pending_kind = "tracking", "none"
+        state.pending_anchor = { x = 0, y = 0, z = 0 }
+    end
+    local owner = owners[context.id]
+    if owner and not same_owner(context, owner) then remove_owner(context.id, true); owner = nil end
+    local old_mode, old_kind, old_anchor = owner and owner.mode, owner and owner.pending_kind,
+        owner and owner.pending_anchor
+    local old_next_move = owner and owner.next_move_check_rt
+    if not owner then
+        owner = { id = context.id, section = context.section, server_name = context.server_name,
+            level_name = context.level_name, pools = {} }
+        owners[context.id] = owner
+    end
+    for slot = 1, MAX_POOL_SLOTS do
+        local old, saved = owner.pools[slot], state.pools[slot]
+        local preserve_visual, preserve_rain = same_pool_visual(old, saved),
+            same_pool_rain(old, saved)
+        if old and not preserve_visual then stop_pool(old) end
+        local pool = old or {}
+        local spread, settled = preserve_visual and pool.spread or nil,
+            preserve_visual and pool.settled or nil
+        local spread_until, retry_at = preserve_visual and pool.spread_until_rt or now,
+            preserve_visual and pool.retry_at or now
+        local rain_game, rain_rt = preserve_rain and pool.rain_game_time or nil,
+            preserve_rain and pool.rain_runtime_ms or nil
+        local rain_weight, rain_factor = preserve_rain and pool.rain_weight or nil,
+            preserve_rain and pool.rain_time_factor or nil
+        local rain_open = nil
+        if preserve_rain then rain_open = pool.rain_open end
+        for key, value in pairs(saved) do pool[key] = value end
+        pool.slot, pool.spread, pool.settled = slot, spread, settled
+        pool.spread_until_rt, pool.retry_at = spread_until, retry_at
+        pool.persisted_wash_ms = saved.wash_ms
+        pool.rain_game_time, pool.rain_runtime_ms = rain_game, rain_rt
+        pool.rain_weight, pool.rain_open, pool.rain_time_factor = rain_weight, rain_open, rain_factor
+        owner.pools[slot] = pool
+    end
+    owner.state_version, owner.storage_section, owner.mode = state.state_version,
+        state.storage_section, state.mode
+    owner.profile_id, owner.pool_limit, owner.fallback_bone = context.profile_id,
+        context.pool_limit, context.fallback_bone
+    owner.anchor_bone, owner.damage_kind = state.anchor_bone, state.damage_kind
+    owner.created_count, owner.last_anchor = state.created_count, state.last_anchor
+    owner.pending_kind, owner.pending_anchor = state.pending_kind, state.pending_anchor
+    owner.cleanup, owner.suspended_since_rt, owner.resolve_retry_at = nil, nil, nil
+    local same_pending = old_mode == "pending" and state.mode == "pending"
+        and old_kind == state.pending_kind and distance_sq(old_anchor, state.pending_anchor) <= 0.000025
+    if state.mode == "pending" then
+        pending_ids[owner.id] = true
+        if not same_pending then
+            remove_probe(owner.id, now)
+            owner.deadline_rt = math.min(MAX_CLOCK, now+settings.settle_timeout_ms)
+            owner.next_sample_rt, owner.retry_at = now, now
+            owner.stable_since_rt, owner.stable_anchor, owner.last_sample_anchor = nil, nil, nil
+        end
+    else
+        pending_ids[owner.id] = nil
+        remove_probe(owner.id, now)
+        owner.deadline_rt, owner.stable_since_rt, owner.stable_anchor = nil, nil, nil
+        owner.next_move_check_rt = old_mode == "tracking" and old_next_move
+            or math.min(MAX_CLOCK, now+settings.movement_check_ms)
+    end
+    deferred[owner.id] = nil
+    return owner
+end
+
+local function new_pending_state(context, anchor, kind)
+    local state = {
+        state_version = 0, object_section = context.section, server_name = context.server_name,
+        storage_section = nil,
+        level_name = context.level_name, mode = "pending", created_count = 0,
+        anchor_bone = bone_name(context.anchor_bone),
+        damage_kind = stored_damage_kind(context.damage_kind),
+        last_anchor = anchor, pending_kind = kind, pending_anchor = anchor, pools = {},
+    }
+    for slot = 1, MAX_POOL_SLOTS do state.pools[slot] = blank_pool() end
+    return state
+end
+
+local function queue_deferred(context, create, now, force, reset)
+    if not context then return false end
+    local item = deferred[context.id]
+    if not item and not force and deferred_count() >= settings.max_deferred then
+        log_once("deferred-full", "deferred queue is full")
+        return false
+    end
+    if not item or not same_owner(context, item) then
+        item = { id = context.id, section = context.section,
+            server_name = context.server_name, level_name = context.level_name,
+            profile_id = context.profile_id, anchor_bone = bone_name(context.anchor_bone),
+            damage_kind = stored_damage_kind(context.damage_kind) or UNKNOWN_DAMAGE,
+            payload_failures = 0, retry_at = finite(now) and now or 0 }
+    elseif bone_name(context.anchor_bone) ~= NO_BONE then
+        item.anchor_bone = bone_name(context.anchor_bone)
+    end
+    if ALLOWED_DAMAGE[context.damage_kind] then item.damage_kind = context.damage_kind end
+    if reset then item.create, item.reset = create == true, true
+    else item.create, item.reset = item.create == true or create == true, item.reset == true end
+    deferred[context.id] = item
+    return true
+end
+
+local function retry_deferred(item, now, reason, payload)
+    if not item then return end
+    if payload then item.payload_failures = (item.payload_failures or 0)+1 end
+    item.retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+    deferred[item.id] = item
+    log_once("deferred-" .. item.id .. "-" .. tostring(reason),
+        string.format("deferred retry id=%d reason=%s", item.id, tostring(reason)))
+end
+
+local function begin_pending(context, owner, kind, anchor, now)
+    if pending_count() >= settings.max_pending then return nil, "capacity" end
+    if not ALLOWED_DAMAGE[owner and owner.damage_kind or context.damage_kind] then
+        return nil, "damage"
+    end
+    if owner and owner.created_count >= owner.pool_limit then return nil, "limit" end
+    local proposed = owner and owner_snapshot(owner) or new_pending_state(context, anchor, kind)
+    proposed.mode, proposed.pending_kind, proposed.pending_anchor = "pending", kind, anchor
+    if not owner then proposed.last_anchor = anchor end
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then return nil, "write" end
+    local result = apply_state(fresh, saved, now)
+    if kind == "move" then enqueue_probe(result, now) end
+    return result
+end
+
+local function finish_attempt(context, owner, anchor, now, reason)
+    local proposed = owner_snapshot(owner)
+    proposed.mode, proposed.last_anchor = "tracking", anchor
+    proposed.pending_kind, proposed.pending_anchor = "none", { x = 0, y = 0, z = 0 }
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then
+        owner.retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+        log_once("finish-write-" .. owner.id, "attempt state commit failed")
+        return false
+    end
+    apply_state(fresh, saved, now)
+    if settings.log_success then
+        safe_log(string.format("attempt completed id=%d result=%s count=%d/%d",
+            owner.id, tostring(reason), owner.created_count, owner.pool_limit))
+    end
+    return true
+end
+
+local function actor_distance_sq(floor)
+    if not db or not db.actor then return nil end
+    local ok, position = pcall(function() return db.actor:position() end)
+    return ok and distance_sq(position, floor) or nil
+end
+
+local function spread_count()
+    local count = 0
+    for _, owner in pairs(owners) do
+        for slot = 1, owner.created_count or 0 do
+            if owner.pools[slot] and owner.pools[slot].spread then count = count + 1 end
+        end
+    end
+    return count
+end
+
+local function start_spread(owner, pool, now)
+    local distance = actor_distance_sq(pool.floor)
+    if not distance or distance > settings.activation_distance_sq
+        or spread_count() >= settings.max_active_spread
+    then pool.spread_until_rt = now; return false end
+    local name = HALF_SIZE_PROFILES[owner.profile_id] and settings.spread_particle_half
+        or pool.variant == "small" and settings.spread_particle_small or settings.spread_particle
+    local particle, reason = spawn_particle(name, pool.floor, false, pool.yaw, pool.pitch)
+    if not particle then
+        pool.retry_at, pool.spread_until_rt = math.min(MAX_CLOCK, now+settings.particle_retry_ms), now
+        log_once("spread-" .. tostring(reason), "spread particle failed: " .. tostring(reason))
+        return false
+    end
+    pool.spread, pool.spread_until_rt = particle, math.min(MAX_CLOCK,
+        now+settings.spread_duration_ms)
+    if settings.log_success then safe_log(string.format("spread started id=%d slot=%d", owner.id, pool.slot)) end
+    return true
+end
+
+local function commit_pool(context, owner, probe, anchor, now)
+    if owner.created_count >= owner.pool_limit then
+        return finish_attempt(context, owner, anchor, now, "limit")
+    end
+    local proposed, slot = owner_snapshot(owner), owner.created_count+1
+    proposed.created_count, proposed.mode, proposed.last_anchor = slot, "tracking", anchor
+    proposed.pending_kind, proposed.pending_anchor = "none", { x = 0, y = 0, z = 0 }
+    proposed.pools[slot] = { status = "placed", floor = probe.floor,
+        material = probe.material, variant = probe.footprint_variant,
+        yaw = probe.orientation_yaw, pitch = probe.orientation_pitch, wash_ms = 0 }
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then
+        owner.retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+        log_once("pool-write-" .. owner.id .. "-" .. slot, "pool state commit failed")
+        return false
+    end
+    owner = apply_state(fresh, saved, now)
+    start_spread(owner, owner.pools[slot], now)
+    if settings.log_success then
+        local materials = table.concat(probe.material_names or {}, ",")
+        log_once("surface-material-" .. context.level_name .. "-" .. probe.material .. "-"
+            .. tostring(probe.center_raw_flags), string.format(
+            "surface material level=%s name=%s raw_flags=%s flags=%s transparency=%s",
+            context.level_name, probe.material, tostring(probe.center_raw_flags),
+            tostring(probe.center_flags), tostring(probe.center_transparency)))
+        safe_log(string.format(
+            "surface pool id=%d section=%s profile=%s damage=%s level=%s slot=%d/%d variant=%s rays=%d center_material=%s center_element=%d materials=%s floor=(%.2f,%.2f,%.2f) anchor=(%.2f,%.2f,%.2f) slope=%.2f residual=%.3f span=%.3f upstep=%.3f local_break=%.3f offset=%.3f",
+            owner.id, context.section, context.profile_id, context.damage_kind,
+            context.level_name, slot, owner.pool_limit, probe.footprint_variant,
+            probe.ray_count, probe.material, probe.center_element, materials,
+            probe.floor.x, probe.floor.y, probe.floor.z, anchor.x, anchor.y, anchor.z,
+            probe.slope_degrees, probe.largest_residual, probe.residual_span,
+            probe.largest_upstep, probe.largest_local_discontinuity,
+            probe.center_offset_m))
+    end
+    return true
+end
+
+local function cleanup_alive(context, owner, now)
+    if remove_state(context, true) then remove_owner(context.id, true); return true end
+    if not owner then
+        owner = { id = context.id, section = context.section, server_name = context.server_name,
+            level_name = context.level_name, profile_id = context.profile_id,
+            pool_limit = context.pool_limit, fallback_bone = context.fallback_bone,
+            anchor_bone = NO_BONE, pools = {}, created_count = 0 }
+        owners[context.id] = owner
+    end
+    stop_owner(owner)
+    remove_probe(owner.id, now)
+    pending_ids[owner.id] = nil
+    owner.cleanup = true
+    owner.cleanup_retry_at = math.min(MAX_CLOCK, now+settings.particle_retry_ms)
+    return false
+end
+
+local function process_pending(owner, now)
+    if not owner or owner.mode ~= "pending" then return end
+    local context, resolve_reason = resolve_runtime_owner(owner, now)
+    if context and context.alive then cleanup_alive(context, owner, now); return end
+    if not context then
+        if resolve_reason == "mismatch" then remove_owner(owner.id, true) end
+        return
+    end
+    if context.alive ~= false then return end
+    if now >= owner.deadline_rt then
+        if now >= (owner.retry_at or 0) then
+            finish_attempt(context, owner, owner.pending_anchor, now, "timeout")
+        end
+        return
+    end
+    if owner.pending_kind == "move" then
+        if now >= (owner.retry_at or 0) then enqueue_probe(owner, now) end
+        return
+    end
+    if now < (owner.next_sample_rt or 0) then return end
+    owner.next_sample_rt = math.min(MAX_CLOCK, now+settings.settle_sample_ms)
+    local anchor = anchor_position(context)
+    if not anchor then
+        remove_probe(owner.id, now)
+        owner.stable_since_rt, owner.stable_anchor, owner.last_sample_anchor = nil, nil, nil
+        return
+    end
+    local moved, baseline = distance_sq(anchor, owner.last_sample_anchor),
+        distance_sq(anchor, owner.stable_anchor)
+    if moved and moved <= settings.settle_distance_sq
+        and (not owner.stable_anchor or baseline and baseline <= settings.settle_distance_sq)
+    then
+        if not owner.stable_since_rt then owner.stable_since_rt, owner.stable_anchor = now, anchor end
+    else
+        remove_probe(owner.id, now)
+        owner.stable_since_rt, owner.stable_anchor = nil, nil
+    end
+    owner.last_sample_anchor = anchor
+    if owner.stable_since_rt and now-owner.stable_since_rt >= settings.settle_stable_ms
+        and now >= (owner.retry_at or 0)
+    then
+        owner.pending_anchor = anchor
+        enqueue_probe(owner, now)
+    end
+end
+
+local function execute_probe(owner, now)
+    if not owner or owner.mode ~= "pending" then return false end
+    local context, resolve_reason = resolve_runtime_owner(owner, now)
+    if context and context.alive then cleanup_alive(context, owner, now); return false end
+    if not context then
+        if resolve_reason == "mismatch" then remove_owner(owner.id, true) end
+        return false
+    end
+    if context.alive ~= false or now < (owner.retry_at or 0) then return false end
+    if now >= owner.deadline_rt then
+        finish_attempt(context, owner, owner.pending_anchor, now, "timeout")
+        return false
+    end
+    local anchor = owner.pending_anchor
+    if owner.pending_kind == "initial" then
+        local current = anchor_position(context)
+        local stable = distance_sq(current, owner.stable_anchor)
+        if not current or not stable or stable > settings.settle_distance_sq then
+            owner.stable_since_rt, owner.stable_anchor, owner.last_sample_anchor = nil, nil, current
+            owner.next_sample_rt = math.min(MAX_CLOCK, now+settings.settle_sample_ms)
+            return false
+        end
+        anchor, owner.pending_anchor = current, current
+    end
+    local probe, reason = probe_floor(context, anchor)
+    if not probe then
+        reason = reason or "ray_error"
+        if RETRYABLE[reason] then
+            owner.retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+            log_once("probe-retry-" .. owner.id .. "-" .. reason,
+                string.format("probe retry id=%d reason=%s", owner.id, reason))
+        else
+            finish_attempt(context, owner, anchor, now, reason)
+        end
+        return true
+    end
+    commit_pool(context, owner, probe, anchor, now)
+    return true
+end
+
+local function process_probe_queue(now)
+    local used = 0
+    while used < settings.clip_guard_max_probes_per_tick and #probe_queue > 0 do
+        local id = table.remove(probe_queue, 1)
+        probe_queued[id] = nil
+        local owner = owners[id]
+        if owner and finite(owner.probe_wait_started_rt) and now >= owner.probe_wait_started_rt
+            and finite(owner.deadline_rt)
+        then owner.deadline_rt = math.min(MAX_CLOCK,
+            owner.deadline_rt+now-owner.probe_wait_started_rt) end
+        if owner then owner.probe_wait_started_rt = nil end
+        if execute_probe(owner, now) then used = used+1 end
+    end
+    return used
+end
+
+local function begin_movement_attempt(context, owner, anchor, now)
+    local result, reason = begin_pending(context, owner, "move", anchor, now)
+    if not result and reason == "write" then
+        log_once("move-write-" .. owner.id, "movement state commit failed")
+    end
+    return result ~= nil
+end
+
+local function process_movement(now)
+    local ids = {}
+    for id, owner in pairs(owners) do
+        if owner.mode == "tracking" and not owner.cleanup and ALLOWED_DAMAGE[owner.damage_kind]
+            and owner.created_count < owner.pool_limit
+            and now >= (owner.next_move_check_rt or 0)
+        then table.insert(ids, id) end
+    end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local owner = owners[id]
+        if owner and owner.mode == "tracking" then
+            owner.next_move_check_rt = math.min(MAX_CLOCK, now+settings.movement_check_ms)
+            local context, resolve_reason = resolve_runtime_owner(owner, now)
+            if context and context.alive then cleanup_alive(context, owner, now)
+            elseif not context then
+                if resolve_reason == "mismatch" then remove_owner(id, true) end
+            elseif context.alive == false then
+                local anchor = anchor_position(context)
+                local moved = distance_sq(anchor, owner.last_anchor)
+                if moved and moved >= settings.movement_distance_sq
+                    and pending_count() < settings.max_pending
+                then begin_movement_attempt(context, owner, anchor, now) end
+            end
+        end
+    end
+end
+
+local function settled_playing(pool)
+    if not pool.settled then return false end
+    local ok, playing = pcall(function() return pool.settled:playing() end)
+    if ok and playing then return true end
+    stop_particle(pool.settled)
+    pool.settled = nil
+    return false
+end
+
+local function refresh_particles(now)
+    local candidates, invalid = {}, {}
+    for id, owner in pairs(owners) do
+        local context, resolve_reason = resolve_runtime_owner(owner, now)
+        if owner.cleanup then
+            if not context and resolve_reason == "mismatch" then table.insert(invalid, id)
+            elseif context and context.alive and now >= (owner.cleanup_retry_at or 0) then
+                cleanup_alive(context, owner, now)
+            elseif context and context.alive == false then
+                queue_deferred(context, false, now, true, true)
+            end
+        elseif context and context.alive then
+            cleanup_alive(context, owner, now)
+        elseif not context and resolve_reason == "mismatch" then
+            table.insert(invalid, id)
+        elseif context and context.alive == false then
+            for slot = 1, owner.created_count do
+                local pool = owner.pools[slot]
+                if pool.status == "placed" then
+                    local distance = actor_distance_sq(pool.floor)
+                    if distance and distance <= settings.activation_distance_sq then
+                        table.insert(candidates, { id = id, slot = slot, distance = distance,
+                            owner = owner, pool = pool })
+                    else
+                        stop_particle(pool.settled)
+                        pool.settled = nil
+                        if pool.spread then
+                            stop_particle(pool.spread)
+                            pool.spread, pool.spread_until_rt = nil, now
+                        end
+                    end
+                else
+                    stop_pool(pool)
+                end
+            end
+        end
+    end
+    for _, id in ipairs(invalid) do remove_owner(id, true) end
+    table.sort(candidates, function(a, b)
+        if a.distance ~= b.distance then return a.distance < b.distance end
+        if a.id ~= b.id then return a.id < b.id end
+        return a.slot < b.slot
+    end)
+    local desired = {}
+    for index = 1, math.min(#candidates, settings.max_active_settled) do
+        local candidate = candidates[index]
+        desired[candidate.id .. ":" .. candidate.slot] = true
+    end
+    for _, candidate in ipairs(candidates) do
+        local key, pool = candidate.id .. ":" .. candidate.slot, candidate.pool
+        if not desired[key] then
+            stop_particle(pool.settled)
+            pool.settled = nil
+        else
+            settled_playing(pool)
+            local spread_done = not pool.spread or now >= (pool.spread_until_rt or now)
+            if spread_done and not pool.settled and now >= (pool.retry_at or 0) then
+                -- порт: 03.12: owner здесь не объ€влен (глобальна€ nil) Ч Ђ[BLOODPOOLS] before_update faultї на каждом
+                -- обновлении; хоз€ин лужи Ч у кандидата
+                local owner = candidate.owner
+                local particles = owner and HALF_SIZE_PROFILES[owner.profile_id]
+                    and settings.settled_particles_half
+                    or settings.settled_particles_by_variant[pool.variant]
+                local name = particles and particles[(pool.wash_stage or 0)+1]
+                local particle, reason = spawn_particle(name, pool.floor, true, pool.yaw, pool.pitch)
+                if particle then
+                    pool.settled = particle
+                    stop_particle(pool.spread)
+                    pool.spread = nil
+                else
+                    pool.retry_at = math.min(MAX_CLOCK, now+settings.particle_retry_ms)
+                    log_once("settled-" .. tostring(reason), "settled particle failed: " .. tostring(reason))
+                end
+            end
+        end
+        local failover = math.min(MAX_CLOCK,
+            (pool.spread_until_rt or now)+settings.particle_retry_ms*2)
+        if pool.spread and now >= failover and not pool.settled then
+            stop_particle(pool.spread)
+            pool.spread = nil
+        end
+    end
+end
+
+local function rain_weight()
+    if not level or type(level.rain_factor) ~= "function" then return nil end
+    local ok, rain = pcall(function() return level.rain_factor() end)
+    rain = ok and tonumber(rain) or nil
+    if not in_range(rain, 0, 1) then return nil end
+    if rain <= settings.rain_min_density then return 0, rain end
+    if not settings.rain_intensity_weighted then return 1, rain end
+    return math.max(0, math.min(1,
+        (rain-settings.rain_min_density)/(1-settings.rain_min_density))), rain
+end
+
+local function time_factor()
+    if not level or type(level.get_time_factor) ~= "function" then return nil end
+    local ok, value = pcall(function() return level.get_time_factor() end)
+    value = ok and tonumber(value) or nil
+    return in_range(value, 0, 10000) and value or nil
+end
+
+local function open_to_rain(context, pool)
+    if not rq_target or not rq_target.rqtBoth then return nil, "api" end
+    local corpse, origin = client_object(context.id),
+        make_vector(pool.floor, settings.rain_cover_ray_start_m)
+    if not corpse or not origin then return nil, "object" end
+    local direction = direction_vector(0, 1, 0)
+    if not direction then return nil, "vector" end
+    local ok, result = pcall(function()
+        return level.ray_query(origin, direction, settings.rain_cover_ray_length_m,
+            rq_target.rqtBoth, corpse)
+    end)
+    if not ok or not result then return nil, "query" end
+    local hit_ok, hit = pcall(function() return result.result end)
+    if not hit_ok or type(hit) ~= "boolean" then return nil, "result" end
+    return not hit
+end
+
+local function checkpoint_owner(context, owner)
+    local proposed = owner_snapshot(owner)
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then return false end
+    apply_state(fresh, saved, runtime_ms() or 0)
+    return true
+end
+
+local function checkpoint_pool(context, owner, slot, progress)
+    if not integer(progress, 0, settings.rain_wash_game_ms-1) then return false end
+    local proposed = owner_snapshot(owner)
+    proposed.pools[slot].wash_ms = progress
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then return false end
+    apply_state(fresh, saved, runtime_ms() or 0)
+    return true
+end
+
+local function finish_wash(context, owner, slot)
+    local proposed = owner_snapshot(owner)
+    proposed.pools[slot].status = "washed"
+    proposed.pools[slot].wash_ms = settings.rain_wash_game_ms
+    local saved, fresh = write_state(context, owner, proposed)
+    if not saved or not fresh then return false end
+    apply_state(fresh, saved, runtime_ms() or 0)
+    if settings.log_success then safe_log(string.format("rain washed id=%d slot=%d", owner.id, slot)) end
+    return true
+end
+
+local function advance_wash(context, owner, pool, seconds, rain)
+    if not finite(seconds) or seconds <= 0 then return end
+    local proposed = math.min(settings.rain_wash_game_ms,
+        pool.wash_ms + math.max(1, math.floor(seconds*1000+0.5)))
+    if proposed >= settings.rain_wash_game_ms then
+        if not finish_wash(context, owner, pool.slot) then
+            log_once("wash-end-" .. owner.id .. "-" .. pool.slot, "rain state commit failed")
+        end
+        return
+    end
+    local stage = wash_stage(proposed)
+    if stage ~= pool.wash_stage then
+        if not checkpoint_pool(context, owner, pool.slot, proposed) then
+            log_once("wash-stage-" .. owner.id .. "-" .. pool.slot, "rain stage commit failed")
+        elseif settings.log_success then
+            safe_log(string.format("rain advanced id=%d slot=%d stage=%d rain=%.3f",
+                owner.id, pool.slot, stage, rain or 0))
+        end
+    else
+        pool.wash_ms = proposed
+    end
+end
+
+local function sample_wash(context, owner, pool, now_rt, now_game, weight, rain, factor)
+    local previous_game, previous_rt, previous_weight = pool.rain_game_time,
+        pool.rain_runtime_ms, pool.rain_weight
+    local previous_open, previous_factor = pool.rain_open, pool.rain_time_factor
+    local open, reason = false, nil
+    if weight > 0 then open, reason = open_to_rain(context, pool) end
+    if open == nil then
+        log_once("rain-cover-" .. tostring(reason), "rain cover probe paused: " .. tostring(reason))
+        open = false
+    end
+    pool.rain_game_time, pool.rain_runtime_ms, pool.rain_weight = now_game, now_rt, weight
+    pool.rain_open, pool.rain_time_factor = open, factor
+    if not previous_game or not previous_rt or previous_weight == nil
+        or previous_open == nil or previous_factor == nil or not previous_open or not open
+        or previous_weight <= 0 or weight <= 0 or pool.spread
+        or now_rt < (pool.spread_until_rt or now_rt)
+    then return end
+    local ok, delta_game = pcall(function() return now_game:diffSec(previous_game) end)
+    delta_game = ok and tonumber(delta_game) or nil
+    local delta_runtime = (now_rt-previous_rt)/1000
+    if not finite(delta_game) or not finite(delta_runtime) or delta_game < 0 or delta_runtime <= 0 then return end
+    local plausible = math.max(2, delta_runtime*math.max(previous_factor, factor)*2+1)
+    if delta_game > plausible then return end
+    local credited = math.min(delta_game, settings.rain_max_step_game_seconds)
+    advance_wash(context, owner, pool, credited*math.min(previous_weight, weight), rain)
+end
+
+local function process_rain(now_rt)
+    local now_game, factor = game_time(), time_factor()
+    local weight, rain = rain_weight()
+    if not now_game or weight == nil or not factor then
+        log_once("rain-api", "rain or game-time API unavailable")
+        return
+    end
+    local list = {}
+    for id, owner in pairs(owners) do
+        if not owner.cleanup then
+            for slot = 1, owner.created_count do
+                if owner.pools[slot].status == "placed" then
+                    table.insert(list, { id = id, slot = slot, owner = owner,
+                        pool = owner.pools[slot] })
+                end
+            end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.id ~= b.id then return a.id < b.id end
+        return a.slot < b.slot
+    end)
+    if #list == 0 then wash_cursor = 1; return end
+    if wash_cursor < 1 or wash_cursor > #list then wash_cursor = 1 end
+    local count = math.min(#list, settings.rain_max_rays_per_tick)
+    for offset = 0, count-1 do
+        local item = list[((wash_cursor+offset-1)%#list)+1]
+        local context, resolve_reason = resolve_runtime_owner(item.owner, now_rt)
+        if context and context.alive == false then
+            sample_wash(context, item.owner, item.pool, now_rt, now_game, weight, rain, factor)
+        elseif not context and resolve_reason == "mismatch" then
+            remove_owner(item.id, true)
+        end
+    end
+    wash_cursor = ((wash_cursor+count-1)%#list)+1
+end
+
+local function start_deferred_initial(context, item, now)
+    if pending_count() >= settings.max_pending then
+        retry_deferred(item, now, "capacity", false)
+        return nil
+    end
+    local anchor = anchor_position(context)
+    if not anchor then retry_deferred(item, now, "anchor", false); return nil end
+    local owner, reason = begin_pending(context, nil, "initial", anchor, now)
+    if not owner then retry_deferred(item, now, reason or "write", false) end
+    return owner
+end
+
+local function process_deferred(now)
+    local ids = {}
+    for id in pairs(deferred) do table.insert(ids, id) end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local item = deferred[id]
+        if item and now >= (item.retry_at or 0) then
+            deferred[id] = nil
+            local context, resolve_reason = resolve_owner(item)
+            if not context then
+                if resolve_reason ~= "mismatch" then
+                    retry_deferred(item, now, "resolve", false)
+                end
+            elseif context.alive then
+                cleanup_alive(context, owners[id], now)
+            elseif context.alive == false then
+                local reset = item.reset == true
+                local state, state_error
+                if not reset then state, state_error = read_state(context) end
+                if state then
+                    item.payload_failures = 0
+                    if state.mode == "pending" and pending_count() >= settings.max_pending then
+                        retry_deferred(item, now, "capacity", false)
+                    else apply_state(context, state, now) end
+                elseif reset or (state_error == "payload"
+                    and (item.payload_failures or 0)+1 >= 3)
+                then
+                    if not reset then item.payload_failures = math.min(3,
+                        (item.payload_failures or 0)+1) end
+                    if not remove_state(context, false) then
+                        retry_deferred(item, now, "reset-remove", false)
+                    else
+                        remove_owner(id, true)
+                        item.reset, item.create, item.payload_failures = false, item.create == true, 0
+                        local fresh, fresh_reason = resolve_owner(item)
+                        if not fresh then
+                            if fresh_reason ~= "mismatch" then
+                                retry_deferred(item, now, "reset-resolve", false)
+                            end
+                        elseif fresh.alive then
+                            cleanup_alive(fresh, owners[id], now)
+                        elseif item.create then
+                            start_deferred_initial(fresh, item, now)
+                        end
+                    end
+                elseif state_error == "payload" then
+                    item.payload_failures = (item.payload_failures or 0)+1
+                    retry_deferred(item, now, "payload", false)
+                elseif state_error == "absent" and item.create then
+                    item.payload_failures = 0
+                    start_deferred_initial(context, item, now)
+                elseif state_error ~= "absent" then
+                    retry_deferred(item, now, state_error or "read", false)
+                end
+            end
+        end
+    end
+end
+
+local function process_cleanup(now)
+    local ids = {}
+    for id, owner in pairs(owners) do if owner.cleanup then table.insert(ids, id) end end
+    for _, id in ipairs(ids) do
+        local owner = owners[id]
+        local context, resolve_reason = resolve_runtime_owner(owner, now)
+        if not context and resolve_reason == "mismatch" then remove_owner(id, true)
+        elseif context and context.alive and now >= (owner.cleanup_retry_at or 0) then
+            cleanup_alive(context, owner, now)
+        elseif context and context.alive == false then
+            queue_deferred(context, false, now, true, true)
+        end
+    end
+end
+
+local function prune_recent_hits(now)
+    for id, marker in pairs(recent_hits) do
+        if not integer(marker.started_rt, 0, MAX_CLOCK) or now < marker.started_rt
+            or now-marker.started_rt > settings.lethal_hit_window_ms
+        then recent_hits[id] = nil end
+    end
+end
+
+local function process_runtime()
+    if not settings.enabled then return end
+    local now = runtime_ms()
+    if not now then
+        log_once("runtime-clock", "runtime clock unavailable; update paused")
+        last_runtime_rt = false
+        return
+    end
+    if last_runtime_rt == false then
+        log_once("runtime-resume", "runtime clock restored; timers rebased")
+        rebase_runtime(now)
+    elseif last_runtime_rt and now < last_runtime_rt then
+        log_once("runtime-rewind", "runtime clock rewound; timers rebased")
+        rebase_runtime(now)
+    elseif not last_runtime_rt then
+        last_runtime_rt = now
+    end
+    prune_recent_hits(now)
+    pause_probe_queue(now)
+    process_cleanup(now)
+    local ids = {}
+    for id in pairs(pending_ids) do table.insert(ids, id) end
+    table.sort(ids)
+    for _, id in ipairs(ids) do process_pending(owners[id], now) end
+    process_deferred(now)
+    process_movement(now)
+    if last_wash_rt == nil or now < last_wash_rt or now-last_wash_rt >= settings.rain_sample_ms then
+        process_rain(now)
+        last_wash_rt = now
+    end
+    if last_activation_rt == nil or now < last_activation_rt
+        or now-last_activation_rt >= settings.activation_refresh_ms
+    then
+        refresh_particles(now)
+        last_activation_rt = now
+    end
+    process_probe_queue(now)
+    last_runtime_rt = now
+end
+
+local function handle_dead_object(obj, allow_create, anchor_bone, kind)
+    if not settings.enabled then return end
+    local context = context_for(obj, true)
+    if not context then return end
+    context.anchor_bone = bone_name(anchor_bone)
+    context.damage_kind = stored_damage_kind(kind) or UNKNOWN_DAMAGE
+    local existing = owners[context.id]
+    local now = runtime_ms()
+    if not now then
+        last_runtime_rt = false
+        local reset = existing and same_owner(context, existing) and existing.cleanup == true
+        if not queue_deferred(context, allow_create, 0, false, reset) then
+            safe_log(string.format("runtime unavailable; death retry queue full id=%d", context.id))
+        end
+        return
+    end
+    if existing and same_owner(context, existing) then
+        if existing.cleanup then queue_deferred(context, allow_create, now, true, true) end
+        return
+    end
+    local state, state_error = read_state(context)
+    if state then
+        if state.mode == "pending" and pending_count() >= settings.max_pending then
+            context.damage_kind = state.damage_kind
+            queue_deferred(context, ALLOWED_DAMAGE[state.damage_kind] == true, now)
+        else apply_state(context, state, now) end
+        return
+    end
+    if state_error ~= "absent" then
+        log_once("state-" .. context.id, "saved state rejected: " .. tostring(state_error))
+        if queue_deferred(context, allow_create, now, true) then
+            if state_error == "payload" then
+                deferred[context.id].payload_failures = math.max(1,
+                    deferred[context.id].payload_failures or 0)
+            end
+            deferred[context.id].retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+        end
+        return
+    end
+    if not allow_create then return end
+    if pending_count() >= settings.max_pending then queue_deferred(context, true, now); return end
+    local anchor = anchor_position(context)
+    if not anchor then
+        if queue_deferred(context, true, now) then
+            deferred[context.id].retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+        end
+        return
+    end
+    local owner, reason = begin_pending(context, nil, "initial", anchor, now)
+    if not owner then
+        log_once("initial-" .. context.id, "initial state failed: " .. tostring(reason))
+        if queue_deferred(context, true, now) then
+            deferred[context.id].retry_at = math.min(MAX_CLOCK, now+settings.probe_retry_ms)
+        end
+    end
+end
+
+local function checkpoint_all()
+    local ids = {}
+    for id, owner in pairs(owners) do
+        local dirty = false
+        for slot = 1, owner.created_count do
+            local pool = owner.pools[slot]
+            if pool.status == "placed" and pool.wash_ms ~= pool.persisted_wash_ms then dirty = true end
+        end
+        if dirty then table.insert(ids, id) end
+    end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local owner = owners[id]
+        local context = owner and resolve_owner(owner)
+        if context and context.alive == false and not checkpoint_owner(context, owner) then
+            log_once("save-" .. id, "state checkpoint failed")
+        end
+    end
+end
+
+local function disable(label, err)
+    safe_log(tostring(label) .. " fault: " .. tostring(err))
+    faulted = true
+    clear_runtime(true)
+end
+
+local function guarded(label, fun, ...)
+    if faulted then return end
+    local ok, err = pcall(fun, ...)
+    if not ok then disable(label, err) end
+end
+
+local function on_npc_before_hit(npc, hit_data, binder)
+    guarded("npc_before_hit", remember_hit, npc, hit_data)
+end
+
+local function on_monster_before_hit(monster, hit_data, binder)
+    guarded("monster_before_hit", remember_hit, monster, hit_data)
+end
+
+local function death(obj, who)
+    local context = context_for(obj, true)
+    local anchor_bone, allow_create, kind = consume_death_bone(obj, who, context)
+    handle_dead_object(obj, allow_create, anchor_bone, kind)
+end
+
+local function on_npc_death(npc, who)
+    guarded("npc_death", death, npc, who)
+end
+
+local function on_monster_death(monster, who)
+    guarded("monster_death", death, monster, who)
+end
+
+local function first_update(npc)
+    local context = context_for(npc, false)
+    if not context then return end
+    recent_hits[context.id] = nil
+    if context.alive then
+        local owner = owners[context.id]
+        if not cleanup_alive(context, owner, runtime_ms() or 0) and not owner then
+            log_once("resurrection-" .. context.id, "state cleanup failed")
+        end
+    else handle_dead_object(npc, false) end
+end
+
+local function on_npc_first_update(npc, delta)
+    guarded("npc_first_update", first_update, npc)
+end
+
+local function on_monster_first_update(monster, delta)
+    guarded("monster_first_update", first_update, monster)
+end
+
+local function net_destroy(npc, binder)
+    if faulted then return end
+    local id = object_id(npc)
+    if id then recent_hits[id] = nil end
+    local owner = id and owners[id] or nil
+    if owner then
+        local context = context_for(npc, false)
+        if same_owner(context, owner) and context.alive == false then
+            local checkpoint_ok, saved = pcall(checkpoint_owner, context, owner)
+            if not checkpoint_ok or not saved then
+                safe_log(string.format("net destroy checkpoint failed id=%d error=%s",
+                    id, tostring(checkpoint_ok and "write" or saved)))
+            end
+        else
+            safe_log(string.format("net destroy checkpoint skipped id=%d context unavailable", id))
+        end
+        remove_owner(id, true)
+    end
+end
+
+local function on_npc_net_destroy(npc, binder)
+    net_destroy(npc, binder)
+end
+
+local function on_monster_net_destroy(monster, binder)
+    net_destroy(monster, binder)
+end
+
+local function on_before_update(delta)
+    guarded("before_update", process_runtime)
+end
+
+local function on_before_save(params)
+    guarded("before_save", checkpoint_all)
+end
+
+local function on_load_before_all()
+    clear_runtime(false)
+end
+
+local function on_destroy(data)
+    clear_runtime(false)
+end
+
+local function on_actor_death(victim, who)
+    clear_runtime(true)
+end
+
+local function subscribe_signals(manager, ...)
+    for index = 1, select("#", ...), 2 do
+        manager:subscribe({
+            signal = select(index, ...), fun = select(index + 1, ...),
+        })
+    end
+    return true
+end
+
+function attach(manager)
+    if attached and signals_manager == manager then return true end
+    local ok, err = pcall(function()
+        signals_manager = manager
+        load_configuration()
+        if not settings.enabled then attached = true; return end
+        subscribe_signals(manager,
+            "on_npc_before_hit", on_npc_before_hit,
+            "on_npc_death", on_npc_death,
+            "on_npc_first_update", on_npc_first_update,
+            "on_npc_net_destroy", on_npc_net_destroy,
+            "on_monster_before_hit", on_monster_before_hit,
+            "on_monster_death", on_monster_death,
+            "on_monster_first_update", on_monster_first_update,
+            "on_monster_net_destroy", on_monster_net_destroy,
+            "on_before_update", on_before_update,
+            "on_before_save", on_before_save,
+            "on_load_before_all", on_load_before_all,
+            "on_destroy", on_destroy,
+            "on_actor_death", on_actor_death
+        )
+        attached = true
+        safe_log("surface diagnostics active revision=1")
+    end)
+    if not ok then disable("attach", err); return false end
+    return true
+end

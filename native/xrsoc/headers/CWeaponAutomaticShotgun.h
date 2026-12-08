@@ -1,0 +1,25 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CWeaponAutomaticShotgun {
+public:
+    auto Action(unsigned short, unsigned int);
+    auto AddCartridge(unsigned char);
+    CWeaponAutomaticShotgun();
+    auto HaveCartridgeInInventory(unsigned char);
+    auto Load(char const*);
+    auto OnAnimationEnd(unsigned int);
+    auto OnStateSwitch(unsigned int, unsigned int);
+    auto PlayAnimAddOneCartridgeWeapon();
+    auto PlayAnimCloseWeapon();
+    auto PlayAnimOpenWeapon();
+    auto Reload();
+    auto TriStateReload();
+    auto net_Export(NET_Packet&);
+    auto net_Import(NET_Packet&);
+    auto script_register(lua_State*);
+    auto switch2_AddCartgidge();
+    auto switch2_EndReload();
+    auto switch2_StartReload();
+    ~CWeaponAutomaticShotgun();
+};

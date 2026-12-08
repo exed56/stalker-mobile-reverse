@@ -1,0 +1,9 @@
+layout(location = POSITION0)	in float3	a_pos0;
+layout(location = POSITION1)	in float3	a_pos1;
+layout(location = NORMAL0)	in float3	a_n0;
+layout(location = NORMAL1)	in float3	a_n1;
+layout(location = TEXCOORD0)	in float2	a_tc0;
+layout(location = TEXCOORD1)	in float2	a_tc1;
+layout(location = TEXCOORD2)	in float4	a_rgbh0;
+layout(location = TEXCOORD3)	in float4	a_rgbh1;
+layout(location = COLOR0)	in float4	a_sun_af;

@@ -1,0 +1,10 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	t_lmap	= tex2D(s_lmap,v_t0.xy);
+	float3	l_hemi	= v_c0.rgb*tex2D(s_hemi,v_t1.xy).a;
+	float3	light	= L_ambient.rgb + t_lmap.rgb + l_hemi;
+	SV_Target	= r1_out(float4(light, t_lmap.a));
+}

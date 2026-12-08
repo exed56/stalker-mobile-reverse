@@ -1,0 +1,357 @@
+#include "common.h"
+#include "iostructs\p_postpr.h"
+
+// «Народная солянка»: экранные эффекты мода одним проходом (свой код вместо ogsr_nightvision/heatvision/
+// gasmask/rain_drops и линзы 3dss). Параметры ставит gl_rendertarget_phase_ns.cpp.
+// Координаты: tc — как у цели GL (y вверх), uvd — как у текстур DX (y вниз).
+
+Texture2D s_ns_mask;	// стекло маски: xy — преломление (0,5 — нет), w — трещины
+Texture2D s_ns_heat;	// палитра тепловизора (shaders\scope_utility\heat_map)
+Texture2D s_ns_dirt;	// грязь на линзе прицела
+Texture2D s_ns_shafts;	// лучи солнца (ns_sunshafts, полэкрана)
+Texture2D s_ns_lut;	// цветовые таблицы OGSR (shaders\lut_atlas): 4 таблицы 32³ строками, 1024×128
+
+uniform float4 ns_fx0;	// x — 0 нет, 1 ПНВ, 2 тепловизор, 3 тепловизор белый-горячий; y — преломление маски; z — блики визора; w — капли
+uniform float4 ns_fx1;	// ПНВ: усиление, радиус трубки (в высотах экрана), число трубок, ширина края
+uniform float4 ns_fx2;	// ПНВ: шум, строки, порог мерцания, дрожь
+uniform float4 ns_fx3;	// вне трубок (0 размыто, 1 чёрное, 2 тусклое, 3 как есть), засвет, визор: сила, радиус
+uniform float4 ns_fx4;	// цвет ПНВ, состояние маски
+uniform float4 ns_fx5;	// линза прицела: подход глаза 0..1 (0 — линзы нет), радиус, смещение тени зрачка x, y
+uniform float4 ns_fx6;	// скорость капель, тепловизор: ближняя и дальняя граница (м), время (с)
+uniform float4 ns_fx7;	// ширина/высота, 1/ширина, 1/высота, сила дождя
+uniform float4 ns_fx8;	// цветовая таблица: x — сила, y — номер таблицы; z — повышение резкости
+uniform float4 ns_fx9;	// лучи солнца: солнце на экране (u, v), затухание, сила
+uniform float4 ns_fx10;	// цвет солнца
+uniform float4 ns_fx11;	// отражения: x — сила, y — дальность (м)
+uniform float4 portals_screen_fx;	// порталы мода у разлома: x — сила, y — охват от края, z — расслоение (пиксели), w — включено
+
+float ns_hash(float2 p)
+{
+	float3 p3 = frac(float3(p.x, p.y, p.x) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return frac((p3.x + p3.y) * p3.z);
+}
+
+float ns_luma(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }
+
+// плавная ступень, допускающая a > b (у smoothstep GLSL обратный порядок границ не определён)
+float ns_ss(float a, float b, float x)
+{
+	float t = saturate((x - a) / (b - a));
+	return t * t * (3.0 - 2.0 * t);
+}
+
+// Одна сетка капель: xy — сдвиг выборки (доли экрана, y вниз), z — покрытие каплей.
+// В клетке не больше одной капли; капля появляется, живёт и высыхает, тяжёлые сползают вниз.
+float3 ns_drop_layer(float2 uvd, float cells, float t, float amount, float seed)
+{
+	float2 p = uvd * float2(ns_fx7.x, 1.0) * cells;
+	float2 id = floor(p);
+	float2 f = frac(p) - 0.5;
+	float n = ns_hash(id + seed);
+	if (n > amount)
+		return float3(0.0, 0.0, 0.0);
+	float n2 = ns_hash(id + seed + 17.0);
+	float life = frac(t * (0.04 + 0.07 * n2) + n * 13.0);
+	float vis = ns_ss(0.0, 0.03, life) * (1.0 - ns_ss(0.6, 1.0, life));
+	float heavy = step(0.65, n2);
+	float2 c = (float2(n2, ns_hash(id + seed + 31.0)) - 0.5) * 0.45;
+	c.y += heavy * life * life * 0.4;
+	float2 d = f - c;
+	d.y *= 1.0 - 0.3 * heavy;
+	float r = 0.09 + 0.13 * ns_hash(id + seed + 7.0);
+	float m = ns_ss(r, r * 0.6, length(d)) * vis;
+	// капля — маленькая линза: картинка в ней перевёрнута и увеличена
+	float2 off = -d / r * (0.35 / cells);
+	off.x /= ns_fx7.x;
+	return float3(off * m, m);
+}
+
+// ПНВ: усиление яркости, засвет источников, шум, строки развёртки, мерцание отдельных точек
+float3 ns_nightvision(float3 col, float2 fc)
+{
+	float l = ns_luma(col);
+	l = 1.0 - exp(-l * ns_fx1.x * 3.0);
+	if (ns_fx3.y > 0.0)
+		l += max(l - ns_fx3.y, 0.0) * 3.0;
+	float tm = floor(ns_fx6.w * 30.0);
+	l += (ns_hash(fc + tm * 17.0) - 0.5) * ns_fx2.x * 0.6;
+	l *= 1.0 - min(ns_fx2.y, 2.0) * 0.06 * (0.5 + 0.5 * sin(fc.y * 3.14159));
+	if (ns_hash(floor(fc * 0.5) + tm * 3.1) > ns_fx2.z)
+		l += 0.7;
+	return saturate(l) * ns_fx4.rgb;
+}
+
+// Тепловизор (упрощённый — отдельного буфера тепла у нас нет): тепло по яркости и близости, вдали остывает
+float3 ns_thermal(float3 col, float2 uv, float mode, float2 fc)
+{
+	float z = tex2D(s_position, uv).z;
+	float fade = (z > 0.01) ? 1.0 - ns_ss(ns_fx6.y, ns_fx6.z, z) : 0.0;
+	float heat = saturate(ns_luma(col) * 1.6) * (0.35 + 0.65 * fade);
+	heat = saturate(heat * 0.85 + 0.06 + fade * 0.08);
+	heat += (ns_hash(fc + floor(ns_fx6.w * 24.0) * 7.0) - 0.5) * ns_fx2.x * 0.15;
+	heat = saturate(heat);
+	if (mode < 2.5)
+		return tex2D(s_ns_heat, float2(heat, 0.5)).rgb;
+	return float3(heat, heat, heat) * (1.0 - min(ns_fx2.y, 2.0) * 0.05 * (0.5 + 0.5 * sin(fc.y * 3.14159)));
+}
+
+// Поле зрения трубок ПНВ: 1 (1,1 и 1,2 — шире), 2 — бинокль, 4 — панорамный
+float ns_tubes(float2 q)
+{
+	float R = max(ns_fx1.y, 0.05);
+	float e = max(ns_fx1.w * 0.5, 0.005);
+	float n = ns_fx1.z;
+	float d;
+	if (n < 1.5)
+	{
+		float s = n > 1.15 ? 1.3 : (n > 1.05 ? 1.15 : 1.0);
+		d = length(float2(q.x / s, q.y));
+	}
+	else if (n < 3.0)
+	{
+		float ox = R * 0.6;
+		d = min(length(q - float2(ox, 0.0)), length(q + float2(ox, 0.0)));
+	}
+	else
+	{
+		float ox = R * 0.5;
+		float d1 = min(length(q - float2(ox, 0.0)), length(q + float2(ox, 0.0)));
+		float d2 = min(length(q - float2(ox * 3.0, 0.0)), length(q + float2(ox * 3.0, 0.0))) + R * 0.2;
+		d = min(d1, d2);
+	}
+	return ns_ss(R, R - e, d);
+}
+
+// Блики стекла визора у краёв: отражение картинки к краю, растянутое и перевёрнутое
+float3 ns_visor(float3 col, float2 tc)
+{
+	float x = length(float2(tc.x - 0.5, (tc.y - 0.5) / ns_fx7.x));
+	float R = ns_fx3.w;
+	if (x < R)
+		return col;
+	float p = saturate((x / R - 1.0) * 2.0);
+	float3 refl = float3(0.0, 0.0, 0.0);
+	for (int i = 0; i < 4; ++i)
+	{
+		float k = 1.0 - p / 0.8 + 0.15 * (float(i) / 3.0) * p;
+		refl += tex2D(s_image, clamp(0.5 + (tc - 0.5) * k, float2(0.001, 0.001), float2(0.999, 0.999))).rgb;
+	}
+	refl *= 0.25 * (1.0 - saturate((x - R - 0.05) * 5.2));
+	return (col + ns_fx3.z * refl) / (1.0 + ns_fx3.z);
+}
+
+
+// повышение резкости по контрасту (CAS, как contrast_adaptive_sharpening OGSR): крест и углы 3×3 вокруг точки
+float3 ns_cas_tap(float2 uv) { float3 c = tex2D(s_image, uv).rgb; return c / (1.0 + c); }
+float3 ns_cas(float2 uv, float amount)
+{
+	float2 px = float2(ns_fx7.y, ns_fx7.z);
+	float3 a = ns_cas_tap(uv + float2(-px.x, -px.y));
+	float3 b = ns_cas_tap(uv + float2(0.0, -px.y));
+	float3 c = ns_cas_tap(uv + float2(px.x, -px.y));
+	float3 d = ns_cas_tap(uv + float2(-px.x, 0.0));
+	float3 e = ns_cas_tap(uv);
+	float3 f = ns_cas_tap(uv + float2(px.x, 0.0));
+	float3 g = ns_cas_tap(uv + float2(-px.x, px.y));
+	float3 h = ns_cas_tap(uv + float2(0.0, px.y));
+	float3 i = ns_cas_tap(uv + float2(px.x, px.y));
+	float3 mn = min(min(min(d, e), min(f, b)), h);
+	mn += min(mn, min(min(a, c), min(g, i)));
+	float3 mx = max(max(max(d, e), max(f, b)), h);
+	mx += max(mx, max(max(a, c), max(g, i)));
+	float3 amp = inversesqrt(max(saturate(min(mn, 2.0 - mx) / max(mx, float3(0.00001))), float3(0.00001)));
+	float3 w = -1.0 / (amp * 5.0);
+	float3 o = saturate(((b + d + f + h) * w + e) / (4.0 * w + 1.0));
+	o = lerp(e, o, amount);
+	return o / max(float3(0.00001), 1.0 - o);
+}
+
+
+// экранные отражения (ns_ssr, по мотивам ogsr_ssr): луч по отражённому взгляду из G-буфера, 16 шагов с ростом
+#ifdef GBUFFER_OPTIMIZATION
+gbuffer_data ns_gb(float2 uv) { return gbuffer_load_data(uv, float4(uv / float2(ns_fx7.y, ns_fx7.z), 0.0, 0.0)); }
+#else
+gbuffer_data ns_gb(float2 uv) { return gbuffer_load_data(uv); }
+#endif
+float3 ns_ssr(float2 tc, float3 col)
+{
+	gbuffer_data g = ns_gb(tc);
+	if (g.P.z <= 0.01 || g.P.z > ns_fx11.y)
+		return col;
+	float3 V = normalize(g.P);
+	float3 N = normalize(g.N);
+	float3 R = reflect(V, N);
+	float fres = pow(1.0 - saturate(dot(-V, N)), 4.0);
+	float k = ns_fx11.x * fres * saturate(g.gloss * 1.5);
+	if (k < 0.01)
+		return col;
+	float3 p = g.P;
+	float stepl = max(g.P.z * 0.04, 0.08);
+	for (int i = 0; i < 16; i++)
+	{
+		p += R * stepl;
+		stepl *= 1.25;
+		float4 c = mul(m_P, float4(p, 1.0));
+		if (c.w <= 0.01)
+			break;
+		float2 uv = c.xy / c.w * 0.5 + 0.5;
+		if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
+			break;
+		float z = tex2D(s_position, uv).z;
+		if (z > 0.01 && p.z > z && p.z - z < stepl * 2.0)
+		{
+			float2 e = min(uv, 1.0 - uv);
+			float edge = saturate(min(e.x, e.y) * 10.0) * (1.0 - float(i) / 16.0);
+			return lerp(col, tex2D(s_image, uv).rgb, k * edge);
+		}
+	}
+	return col;
+}
+
+float4 _main(p_postpr I)
+{
+	float2 tc = I.Tex0;
+	float2 fc = gl_FragCoord.xy;
+	float aspect = ns_fx7.x;
+	float2 uvd = float2(tc.x, 1.0 - tc.y);
+	float2 off = float2(0.0, 0.0);
+	bool nv = ns_fx0.x > 0.5;
+
+	// стекло маски: преломление и трещины (при ПНВ стекла не видно — как у OGSR)
+	bool glass = !nv && (ns_fx0.y > 0.5 || ns_fx0.z > 0.5);
+	float4 mtex = float4(0.5, 0.5, 0.0, 0.0);
+	if (glass)
+		mtex = tex2D(s_ns_mask, uvd);
+	if (ns_fx0.y > 0.5)
+	{
+		float2 r = (mtex.xy * 2.0 - 1.0) * 0.02;
+		off += float2(r.x, -r.y);
+	}
+
+	// капли на стекле
+	float dropm = 0.0;
+	if (ns_fx0.w > 0.0)
+	{
+		float t = ns_fx6.w * ns_fx6.x;
+		float amount = saturate(ns_fx0.w) * 0.55;
+		float3 a = ns_drop_layer(uvd, 6.0, t, amount, 0.0);
+		float3 b = ns_drop_layer(uvd, 13.0, t * 1.3, amount * 0.8, 51.0);
+		float2 o = a.xy + b.xy;
+		off += float2(o.x, -o.y);
+		dropm = max(a.z, b.z);
+	}
+
+	// дрожь картинки ПНВ: редкие сбои строк
+	if (nv && ns_fx2.w > 0.0)
+	{
+		float tm = floor(ns_fx6.w * 20.0);
+		if (ns_hash(float2(tm, 3.7)) > 0.85)
+			off.x += (ns_hash(float2(floor(tc.y * 90.0), tm)) - 0.5) * ns_fx2.w * 0.05;
+	}
+
+	float2 uv = clamp(tc + off, float2(0.001, 0.001), float2(0.999, 0.999));
+	float3 col = ns_fx8.z > 0.001 ? ns_cas(uv, ns_fx8.z) : tex2D(s_image, uv).rgb;
+
+	// линза объёмного прицела: хроматизм у края, края трубы, тень выходного зрачка, грязь
+	if (ns_fx5.x > 0.0)
+	{
+		float2 q = (uv - 0.5) * float2(aspect, 1.0);
+		float R = ns_fx5.y;
+		float d = length(q);
+		float ca = ns_ss(R * 0.55, R, d) * 0.012;
+		if (ca > 0.0)
+		{
+			float2 dir = uv - 0.5;
+			col.r = tex2D(s_image, clamp(uv + dir * ca, float2(0.001, 0.001), float2(0.999, 0.999))).r;
+			col.b = tex2D(s_image, clamp(uv - dir * ca, float2(0.001, 0.001), float2(0.999, 0.999))).b;
+		}
+		float edge = ns_ss(R, R - 0.012, d);
+		// пока глаз подходит к окуляру, зрачок смещён вниз и мал
+		float2 so = ns_fx5.zw - float2(0.0, (1.0 - ns_fx5.x) * 0.3);
+		float pupil = ns_ss(R * (0.6 + 0.5 * ns_fx5.x), R * 0.65 * ns_fx5.x, length(q - so));
+		float vig = 1.0 - 0.3 * ns_ss(R * 0.45, R, d);
+		float dirt = tex2D(s_ns_dirt, q / R * 0.5 + 0.5).a;
+		col = col * (edge * pupil * vig) + dirt * 0.035 * edge * pupil;
+	}
+
+	// ПНВ / тепловизор в поле зрения трубок
+	if (nv)
+	{
+		float3 base = col;
+		float3 img = ns_fx0.x < 1.5 ? ns_nightvision(col, fc) : ns_thermal(col, uv, ns_fx0.x, fc);
+		float tube = ns_tubes((tc - 0.5) * float2(aspect, 1.0));
+		float mode = ns_fx3.x;
+		float3 outside;
+		if (mode < 0.5)
+		{
+			float2 px = float2(ns_fx7.y, ns_fx7.z) * 6.0;
+			outside = (tex2D(s_image, uv + px).rgb + tex2D(s_image, uv - px).rgb +
+				tex2D(s_image, uv + float2(px.x, -px.y)).rgb + tex2D(s_image, uv - float2(px.x, -px.y)).rgb) * (0.25 * 0.3);
+		}
+		else if (mode < 1.5)
+			outside = float3(0.0, 0.0, 0.0);
+		else if (mode < 2.5)
+			outside = base * 0.35;
+		else
+			outside = base;
+		col = lerp(outside, img, tube);
+	}
+
+	if (glass && ns_fx0.z > 0.5)
+		col = ns_visor(col, tc);
+	if (glass)
+		col += mtex.w * col * 0.2;
+	if (dropm > 0.0)
+		col = col * (1.0 - 0.12 * dropm) + dropm * 0.03;
+
+	if (ns_fx11.x > 0.001)
+		col = ns_ssr(tc, col);
+
+	// лучи солнца: осветление к цвету солнца там, где маска неба размыта к нему (как ssss_ogse_final OGSR)
+	if (ns_fx9.w > 0.0)
+	{
+		float sh = tex2D(s_ns_shafts, tc).r;
+		col += sh * ns_fx10.rgb * (1.0 - saturate(col)) * ns_fx9.w;
+	}
+
+	// цветовая таблица (pp_lut OGSR/SSS): ячейки 32×32 по синему, 4 таблицы друг под другом
+	if (ns_fx8.x > 0.001)
+	{
+		float3 c = saturate(col);
+		float3 cells = c * 32.0 - c;
+		float lut_frac = frac(cells.b);
+		float2 texel = float2(1.0 / 1024.0, 1.0 / 128.0);
+		float2 a = texel * 0.5 + cells.rg * texel;
+		a.x += (cells.b - lut_frac) * texel.y * 4.0;
+		float2 b = float2(a.x + texel.y * 4.0, a.y);
+		float2 grp = float2(0.0, ns_fx8.y / 4.0);
+		float3 lut_col = lerp(tex2D(s_ns_lut, a + grp).rgb, tex2D(s_ns_lut, b + grp).rgb, lut_frac);
+		col = lerp(col, lut_col, ns_fx8.x);
+	}
+
+	// разлом порталов мода (portals_screen_fx.h, combine_2 OGSR): у краёв экрана красный и синий расходятся от центра
+	float pstr = saturate(portals_screen_fx.x);
+	if (portals_screen_fx.w >= 0.5 && pstr > 0.001)
+	{
+		float2 nearest = min(tc, 1.0 - tc);
+		float edge_distance = min(nearest.x, nearest.y);
+		float coverage = clamp(portals_screen_fx.y, 0.0, 0.49);
+		float feather = lerp(0.018, 0.035, pstr);
+		float weight = saturate((1.0 - smoothstep(max(0.0, coverage - feather), min(0.5, coverage + feather), edge_distance)) * pstr);
+		if (weight > 0.001)
+		{
+			float2 texel = float2(ns_fx7.y, ns_fx7.z);
+			float2 radial_pixels = (tc - 0.5) / texel;
+			float2 radial_direction = radial_pixels * inversesqrt(max(dot(radial_pixels, radial_pixels), 1.0));
+			float pulse = 0.88 + 0.12 * sin(ns_fx6.w * 10.5 + edge_distance * 41.0);
+			float2 channel_offset = radial_direction * texel * (clamp(portals_screen_fx.z, 0.0, 32.0) * pulse);
+			float2 lo = 0.5 * texel;
+			float2 hi = 1.0 - lo;
+			col.r += (tex2D(s_image, clamp(tc + channel_offset, lo, hi)).r - col.r) * weight;
+			col.b += (tex2D(s_image, clamp(tc - channel_offset, lo, hi)).b - col.b) * weight;
+		}
+	}
+
+	return float4(col, 1.0);
+}

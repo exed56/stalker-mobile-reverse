@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- 26.11 (план): сортировка содержимого ящика и быстрые слоты на поясе. -->
+    <string id="mobile_ns_sort_size"><rus>По размеру</rus></string>
+    <string id="mobile_ns_sort_name"><rus>По имени</rus></string>
+    <string id="mobile_ns_sort_weight"><rus>По весу</rus></string>
+    <string id="mobile_ns_slot_bind"><rus>Быстрый слот %s</rus></string>
+    <string id="mobile_ns_slot_unbind"><rus>Снять привязку %s</rus></string>
+</string_table>

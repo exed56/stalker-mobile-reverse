@@ -1,0 +1,60 @@
+// «Народная солянка»: portals_rift_distort.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#define PORTALS_WORLD_INPUT
+#include "portals_visual_common.h"
+#include "portals_rift_common.h"
+
+uniform float4 portals_rift_fx;
+
+portals_out portals_main(portals_v2p pin, bool is_front_face)
+{
+    portals_out ns_o; ns_o.additional = float4(0.0);
+    const float neutral = 127.0 / 255.0;
+    float timeline_progress = saturate(portals_rift_fx.x);
+    float enabled = saturate(portals_rift_fx.y);
+    float seed = portals_rift_fx.w;
+    float2 local = pin.tc0 * 2.0 - 1.0;
+    float arrival_collapse = step(1.5, portals_rift_fx.z);
+    float collapse_scale = portals_rift_arrival_scale(timeline_progress);
+    float2 effect_local = lerp(
+        local,
+        local / max(collapse_scale, 0.012),
+        arrival_collapse
+    );
+    float build_progress = lerp(timeline_progress, 1.0, arrival_collapse);
+    portals_rift_field field = portals_build_rift(effect_local, build_progress, seed);
+
+    float edge_distance = abs(field.shape_distance);
+    float envelope = (1.0 - smoothstep(0.015, 0.300, edge_distance))
+        * field.revealed * enabled;
+    float terminal_visibility = lerp(
+        1.0,
+        saturate(timeline_progress / 0.025),
+        arrival_collapse
+    );
+    envelope *= terminal_visibility;
+    float2 radial = local / max(length(local), 0.070);
+    float radial_wave = sin(
+        length(effect_local * float2(0.72, 1.0)) * 35.0
+        - timers.x * 16.8 + seed * 0.43
+    );
+    float pull = (0.010 + 0.008 * radial_wave)
+        * smoothstep(0.22, 0.88, build_progress);
+    float collapse_displacement = lerp(
+        1.0,
+        max(collapse_scale, 0.080),
+        arrival_collapse
+    );
+    float2 displacement = -radial * pull * envelope * collapse_displacement;
+    displacement += float2(
+        sin(effect_local.y * 47.0 + timers.x * 10.2),
+        cos(effect_local.x * 43.0 - timers.x * 8.4)
+    ) * 0.0028 * envelope * collapse_displacement;
+
+    float alpha = envelope * (
+        0.28 + 0.34 * smoothstep(0.30, 0.78, build_progress)
+    );
+    ns_clip(alpha - (1.0 / 255.0));
+    ns_o.main = float4(float2(neutral) + displacement, neutral, alpha * pin.fog * pin.fog);
+    return ns_o;
+}

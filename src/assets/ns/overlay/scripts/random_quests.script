@@ -1,0 +1,183 @@
+local dc_ranenie -- переменная для случайного ранения бандита
+
+function spawn_objects_dc_bandit()
+    if not dc_ranenie then
+        dc_ranenie = math.random(1, 5)
+    end
+    amk.alife_create("darkscape_first_bandit", "la15_darkscape", vector():set(-61.408538818359, 16.259304046631, 518.41217041016))
+    amk.alife_create("darkscape_second_bandit", "la15_darkscape", vector():set(-61.515407562256, 16.571674346924, 497.91079711914))
+    spawn_restrictor.create_restrictor([[scripts\darkscape\restrictorin.ltx]], 20, vector():set(-102.25517272949, 16.159015655518, 510.8642578125), "la15_darkscape")
+end
+
+function check_medkit(value)
+    if value == "yes" then
+        return db.actor:object("medkit") or db.actor:object("medkit_army") or db.actor:object("medkit_scientic")
+    elseif value == "no" then
+        return not (db.actor:object("medkit") or db.actor:object("medkit_army") or db.actor:object("medkit_scientic"))
+    end
+end
+
+local signal_play_sound_1
+local first_bandit_obj
+function sound_bandit_help()
+    if not signal_play_sound_1 then
+        for id, sobj in g_alife:objects() do
+            if string.find(sobj:name(), "^darkscape_first_bandit") then
+                first_bandit_obj = sobj
+                sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\bandit\\help\\wounded\\medkit_1", 0, false, nil, first_bandit_obj.id)
+                signal_play_sound_1 = true
+            end
+            if string.find(sobj:name(), "^darkscape_second_bandit") then
+                sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\bandit\\help\\wounded_heavy\\help_11", 3, false, nil, sobj.id)
+                signal_play_sound_1 = true
+            end
+        end
+    end
+end
+
+local signal_play_sound_2
+function sound_bandit_help_2()
+    if not signal_play_sound_2 then
+        for id, sobj in g_alife:objects() do
+            if first_bandit_obj then
+                sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\bandit\\help\\wounded_thanx\\thanx_5", 3, false, nil, first_bandit_obj.id)
+                signal_play_sound_2 = true
+            elseif string.find(sobj:name(), "^darkscape_first_bandit") then
+                signal_play_sound_2 = true
+                sol_sound.direct_play_sound_on_npc_by_id("characters_voice\\human_01\\bandit\\help\\wounded_thanx\\thanx_5", 3, false, nil, sobj.id)
+            end
+        end
+    end
+end
+
+-- ранение1 - пуля в ноге
+-- ранение2 - влетел в жарку
+-- ранение3 - влетел в электру
+-- ранение4 - пуля в животе?
+-- ранение5 - кто-то укусил? Насекомые?
+
+local injury_table = {
+    [1] = { "injury_table_text1", "injury_table_text2" },
+    [2] = { "injury_table_text3", "injury_table_text4" },
+    [3] = { "injury_table_text5", "injury_table_text6" },
+    [4] = { "injury_table_text7", "injury_table_text8" },
+    [5] = { "injury_table_text9", "injury_table_text10" },
+}
+local bandit_hp_table = {
+    ["100"] = { "bandit_hp_table_text1", "bandit_hp_table_text2" },
+    ["80"] = { "bandit_hp_table_text3", "bandit_hp_table_text4" },
+    ["60"] = { "bandit_hp_table_text5", "bandit_hp_table_text6" },
+    ["40"] = { "bandit_hp_table_text7", "bandit_hp_table_text8" },
+    ["20"] = { "bandit_hp_table_text9", "bandit_hp_table_text10" },
+    ["0"] = { "...", "bandit_hp_table_text12" },
+}
+
+local tabl_of_actions = {
+    ["obezbol"] = { "20", "30", "30", "10", "-20" },
+    -- ["osmotr"] = {"-5","-35","-30","-20","-20"},
+    ["v1"] = { "+100", "-20", "-20", "-15", "-10" }, --антисептик, жгут
+    ["v2"] = { "-15", "+80", "+80", "-20", "-30" },  --заморозка
+    ["v3"] = { "-5", "-40", "-40", "+60", "-20" },   --перебинтовать, спецсредство (живот)
+    ["v4"] = { "+40", "+40", "+40", "+40", "-10" },  --поддерживающее средство
+    ["v5"] = { "-20", "-35", "-30", "-20", "+80" },  -- инфекция укус
+    ["v6"] = { "-5", "-20", "-20", "-10", "-20" }    -- изучить
+}
+
+local tbl_of_osmotr = {
+    [1] = { "tbl_of_osmotr_text1" },
+    [2] = { "tbl_of_osmotr_text2" }
+}
+
+local tbl_of_talk = { "tbl_of_talk_text1", "tbl_of_talk_text2", "tbl_of_talk_text3", "tbl_of_talk_text4" }
+
+local bandit_hp = 60
+local last_hp = 60
+
+function dc_second_bandit_dialog1(dlg)
+    local obj
+    if not sobj then
+        for id, sobj in g_alife:objects() do
+            if string.find(sobj:name(), "^darkscape_second_bandit") then
+                obj = sobj
+            end
+        end
+    end
+    if not dc_ranenie then --ВНИМАНИЕ!! ПОСЛЕ ТЕСТОВ УДАЛИТЬ ВЕСЬ IF БЛОК!!!
+        dc_ranenie = math.random(1, 5)
+    end
+    local index = 1
+    local body_state = 0 -- 4 стейта. Каждый стейт это определенный процент изучения тела нашего мученника
+    local tmp, tmp1, tmp2, tmp3, tmp4, tm5
+    log3("last hp = %s, bandit_hp = %s", last_hp, bandit_hp)
+    if last_hp ~= bandit_hp then index = index + 1 end
+    if bandit_hp < 20 then bandit_hp = 0 elseif bandit_hp >= 20 and bandit_hp < 40 then bandit_hp = 20 elseif bandit_hp >= 40 and bandit_hp < 60 then bandit_hp = 40 elseif bandit_hp >= 60 and bandit_hp < 80 then bandit_hp = 60 elseif bandit_hp >= 80 and bandit_hp < 100 then bandit_hp = 80 elseif bandit_hp > 100 then bandit_hp = 100 end
+    if bandit_hp == 0 then
+        level.object_by_id(obj.id):kill(level.object_by_id(obj.id))
+        db.actor:give_info_portion("f_b_umer")
+    elseif bandit_hp == 100 then
+        db.actor:give_info_portion("second_bandit_alive")
+    end
+    dlg:AddPhrase(tbl_of_talk[math.random(1, 4)], "0", "", -10000)
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][1], "1", "0", -10000)
+    dlg:AddPhrase(tbl_of_osmotr[index][1], "2", "1", -10000) --осмотреть 1
+    dlg:AddPhrase(injury_table[dc_ranenie][index], "3", "2", -10000)
+
+    tmp = dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text1"), "4_1", "3", -10000)
+    tmp:GetPhraseScript():AddPrecondition("random_quests.check_gg_item('medkit', 'medkit_army','medkit_scientic')")
+    tmp:GetPhraseScript():AddAction("random_quests.action_check('obezbol')")
+    --    dlg:AddPhrase("*Осмотреть бандита внимательнее.*", "4_2", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('osmotr')")
+
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text2"), "4_5", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('v1')")
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text3"), "4_6", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('v2')")
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text4"), "4_7", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('v3')")
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text5"), "4_8", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('v4')")
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text6"), "4_9", "3", -10000):GetPhraseScript():AddAction(
+        "random_quests.action_check('v5')")
+    dlg:AddPhrase(game.translate_string("dc_second_bandit_dialog1_text7"), "4_16", "3", -10000):GetPhraseScript():AddAction("random_quests.action_check('v6')")
+
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_10", "4_1", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_11", "4_5", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_12", "4_6", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_13", "4_7", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_14", "4_8", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_15", "4_9", -10000)  --хз
+    dlg:AddPhrase(bandit_hp_table[tostring(bandit_hp)][2], "4_17", "4_16", -10000) --хз
+    last_hp = bandit_hp
+end
+
+function action_check(value)
+    local last_hp = bandit_hp
+    if bandit_hp <= 20 then bandit_hp = 0 elseif bandit_hp > 20 and bandit_hp <= 40 then bandit_hp = 20 elseif bandit_hp > 40 and bandit_hp <= 60 then bandit_hp = 40 elseif bandit_hp > 40 and bandit_hp <= 60 then bandit_hp = 60 elseif bandit_hp > 60 and bandit_hp <= 80 then bandit_hp = 80 elseif bandit_hp > 80 then bandit_hp = 100 end
+    if value == "obezbol" then
+        local item = db.actor:object("medkit") or db.actor:object("medkit_army") or db.actor:object("medkit_scientic")
+        dialogs.relocate_item_section(db.actor, item:section(), "out")
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "osmotr" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v1" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v2" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v3" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v4" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v5" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    elseif value == "v6" then
+        bandit_hp = bandit_hp + tabl_of_actions[value][dc_ranenie]
+    end
+    -- порт: 03.12 — «бандиту в Лощине нельзя помочь». Итог лечения (бандит встал) проверяется только в
+    -- dc_second_bandit_dialog1 — функции, которая строит этот диалог заново при каждом разговоре (force_reload="1"
+    -- в dialogs_random_quest.xml, так умеет OGSR). Наш движок собирает такой диалог один раз за запуск игры, и
+    -- проверка «здоров» больше не выполнялась: лечи сколько угодно — бандит лежит. Итог выдаём сразу после
+    -- удачного действия; с перестройкой диалога (как в OGSR) это ничего не меняет.
+    if bandit_hp >= 100 and not has_alife_info("second_bandit_alive") then
+        db.actor:give_info_portion("second_bandit_alive")
+    end
+end
+
+function check_gg_item(item1, item2, item3)
+    local medkit = db.actor:object(item1) or db.actor:object(item2) or db.actor:object(item3)
+    return medkit
+end

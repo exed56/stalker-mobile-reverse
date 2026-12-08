@@ -1,0 +1,2929 @@
+  <!--контейнер Шахтёра-->
+  <game_task id="shax_konteyner">
+    <title>shax_konteyner_name</title>
+    <objective>
+      <text>shax_konteyner_name_1</text>
+      <icon>ui_iconsTotal_find_case</icon>
+      <infoportion_fail>shaxter_konteyner_proval</infoportion_fail>
+      <infoportion_complete>arhara_shaxter_done</infoportion_complete>
+      <article>tex_shax_konteyner</article>
+    </objective>
+    <objective>
+      <text>shax_konteyner_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.arhara_shaxter_have</function_complete>
+      <infoportion_set_complete>arhara_shaxter_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>shax_konteyner_name_2</text>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>arhara_shaxter_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для получения снайперки у Адреналина>-->
+  <game_task id="atp_propusk">
+    <title>atp_propusk_name</title>
+    <objective>
+      <text>atp_propusk_name_1</text>
+      <icon>ui_iconsTotal_find_weapon</icon>
+      <infoportion_fail>minigan_proval</infoportion_fail>
+      <infoportion_complete>atp_propusk_done</infoportion_complete>
+      <article>tex_take_arhara</article>
+    </objective>
+    <objective>
+      <text>atp_propusk_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.atp_propusk_have</function_complete>
+      <infoportion_set_complete>atp_propusk_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>atp_propusk_name_3</text>
+      <map_location_type hint="agro_adrenalin_name">blue_location</map_location_type>
+      <object_story_id>agro_adrenalin</object_story_id>
+      <infoportion_complete>atp_propusk_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Задание Бати>-->
+  <game_task id="baty_zadan">
+    <title>baty_zadan_name</title>
+    <objective>
+      <text>baty_zadan_name_1</text>
+      <icon>ui_iconsTotal_find_video_kasseta</icon>
+      <infoportion_fail>minigan_proval</infoportion_fail>
+      <infoportion_complete>baty_zadanie_done</infoportion_complete>
+      <article>tex_baty_zadan</article>
+    </objective>
+    <objective>
+      <text>baty_zadan_name_2</text>
+      <map_location_type hint="yan_saharov_name">blue_location</map_location_type>
+      <object_story_id>yan_general_ecolog</object_story_id>
+      <infoportion_complete>saxar_after_baty</infoportion_complete>
+    </objective>
+    <objective>
+      <text>baty_zadan_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.baty_zadanie_have</function_complete>
+      <infoportion_set_complete>baty_zadanie_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>baty_zadan_name_4</text>
+      <map_location_type hint="yan_saharov_name">blue_location</map_location_type>
+      <object_story_id>yan_general_ecolog</object_story_id>
+      <infoportion_complete>baty_zadanie_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для маскхалата Воронину>-->
+  <game_task id="arhara_ekza">
+    <title>arhara_ekza_name</title>
+    <objective>
+      <text>arhara_ekza_name_1</text>
+      <icon>ui_iconsTotal_find_outfit</icon>
+      <infoportion_complete>arhara_ekza_done</infoportion_complete>
+      <article>tex_arhara_ekza</article>
+    </objective>
+    <objective>
+      <text>arhara_ekza_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.arhara_ekza_have</function_complete>
+      <infoportion_set_complete>arhara_ekza_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>arhara_ekza_name_3</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>arhara_ekza_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для квеста на тиски у Шурупа>-->
+  <game_task id="atp_shurup_propusk">
+    <title>atp_shurup_propusk_name</title>
+    <objective>
+      <text>atp_shurup_propusk_name_1</text>
+      <icon>ui_iconsTotal_find_clamp</icon>
+      <infoportion_complete>atp_propusk_shurup_done</infoportion_complete>
+      <article>tex_take_shurup</article>
+    </objective>
+    <objective>
+      <text>atp_shurup_propusk_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.atp_propusk_shurup_have</function_complete>
+      <infoportion_set_complete>atp_propusk_shurup_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>atp_shurup_propusk_name_3</text>
+      <map_location_type hint="mil_Svoboda_engineer_name">blue_location</map_location_type>
+      <object_story_id>mil_freedom_member0002</object_story_id>
+      <infoportion_complete>atp_propusk_shurup_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для перехода на новую локу с ЧАЭС2>-->
+  <game_task id="ugrum_plaer">
+    <title>ugrum_plaer_name</title>
+    <objective>
+      <text>ugrum_plaer_name_1</text>
+      <icon>ui_iconsTotal_find_medicine</icon>
+      <infoportion_complete>chaes_perexod_done</infoportion_complete>
+      <infoportion_fail>mil_freedom_stalker8_dead</infoportion_fail>
+      <article>tex_take_chaes_ugrum</article>
+    </objective>
+    <objective>
+      <text>ugrum_plaer_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.chaes_perexod_have</function_complete>
+      <infoportion_set_complete>chaes_perexod_have</infoportion_set_complete>
+      <infoportion_fail>mil_freedom_stalker8_dead</infoportion_fail>
+    </objective>
+    <objective>
+      <text>ugrum_plaer_name_2</text>
+      <map_location_type hint="ugrum_plaer_hint">blue_location</map_location_type>
+      <object_story_id>mil_Svoboda_zoneguard</object_story_id>
+      <infoportion_complete>chaes_perexod_done</infoportion_complete>
+      <infoportion_fail>mil_freedom_stalker8_dead</infoportion_fail>
+    </objective>
+  </game_task>
+  <!--<для квеста на мозг у Лукаша>-->
+  <game_task id="atp_mozg">
+    <title>atp_mozg_name</title>
+    <objective>
+      <text>atp_mozg_name_1</text>
+      <icon>ui_iconsTotal_monster_part</icon>
+      <infoportion_complete>svoboda_lukash_done</infoportion_complete>
+      <article>tex_take_mozg</article>
+    </objective>
+    <objective>
+      <text>atp_mozg_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.anarh_mozg_have</function_complete>
+      <infoportion_set_complete>svoboda_lukash_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>atp_mozg_name_3</text>
+      <map_location_type hint="mil_Svoboda_leader_name">blue_location</map_location_type>
+      <object_story_id>Mil_Lukash</object_story_id>
+      <infoportion_complete>svoboda_lukash_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для квеста на диск у Адреналина>-->
+  <game_task id="adrenalin_disk">
+    <title>adrenalin_disk_name</title>
+    <objective>
+      <text>adrenalin_disk_name_1</text>
+      <icon>ui_iconsTotal_find_disk</icon>
+      <infoportion_complete>arh_disk_done</infoportion_complete>
+      <article>tex_take_disk</article>
+    </objective>
+    <objective>
+      <text>adrenalin_disk_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.arh_disk_have</function_complete>
+      <infoportion_set_complete>arh_disk_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>adrenalin_disk_name_3</text>
+      <map_location_type hint="agro_adrenalin_name">blue_location</map_location_type>
+      <object_story_id>agro_adrenalin</object_story_id>
+      <infoportion_complete>arh_disk_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для квеста на сумку Сахарова>-->
+  <game_task id="sahar_sumka">
+    <title>sahar_sumka_name</title>
+    <objective>
+      <text>sahar_sumka_name_1</text>
+      <icon>ui_iconsTotal_find_medical_bag</icon>
+      <infoportion_complete>sahar_sumka_done</infoportion_complete>
+      <article>tex_take_sumka</article>
+    </objective>
+    <objective>
+      <text>sahar_sumka_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+<!--  <map_location_type hint="sahar_sumka_hint_1">blue_location</map_location_type> -->
+<!--  <object_story_id>aes_soldier_commander</object_story_id> -->
+      <map_location level_name="l12_stancia">270.74,0,-221.06</map_location>
+      <map_location_type hint="sahar_sumka_hint_2">crlc_big</map_location_type>
+      <function_complete>arhara_dialog.sahar_sumka_have</function_complete>
+      <infoportion_set_complete>sahar_sumka_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>sahar_sumka_name_3</text>
+      <map_location_type hint="yan_saharov_name">blue_location</map_location_type>
+      <object_story_id>yan_general_ecolog</object_story_id>
+      <infoportion_complete>sahar_sumka_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для квеста на медальон Дока>-->
+  <game_task id="arhara_doctor">
+    <title>arhara_doctor_name</title>
+    <objective>
+      <text>arhara_doctor_name_1</text>
+      <icon>ui_iconsTotal_find_doctor_medallion</icon>
+      <infoportion_complete>shaxter_fonar_dost_start</infoportion_complete>
+      <article>tex_take_arhara_doctor</article>
+    </objective>
+    <objective>
+      <text>arhara_doctor_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.med_dok_have</function_complete>
+      <infoportion_set_complete>med_dok_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>arhara_doctor_name_3</text>
+      <!--<map_location_type hint="prip_dok_arh_name">blue_location</map_location_type>
+<object_story_id>Doktor</object_story_id>-->
+      <infoportion_complete>shaxter_fonar_dost_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для вороньих яиц повару>-->
+  <game_task id="vorona_povar">
+    <title>vorona_povar_name</title>
+    <objective>
+      <text>vorona_povar_name_1</text>
+      <icon>ui_iconsTotal_find_eggs</icon>
+      <infoportion_complete>arhara_omlet_done</infoportion_complete>
+      <article>tex_vorona_povar_naiti</article>
+    </objective>
+    <objective>
+      <text>vorona_povar_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.arhara_omlet_have</function_complete>
+      <infoportion_set_complete>arhara_omlet_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>vorona_povar_name_3</text>
+      <map_location_type hint="mil_Svoboda_cook_name">blue_location</map_location_type>
+      <object_story_id>Mil_Cook</object_story_id>
+      <infoportion_complete>arhara_omlet_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для пузырьков с лекарством для Акима>-->
+  <game_task id="lekarstvo_bandita_nayti">
+    <title>lekarstvo_bandita_nayti_name</title>
+    <objective>
+      <text>lekarstvo_bandita_nayti_name_1</text>
+      <icon>ui_iconsTotal_find_medicine</icon>
+      <infoportion_complete>arhara_omlet_akim_done</infoportion_complete>
+      <article>tex_lekarstvo_bandita</article>
+    </objective>
+    <objective>
+      <text>lekarstvo_bandita_nayti_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.arhara_omlet_akim_have</function_complete>
+      <infoportion_set_complete>arhara_omlet_akim_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>lekarstvo_bandita_nayti_name_3</text>
+      <map_location_type hint="esc_akim_name">blue_location</map_location_type>
+      <object_story_id>esc_akim</object_story_id>
+      <infoportion_complete>arhara_omlet_akim_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для фонариков Шахтёру>-->
+  <game_task id="shaxter_fonar">
+    <title>shaxter_fonar_name</title>
+    <objective>
+      <text>shaxter_fonar_name_1</text>
+      <icon>ui_iconsTotal_find_flashlights</icon>
+      <infoportion_complete>shaxter_fonar_dost_done</infoportion_complete>
+      <article>tex_shaxter_fonarik</article>
+    </objective>
+    <objective>
+      <text>shaxter_fonar_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.shaxter_fonar_dost_have</function_complete>
+      <infoportion_set_complete>shaxter_fonar_dost_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>shaxter_fonar_name_3</text>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>shaxter_fonar_dost_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для кубика>-->
+  <game_task id="akim_kubik_rubik">
+    <title>akim_kubik_rubik_name</title>
+    <objective>
+      <text>akim_kubik_rubik_name_1</text>
+      <icon>ui_iconsTotal_find_schenok</icon>
+      <infoportion_fail>proval_schenok</infoportion_fail>
+      <infoportion_complete>akim_kubik_nayti_done</infoportion_complete>
+      <article>tex_akim_kubik</article>
+    </objective>
+    <objective>
+      <text>akim_kubik_rubik_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.akim_kubik_have</function_complete>
+      <infoportion_set_complete>akim_kubik_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>akim_kubik_rubik_name_2</text>
+      <map_location_type hint="esc_akim_name">blue_location</map_location_type>
+      <object_story_id>esc_akim</object_story_id>
+      <infoportion_complete>akim_kubik_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<книга Шахтёра>-->
+  <game_task id="shaxter_kniga">
+    <title>shaxter_kniga_name</title>
+    <objective>
+      <text>shaxter_kniga_name_1</text>
+      <icon>ui_iconsTotal_find_book</icon>
+      <infoportion_complete>shax_kniga_naity_done</infoportion_complete>
+      <article>tex_shaxter_kniga</article>
+    </objective>
+    <objective>
+      <text>shaxter_kniga_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.shax_kniga_naity_have</function_complete>
+      <infoportion_set_complete>shax_kniga_naity_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>shaxter_kniga_name_3</text>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>shax_kniga_naity_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<клад Лысого>-->
+  <game_task id="lysyi_klad">
+    <title>lysyi_klad_name</title>
+    <objective>
+      <text>lysyi_klad_name_1</text>
+      <icon>ui_iconsTotal_find_coins</icon>
+      <infoportion_complete>lysyi_klad_nayti_done</infoportion_complete>
+      <article>tex_lysyi_klad</article>
+    </objective>
+    <objective>
+      <text>lysyi_klad_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.lysyi_klad_nayti_have</function_complete>
+      <infoportion_set_complete>lysyi_klad_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>lysyi_klad_name_3</text>
+      <map_location_type hint="bar_lisiy_name">blue_location</map_location_type>
+      <object_story_id>bar_lisiy</object_story_id>
+      <infoportion_complete>lysyi_klad_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Фляжка для Петренко>-->
+  <game_task id="petrenko_flyga">
+    <title>petrenko_flyga_name</title>
+    <objective>
+      <text>petrenko_flyga_name_1</text>
+      <icon>ui_iconsTotal_find_flyga</icon>
+      <infoportion_complete>flyga_naity_done</infoportion_complete>
+      <article>tex_petrenko_flyga</article>
+    </objective>
+    <objective>
+      <text>petrenko_flyga_name_2</text>
+      <infoportion_complete>dolgovyzui_lentyi_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>petrenko_flyga_name_3</text>
+      <map_location_type hint="gar_dolg_blokpost_leader_name">blue_location</map_location_type>
+      <object_story_id>gar_spot_dolg_blokpost</object_story_id>
+      <infoportion_complete>digger_dialog_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>petrenko_flyga_name_4</text>
+      <function_complete>arhara_dialog.flyga_naity_have</function_complete>
+      <infoportion_set_complete>flyga_naity_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>petrenko_flyga_name_5</text>
+      <map_location_type hint="bar_petrenko_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_polkovnik_petrenko</object_story_id>
+      <infoportion_complete>flyga_naity_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Микросхемы для Долговязого>-->
+  <game_task id="dolgovyzui">
+    <title>dolgovyzui_name</title>
+    <objective>
+      <text>dolgovyzui_name_1</text>
+      <icon>ui_iconsTotal_dolgovyzui_lentyi</icon>
+      <infoportion_complete>dolgovyzui_lentyi_done</infoportion_complete>
+      <article>tex_dolgovyzui</article>
+    </objective>
+    <objective>
+      <text>dolgovyzui_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.dolgovyzui_lentyi_have</function_complete>
+      <infoportion_set_complete>dolgovyzui_lentyi_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>dolgovyzui_name_3</text>
+      <map_location_type hint="dolgovazyi_name">blue_location</map_location_type>
+      <object_story_id>dolgovazyi</object_story_id>
+      <infoportion_complete>dolgovyzui_lentyi_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Термосы для Воронина>-->
+  <game_task id="voronin_termos">
+    <title>voronin_termos_name</title>
+    <objective>
+      <text>voronin_termos_name_1</text>
+      <icon>ui_iconsTotal_find_voronin_termos</icon>
+      <infoportion_complete>voronin_termos_naity_done</infoportion_complete>
+      <article>tex_voronin_termos</article>
+    </objective>
+    <objective>
+      <text>voronin_termos_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.voronin_termos_naity_have</function_complete>
+      <infoportion_set_complete>voronin_termos_naity_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>voronin_termos_name_3</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>voronin_termos_naity_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сигареты для Гарика>-->
+  <game_task id="garik_vop">
+    <title>garik_vop_name</title>
+    <objective>
+      <text>garik_vop_name_1</text>
+      <icon>ui_iconsTotal_find_cigarettes</icon>
+      <infoportion_complete>garik_vopros_done</infoportion_complete>
+      <article>tex_garik_vopros</article>
+    </objective>
+    <objective>
+      <text>garik_vop_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.garik_vopros_have</function_complete>
+      <infoportion_set_complete>garik_vopros_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>garik_vop_name_3</text>
+      <map_location_type hint="bar_bar_guard_name">blue_location</map_location_type>
+      <object_story_id>bar_barman_guard</object_story_id>
+      <infoportion_complete>garik_vopros_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Связь для Воронина>-->
+  <game_task id="voronin_stol">
+    <title>voronin_stol_name</title>
+    <objective>
+      <text>voronin_stol_name_1</text>
+      <icon>ui_iconsTotal_find_computer_and_radio</icon>
+      <infoportion_complete>voronin_stol_dostat_done</infoportion_complete>
+      <article>tex_voronin_stol</article>
+    </objective>
+    <objective>
+      <text>voronin_stol_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.voronin_stol_dostat_have</function_complete>
+      <infoportion_set_complete>voronin_stol_dostat_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>voronin_stol_name_3</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>voronin_stol_dostat_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Атака на бар>-->
+  <game_task id="naemn_shturm" show_all_objectives="1">
+    <title>naemn_shturm_name</title>
+    <objective>
+      <text>naemn_shturm_name_1</text>
+      <icon>ui_iconsTotal_defend_lager</icon>
+      <infoportion_complete>gorb_ubit</infoportion_complete>
+      <article>tex_naemn_shturm</article>
+    </objective>
+    <objective>
+      <text>naemn_shturm_name_2</text>
+      <infoportion_complete>nalet_naemnik_dead_all</infoportion_complete>
+    </objective>
+    <objective>
+      <text>naemn_shturm_name_3</text>
+      <infoportion_complete>naemn_shturm_poluch_done</infoportion_complete>
+      <infoportion_fail>nalet_naemnik_failed_kill_gorb</infoportion_fail>
+    </objective>
+    <objective>
+      <text>naemn_shturm_name_4</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>gorb_ubit</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Уничтожить Шныру>-->
+  <game_task id="kalinin_atp">
+    <title>kalinin_atp_name</title>
+    <objective>
+      <text>kalinin_atp_name_1</text>
+      <icon>ui_iconsTotal_kill_stalker</icon>
+      <infoportion_complete>kalinin_zadan_done</infoportion_complete>
+      <article>tex_kalinin_atp</article>
+    </objective>
+    <objective>
+      <text>kalinin_atp_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <map_location_type hint="atp_bandit_shnura_name">blue_location</map_location_type>
+      <object_story_id>atp_bandit_shnura</object_story_id>
+      <infoportion_complete>kalinin_zadan_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kalinin_atp_name_3</text>
+      <map_location_type hint="atp_kalinin_name">blue_location</map_location_type>
+      <object_story_id>atp_kalinin</object_story_id>
+      <infoportion_complete>kalinin_zadan_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Встретить гонца>-->
+  <game_task id="gonets_atp">
+    <title>gonets_atp_name</title>
+    <objective>
+      <text>gonets_atp_name_1</text>
+      <icon>ui_iconsTotal_mil_mad_job</icon>
+      <infoportion_complete>gonets_spasti_done</infoportion_complete>
+      <article>tex_gonets_atp</article>
+    </objective>
+    <objective>
+      <text>gonets_atp_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>gonets_spasti_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>gonets_atp_name_3</text>
+      <map_location_type hint="atp_kalinin_name">blue_location</map_location_type>
+      <object_story_id>atp_kalinin</object_story_id>
+      <infoportion_complete>gonets_spasti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Уничтожить БТР>-->
+  <game_task id="btr_ataka">
+    <title>btr_ataka_name</title>
+    <objective>
+      <text>btr_ataka_name_1</text>
+      <icon>ui_iconsTotal_defend_lager</icon>
+      <infoportion_complete>btr_ataka_done</infoportion_complete>
+      <article>tex_btr_ataka</article>
+    </objective>
+    <objective>
+      <text>btr_ataka_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>btr_ataka_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>btr_ataka_name_3</text>
+      <map_location_type hint="atp_kalinin_name">blue_location</map_location_type>
+      <object_story_id>atp_kalinin</object_story_id>
+      <infoportion_complete>btr_ataka_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<освободить пленного>-->
+  <game_task id="shax_plennik">
+    <title>shax_plennik_name</title>
+    <objective>
+      <text>shax_plennik_name_1</text>
+      <icon>ui_iconsTotal_val_prisoner_help</icon>
+      <infoportion_complete>shax_plennik_nayti_done</infoportion_complete>
+      <article>tex_shax_plennik</article>
+    </objective>
+    <objective>
+      <text>shax_plennik_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>peshera_code_door_unlocked</infoportion_complete>
+    </objective>
+    <objective>
+      <text>shax_plennik_name_3</text>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>shax_plennik_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Мыло для Фимы>-->
+  <game_task id="fima_mulo">
+    <title>fima_mulo_name</title>
+    <objective>
+      <text>fima_mulo_name_1</text>
+      <icon>ui_iconsTotal_find_fima_mulo</icon>
+      <infoportion_complete>fima_mulo_nayti_done</infoportion_complete>
+      <article>tex_fima_mulo</article>
+    </objective>
+    <objective>
+      <text>fima_mulo_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.fima_mulo_nayti_have</function_complete>
+      <infoportion_set_complete>fima_mulo_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>fima_mulo_name_3</text>
+      <map_location_type hint="avu_fima_name">blue_location</map_location_type>
+      <object_story_id>pes_fima_ugol</object_story_id>
+      <infoportion_complete>fima_mulo_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Шкатулка Клыка>-->
+  <game_task id="adr_shkatulka" show_all_objectives="1">
+    <title>adr_shkatulka_name</title>
+    <objective>
+      <text>adr_shkatulka_name_1</text>
+      <icon>ui_iconsTotal_find_shkatulka</icon>
+      <infoportion_complete>adr_shkatulka_dost_done</infoportion_complete>
+      <article>tex_adr_shkatulka</article>
+    </objective>
+    <objective>
+      <text>adr_shkatulka_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>adr_shkatulka_dost_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>adr_shkatulka_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>adr_arhara_seif_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>adr_shkatulka_name_4</text>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>adr_shkatulka_dost_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Ящик для Отшельника>-->
+  <game_task id="otshelnik_yzik">
+    <title>otshelnik_yzik_name</title>
+    <objective>
+      <text>otshelnik_yzik_name_1</text>
+      <icon>ui_iconsTotal_find_box</icon>
+      <infoportion_complete>otshelnik_yzik_nayti_done</infoportion_complete>
+      <article>tex_otshelnik_yzik</article>
+    </objective>
+    <objective>
+      <text>otshelnik_yzik_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.otshelnik_yzik_nayti_have</function_complete>
+      <infoportion_set_complete>otshelnik_yzik_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>otshelnik_yzik_name_3</text>
+      <map_location_type hint="otshelnik_name">blue_location</map_location_type>
+      <object_story_id>otshelnik</object_story_id>
+      <infoportion_complete>otshelnik_yzik_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Лекарства для Гинеколога>-->
+  <game_task id="ginekolog_lekarstvo">
+    <title>ginekolog_lekarstvo_name</title>
+    <objective>
+      <text>ginekolog_lekarstvo_name_1</text>
+      <icon>ui_iconsTotal_find_medicine</icon>
+      <infoportion_complete>ginekolog_lekarstvo_nayti_done</infoportion_complete>
+      <infoportion_fail>medik_proval</infoportion_fail>
+      <article>tex_ginekolog_lekarstvo</article>
+    </objective>
+    <objective>
+      <text>ginekolog_lekarstvo_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.ginekolog_lekarstvo_nayti_have</function_complete>
+      <infoportion_set_complete>ginekolog_lekarstvo_nayti_have</infoportion_set_complete>
+      <infoportion_fail>medik_proval</infoportion_fail>
+      <!--<function_fail>arhara_dialog.ginekolog_lekarstvo_nayti_have</function_fail>-->
+    </objective>
+    <objective>
+      <text>ginekolog_lekarstvo_name_3</text>
+      <map_location_type hint="land_medik_name">blue_location</map_location_type>
+      <object_story_id>land_medik</object_story_id>
+      <infoportion_fail>medik_proval</infoportion_fail>
+      <infoportion_complete>ginekolog_lekarstvo_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Аккумуляторы для Жорика>-->
+  <game_task id="jora_accumul_seif">
+    <title>jora_accumul_seif_name</title>
+    <objective>
+      <text>jora_accumul_seif_name_1</text>
+      <icon>ui_iconsTotal_find_jora_accumul</icon>
+      <infoportion_complete>jora_accumul_done</infoportion_complete>
+      <article>tex_jora_accumul_seif</article>
+    </objective>
+    <objective>
+      <text>jora_accumul_seif_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.jora_accumul_have</function_complete>
+      <infoportion_set_complete>jora_accumul_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>jora_accumul_seif_name_3</text>
+      <map_location_type hint="land_lazaret_stalker3_name">blue_location</map_location_type>
+      <object_story_id>land_lazaret_stalker3</object_story_id>
+      <infoportion_complete>jora_accumul_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Часы Старика>-->
+  <game_task id="starik_zadanie">
+    <title>starik_zadanie_name</title>
+    <objective>
+      <text>starik_zadanie_name_1</text>
+      <icon>ui_iconsTotal_find_starik_chasy</icon>
+      <infoportion_complete>starik_zadanie_vzyt_done</infoportion_complete>
+      <article>tex_starik_zadanie</article>
+    </objective>
+    <objective>
+      <text>starik_zadanie_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.starik_zadanie_vzyt_have</function_complete>
+      <infoportion_set_complete>starik_zadanie_vzyt_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>starik_zadanie_name_2</text>
+      <map_location_type hint="land_lazaret_starik_name">blue_location</map_location_type>
+      <object_story_id>land_lazaret_starik</object_story_id>
+      <infoportion_complete>starik_zadanie_vzyt_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Бритва Пилигрима>-->
+  <game_task id="piligrim_britva">
+    <title>piligrim_britva_name</title>
+    <objective>
+      <text>piligrim_britva_name_1</text>
+      <icon>ui_iconsTotal_find_bag</icon>
+      <infoportion_complete>piligrim_britva_nayti_done</infoportion_complete>
+      <article>tex_piligrim_britva</article>
+    </objective>
+    <objective>
+      <text>piligrim_britva_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.piligrim_britva_nayti_have</function_complete>
+      <infoportion_set_complete>piligrim_britva_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>piligrim_britva_name_2</text>
+      <map_location_type hint="village_piligrim_name">blue_location</map_location_type>
+      <object_story_id>piligrim</object_story_id>
+      <infoportion_complete>piligrim_britva_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Ультрадетектор>-->
+  <game_task id="otsh_pda">
+    <title>otsh_pda_name</title>
+    <objective>
+      <text>otsh_pda_name_1</text>
+      <icon>ui_iconsTotal_find_bag</icon>
+      <infoportion_complete>otsh_pda_nayti_done</infoportion_complete>
+      <article>tex_otsh_pda</article>
+    </objective>
+    <objective>
+      <text>otsh_pda_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.otsh_pda_nayti_have</function_complete>
+      <infoportion_set_complete>otsh_pda_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>otsh_pda_name_2</text>
+      <map_location_type hint="agro_adrenalin_name">blue_location</map_location_type>
+      <object_story_id>agro_adrenalin</object_story_id>
+      <infoportion_complete>otsh_pda_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сборка детектора>-->
+  <game_task id="golo_detektor">
+    <title>golo_detektor_name</title>
+    <objective>
+      <text>golo_detektor_name_1</text>
+      <icon>ui_iconsTotal_find_detector_elite</icon>
+      <infoportion_complete>golo_detektor_nayti_done</infoportion_complete>
+      <article>tex_golo_detektor</article>
+    </objective>
+    <objective>
+      <text>golo_detektor_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.golo_detektor_nayti_have</function_complete>
+      <infoportion_set_complete>golo_detektor_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>golo_detektor_name_3</text>
+      <map_location_type hint="avr_golograma_name">blue_location</map_location_type>
+      <object_story_id>land_lazaret_stalker2</object_story_id>
+      <infoportion_complete>golo_detektor_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сборка перфузора1>-->
+  <game_task id="medik_pribor_1">
+    <title>medik_pribor_1_name</title>
+    <objective>
+      <text>medik_pribor_1_name_1</text>
+      <icon>ui_iconsTotal_find_medik_diskette</icon>
+      <infoportion_complete>medik_pribor_1_nayti_done</infoportion_complete>
+      <article>tex_medik_pribor_1</article>
+    </objective>
+    <objective>
+      <text>medik_pribor_1_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.medik_pribor_1_nayti_have</function_complete>
+      <infoportion_set_complete>medik_pribor_1_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>medik_pribor_1_name_3</text>
+      <map_location_type hint="land_medik_name">blue_location</map_location_type>
+      <object_story_id>land_medik</object_story_id>
+      <infoportion_complete>medik_pribor_1_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сборка перфузора2>-->
+  <game_task id="medik_pribor_99">
+    <title>medik_pribor_99_name</title>
+    <objective>
+      <text>medik_pribor_99_name_1</text>
+      <icon>ui_iconsTotal_find_medik_flasks</icon>
+      <infoportion_complete>akkum_and_mikposx_nayti_start</infoportion_complete>
+      <article>tex_medik_pribor_99</article>
+    </objective>
+    <objective>
+      <text>medik_pribor_99_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.medik_pribor_99_nayti_have</function_complete>
+      <infoportion_set_complete>medik_pribor_99_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>medik_pribor_99_name_1</text>
+      <map_location_type hint="land_medik_name">blue_location</map_location_type>
+      <object_story_id>land_medik</object_story_id>
+      <infoportion_complete>akkum_and_mikposx_nayti_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сборка перфузора3>-->
+  <game_task id="akkum_and_mikposx">
+    <title>akkum_and_mikposx_name</title>
+    <objective>
+      <text>akkum_and_mikposx_name_1</text>
+      <icon>ui_iconsTotal_find_akkum_and_mikposx</icon>
+      <infoportion_complete>akkum_and_mikposx_nayti_done</infoportion_complete>
+      <article>tex_akkum_and_mikposx</article>
+    </objective>
+    <objective>
+      <text>akkum_and_mikposx_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>dell_baza_teleport</infoportion_complete>
+    </objective>
+    <objective>
+      <text>akkum_and_mikposx_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.akkum_and_mikposx_nayti_have</function_complete>
+      <infoportion_set_complete>akkum_and_mikposx_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>akkum_and_mikposx_name_3</text>
+      <map_location_type hint="land_medik_name">blue_location</map_location_type>
+      <object_story_id>land_medik</object_story_id>
+      <infoportion_complete>akkum_and_mikposx_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Химера>-->
+  <game_task id="chimaera_zadan">
+    <title>chimaera_zadan_name</title>
+    <objective>
+      <text>chimaera_zadan_name_1</text>
+      <icon>ui_iconsTotal_kill_sidor</icon>
+      <infoportion_complete>chimaera_zadan_nayti_done</infoportion_complete>
+      <article>tex_chimaera_zadan</article>
+    </objective>
+    <objective>
+      <text>chimaera_zadan_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.chimaera_zadan_nayti_have</function_complete>
+      <infoportion_set_complete>chimaera_zadan_nayti_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>chimaera_zadan_name_2</text>
+      <map_location_type hint="land_sniper_chimaera_name">blue_location</map_location_type>
+      <object_story_id>land_sniper_chimaera</object_story_id>
+      <infoportion_complete>chimaera_zadan_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Голова контролёра>-->
+  <game_task id="land_oxot" show_all_objectives="1">
+    <title>land_oxot_name</title>
+    <objective>
+      <text>land_oxot_name_1</text>
+      <icon>ui_iconsTotal_find_controller_head</icon>
+      <infoportion_complete>land_oxot_nayti_done</infoportion_complete>
+      <article>tex_land_oxot</article>
+    </objective>
+    <objective>
+      <text>land_oxot_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>land_oxot_nayti_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>land_oxot_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.filin_skarb</function_complete>
+      <!--<infoportion_set_complete>land_oxot_nayti_have</infoportion_set_complete>-->
+    </objective>
+    <objective>
+      <text>land_oxot_name_4</text>
+      <map_location_type hint="aver_filin_name">blue_location</map_location_type>
+      <object_story_id>aver_filin</object_story_id>
+      <infoportion_complete>land_oxot_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Финал сборки перфузора>-->
+  <game_task id="ginek_vlip">
+    <title>ginek_vlip_name</title>
+    <objective>
+      <text>ginek_vlip_name_1</text>
+      <icon>ui_iconsTotal_find_medik_flasks</icon>
+      <infoportion_complete>ginek_vlip_done</infoportion_complete>
+      <article>tex_ginek_vlip</article>
+    </objective>
+    <objective>
+      <text>ginek_vlip_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.ginek_vlip_have</function_complete>
+      <infoportion_set_complete>ginek_vlip_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>ginek_vlip_name_3</text>
+      <map_location_type hint="land_medik_name">blue_location</map_location_type>
+      <object_story_id>land_medik</object_story_id>
+      <infoportion_complete>ginek_vlip_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Чёртов переход с АТП для забывчивых>-->
+  <game_task id="vuxod_atp">
+    <title>vuxod_atp_name</title>
+    <objective>
+      <text>vuxod_atp_name_1</text>
+      <icon>ui_iconsTotal_find_artefact</icon>
+      <infoportion_complete>vuxod_atp_done</infoportion_complete>
+      <article>tex_vuxod_atp</article>
+    </objective>
+    <objective>
+      <text>vuxod_atp_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.vuxod_atp_have</function_complete>
+      <infoportion_set_complete>vuxod_atp_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>vuxod_atp_name_3</text>
+      <map_location_type hint="atp_kalinin_name">blue_location</map_location_type>
+      <object_story_id>atp_kalinin</object_story_id>
+      <infoportion_complete>vuxod_atp_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Задание Клыка на Варлаб>-->
+  <game_task id="kluk_vstrecha">
+    <title>kluk_vstrecha_name</title>
+    <objective>
+      <text>kluk_vstrecha_name_1</text>
+      <icon>ui_iconsTotal_reconnoiter_area</icon>
+      <infoportion_complete>lukash_pechatka_nayti_start</infoportion_complete>
+      <article>tex_kluk_vstrecha</article>
+    </objective>
+    <objective>
+      <text>kluk_vstrecha_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>kluk_vstrecha_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kluk_vstrecha_name_3</text>
+      <map_location_type hint="kluk_name">blue_location</map_location_type>
+      <object_story_id>kluk_sklad</object_story_id>
+      <infoportion_complete>kluk_vstrecha_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kluk_vstrecha_name_4</text>
+      <map_location_type hint="mil_Svoboda_leader_name">blue_location</map_location_type>
+      <object_story_id>Mil_Lukash</object_story_id>
+      <infoportion_complete>lukash_pechatka_nayti_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Печатка Лукаша>-->
+  <game_task id="lukash_pechatka">
+    <title>lukash_pechatka_name</title>
+    <objective>
+      <text>lukash_pechatka_name_1</text>
+      <icon>ui_iconsTotal_find_lukash_pechatka</icon>
+      <infoportion_complete>lukash_pechatka_nayti_have</infoportion_complete>
+      <article>tex_lukash_pechatka</article>
+    </objective>
+    <objective>
+      <text>lukash_pechatka_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>lukash_pechatka_nayti_have</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Встреча в Варлабе>-->
+  <game_task id="war_parley">
+    <title>war_parley_name</title>
+    <objective>
+      <text>war_parley_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>pantera_fone_nayti_start</infoportion_complete>
+      <article>war_parley_tex</article>
+    </objective>
+    <objective>
+      <text>war_parley_name_2</text>
+      <map_location_type hint="war_parley_hint">blue_location</map_location_type>
+      <object_story_id>war_ki_pantera</object_story_id>
+      <infoportion_complete>pantera_fone_nayti_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Рейд Свободы>-->
+  <game_task id="vitamin_reyd">
+    <title>vitamin_reyd_name</title>
+    <objective>
+      <text>vitamin_reyd_name_1</text>
+      <icon>ui_iconsTotal_mil_kill_lukash</icon>
+      <infoportion_complete>vitamin_reyd_zadan_done</infoportion_complete>
+      <article>tex_vitamin_reyd</article>
+    </objective>
+    <objective>
+      <text>vitamin_reyd_name_2</text>
+      <!-- порт: было vit_warlab_rest, а рестриктор warlab_restrictor_viamin выдаёт vit_warlab_restr (так же и в диалоге) -->
+      <infoportion_complete>vit_warlab_restr</infoportion_complete>
+    </objective>
+    <objective>
+      <text>vitamin_reyd_name_3</text>
+      <map_location_type hint="military_vitamin_name">blue_location</map_location_type>
+      <object_story_id>war_vitamin</object_story_id>
+      <infoportion_complete>vitamin_reyd_zadan_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Телефон для Пантеры>-->
+  <game_task id="pantera_fone">
+    <title>pantera_fone_name</title>
+    <objective>
+      <text>pantera_fone_name_1</text>
+      <icon>ui_iconsTotal_find_pantera_fone</icon>
+      <infoportion_complete>pantera_fone_nayti_done</infoportion_complete>
+      <infoportion_fail>pantera_fone_nayti_proval</infoportion_fail>
+      <article>tex_pantera_fone</article>
+    </objective>
+    <objective>
+      <text>pantera_fone_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.pantera_fone_nayti_have</function_complete>
+      <infoportion_set_complete>pantera_fone_nayti_have</infoportion_set_complete>
+      <infoportion_fail>pantera_fone_nayti_proval</infoportion_fail>
+    </objective>
+    <objective>
+      <text>pantera_fone_name_3</text>
+      <map_location_type hint="hos_new_panterka_name">blue_location</map_location_type>
+      <object_story_id>war_ki_pantera</object_story_id>
+      <infoportion_fail>pantera_fone_nayti_proval</infoportion_fail>
+      <infoportion_complete>pantera_fone_nayti_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Диск для Пантеры>-->
+  <game_task id="pant_zadan">
+    <title>pant_zadan_name</title>
+    <objective>
+      <text>pant_zadan_name_1</text>
+      <icon>ui_iconsTotal_find_disk</icon>
+      <infoportion_complete>pantera_zadanie2_done</infoportion_complete>
+      <article>tex_pant_zadan</article>
+    </objective>
+    <objective>
+      <text>pant_zadan_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.pantera_zadanie2_have</function_complete>
+      <infoportion_set_complete>pantera_zadanie2_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>pant_zadan_name_2</text>
+      <map_location_type hint="hos_new_panterka_name">blue_location</map_location_type>
+      <object_story_id>war_ki_pantera</object_story_id>
+      <infoportion_complete>pantera_zadanie2_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Чучело для телохранителя Пантеры, мать его...>-->
+  <game_task id="body_pantera">
+    <title>body_pantera_name</title>
+    <objective>
+      <text>body_pantera_name_1</text>
+      <icon>ui_iconsTotal_find_schenok</icon>
+      <infoportion_complete>body_pantera_talk_done</infoportion_complete>
+      <article>tex_body_pantera</article>
+    </objective>
+    <objective>
+      <text>body_pantera_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.body_pantera_talk_have</function_complete>
+      <infoportion_set_complete>body_pantera_talk_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>body_pantera_name_3</text>
+      <map_location_type hint="war_dembel_name">blue_location</map_location_type>
+      <object_story_id>war_ki_dembel</object_story_id>
+      <infoportion_complete>body_pantera_talk_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Броник для Пантеры>-->
+  <game_task id="p_z_tri">
+    <title>p_z_tri_name</title>
+    <objective>
+      <text>p_z_tri_name_1</text>
+      <icon>ui_iconsTotal_find_outfit</icon>
+      <infoportion_complete>pantera_zadanie3_done</infoportion_complete>
+      <article>tex_p_z_tri</article>
+    </objective>
+    <objective>
+      <text>p_z_tri_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.pantera_zadanie3_have</function_complete>
+      <infoportion_set_complete>pantera_zadanie3_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>p_z_tri_name_3</text>
+      <map_location_type hint="hos_new_panterka_name">blue_location</map_location_type>
+      <object_story_id>war_ki_pantera</object_story_id>
+      <infoportion_complete>pantera_zadanie3_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Клёнов на Голограмму>-->
+  <game_task id="klenov_gol">
+    <title>klenov_gol_name</title>
+    <objective>
+      <text>klenov_gol_name_1</text>
+      <icon>ui_iconsTotal_hologramma</icon>
+      <infoportion_complete>klenov_gol_nayti_done</infoportion_complete>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+      <article>tex_klenov_gol</article>
+    </objective>
+    <objective>
+      <text>klenov_gol_name_2</text>
+      <object_story_id>avr_golograma</object_story_id>
+      <map_location_type hint="avr_golograma_name">blue_location</map_location_type>
+      <infoportion_complete>gologr_tehnik_start</infoportion_complete>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+    </objective>
+    <objective>
+      <text>klenov_gol_name_3</text>
+      <map_location_type hint="avr_golograma_name">blue_location</map_location_type>
+      <infoportion_complete>gologr_tehnik_done</infoportion_complete>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+    </objective>
+    <objective>
+      <text>klenov_gol_name_1</text>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+      <infoportion_complete>klenov_gol_nayti_have</infoportion_complete>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+    </objective>
+    <objective>
+      <text>klenov_gol_name_4</text>
+      <map_location_type hint="war_klenov_name">blue_location</map_location_type>
+      <object_story_id>war_klenov</object_story_id>
+      <infoportion_complete>klenov_gol_nayti_done</infoportion_complete>
+      <infoportion_fail>gologr_trup</infoportion_fail>
+    </objective>
+  </game_task>
+  <!--<Клёнов на арты>-->
+  <game_task id="klenov_vse">
+    <title>klenov_vse_name</title>
+    <objective>
+      <text>klenov_vse_name_1</text>
+      <icon>ui_iconsTotal_find_artefacts</icon>
+      <infoportion_complete>klenov_vse_ok_done</infoportion_complete>
+      <article>tex_klenov_vse</article>
+    </objective>
+    <objective>
+      <text>klenov_vse_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.klenov_vse_ok_have</function_complete>
+      <infoportion_set_complete>klenov_vse_ok_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>klenov_vse_name_3</text>
+      <map_location_type hint="war_klenov_name">blue_location</map_location_type>
+      <object_story_id>war_klenov</object_story_id>
+      <infoportion_complete>klenov_vse_ok_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Кидалово>-->
+  <game_task id="esc_razvod">
+    <title>esc_razvod_name</title>
+    <objective>
+      <text>esc_razvod_name_1</text>
+      <icon>ui_iconsTotal_deficit</icon>
+      <infoportion_complete>escape_razvod_sey_done</infoportion_complete>
+      <infoportion_fail>kidala_trup</infoportion_fail>
+      <article>tex_esc_razvod</article>
+    </objective>
+    <objective>
+      <text>esc_razvod_name_2</text>
+      <map_location_type hint="esc_kidalo_base_name">blue_location</map_location_type>
+      <object_story_id>esc_kidalo</object_story_id>
+      <infoportion_complete>escape_razvod_sey_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Кидалово2>-->
+  <game_task id="za_bablom">
+    <title>za_bablom_name</title>
+    <objective>
+      <text>za_bablom_name_1</text>
+      <icon>ui_iconsTotal_deficit</icon>
+      <infoportion_complete>za_bablom_ksidoru_done</infoportion_complete>
+      <infoportion_fail>kidala_trup</infoportion_fail>
+      <article>tex_za_bablom</article>
+    </objective>
+    <objective>
+      <text>za_bablom_name_2</text>
+      <map_location_type hint="escape_trader_name">blue_location</map_location_type>
+      <object_story_id>escape_trader</object_story_id>
+      <infoportion_complete>za_bablom_ksidoru_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Встреча Колмогор>-->
+  <game_task id="kolmogor_say">
+    <title>kolmogor_say_name</title>
+    <objective>
+      <text>kolmogor_say_name_1</text>
+      <icon>ui_iconsTotal_stalker_need_help</icon>
+      <infoportion_complete>kolmogor_say_done</infoportion_complete>
+      <article>tex_kolmogor_say</article>
+    </objective>
+    <objective>
+      <text>kolmogor_say_name_2</text>
+      <map_location_type hint="kolmogor_name">blue_location</map_location_type>
+      <object_story_id>kolmogor</object_story_id>
+      <infoportion_complete>kolmogor_say_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сестра Колмогора>-->
+  <game_task id="sestra_start">
+    <title>sestra_start_name</title>
+    <objective>
+      <text>sestra_start_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>kolmogor_sestra_done</infoportion_complete>
+      <article>tex_sestra_start</article>
+    </objective>
+    <objective>
+      <text>sestra_start_name_2</text>
+      <infoportion_complete>marsh_pantera_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>sestra_start_name_3</text>
+      <infoportion_complete>boloto_provod_vstrecha_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>sestra_start_name_4</text>
+      <map_location_type hint="kolmogor_name">blue_location</map_location_type>
+      <object_story_id>kolmogor</object_story_id>
+      <infoportion_complete>kolmogor_sestra_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Штаб карателей>-->
+  <game_task id="village_shtab">
+    <title>village_shtab_name</title>
+    <objective>
+      <text>village_shtab_name_1</text>
+      <icon>ui_iconsTotal_eliminate_lager</icon>
+      <infoportion_complete>village_shtab_done</infoportion_complete>
+      <article>tex_village_shtab</article>
+    </objective>
+    <objective>
+      <text>village_shtab_name_2</text>
+      <map_location_type hint="kolmogor_name">blue_location</map_location_type>
+      <object_story_id>kolmogor</object_story_id>
+      <infoportion_complete>village_shtab_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Обследование деревни>-->
+  <game_task id="kolm_obsledov">
+    <title>kolm_obsledov_name</title>
+    <objective>
+      <text>kolm_obsledov_name_1</text>
+      <icon>ui_iconsTotal_eliminate_lager</icon>
+      <infoportion_complete>kolmogor_obsledovanie_done</infoportion_complete>
+      <article>tex_kolm_obsledov</article>
+    </objective>
+    <objective>
+      <text>kolm_obsledov_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>kolmogor_obsledovanie_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kolm_obsledov_name_2</text>
+      <map_location_type hint="kolmogor_name">blue_location</map_location_type>
+      <object_story_id>kolmogor</object_story_id>
+      <infoportion_complete>kolmogor_obsledovanie_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Защита деревни>-->
+  <game_task id="derevny_zashita">
+    <title>derevny_zashita_name</title>
+    <objective>
+      <text>derevny_zashita_name_1</text>
+      <icon>ui_iconsTotal_defend_lager</icon>
+      <infoportion_complete>oxrana_pantera_say_start</infoportion_complete>
+      <article>tex_derevny_zashita</article>
+    </objective>
+    <objective>
+      <text>derevny_zashita_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.derevny_zashita_have</function_complete>
+      <infoportion_set_complete>derevny_zashita_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>derevny_zashita_name_3</text>
+      <map_location_type hint="kolmogor_name">blue_location</map_location_type>
+      <object_story_id>kolmogor</object_story_id>
+      <infoportion_complete>derevny_zashita_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>derevny_zashita_name_4</text>
+      <map_location_type hint="village_piligrim_name">blue_location</map_location_type>
+      <object_story_id>piligrim</object_story_id>
+      <infoportion_complete>oxrana_pantera_say_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Пси-антенна для Клёнова>-->
+  <game_task id="klenov_antena">
+    <title>klenov_antena_name</title>
+    <objective>
+      <text>klenov_antena_name_1</text>
+      <icon>ui_iconsTotal_find_klenov_antena</icon>
+      <infoportion_complete>klenov_antena_done</infoportion_complete>
+      <article>tex_klenov_antena</article>
+    </objective>
+    <objective>
+      <text>klenov_antena_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.klenov_antena_have</function_complete>
+      <infoportion_set_complete>klenov_antena_have</infoportion_set_complete>
+      <map_location level_name="l01_escape">109.698, 4.617, 459.677</map_location>
+      <map_location_type hint="x_ray_antenna_hint">crlc_big</map_location_type>
+    </objective>
+    <objective>
+      <text>klenov_antena_name_3</text>
+      <map_location_type hint="war_klenov_name">blue_location</map_location_type>
+      <object_story_id>war_klenov</object_story_id>
+      <infoportion_complete>klenov_antena_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<эмбрионы для болотного проводника>-->
+  <game_task id="boloto_provod">
+    <title>boloto_provod_name</title>
+    <objective>
+      <text>boloto_provod_name_1</text>
+      <icon>ui_iconsTotal_boloto_provod</icon>
+      <infoportion_fail>boloto_zadan_proval</infoportion_fail>
+      <infoportion_complete>boloto_provod_vstrecha_done</infoportion_complete>
+      <article>tex_boloto_provod</article>
+    </objective>
+    <objective>
+      <text>boloto_provod_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.boloto_provod_vstrecha_have</function_complete>
+      <infoportion_set_complete>boloto_provod_vstrecha_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>boloto_provod_name_3</text>
+      <map_location_type hint="boloto_provodnik_name">blue_location</map_location_type>
+      <object_story_id>boloto_provodnik</object_story_id>
+      <infoportion_complete>boloto_provod_vstrecha_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<сбить вертолёт>-->
+  <game_task id="zemlyk_zadanie1">
+    <title>zemlyk_zadanie1_name</title>
+    <objective>
+      <text>zemlyk_zadanie1_name_1</text>
+      <icon>ui_iconsTotal_kill_helicopter</icon>
+      <function_fail>arhara_dialog.zemlyk_zadanie1_fail</function_fail>
+      <infoportion_complete>frits_prohodi</infoportion_complete>
+      <article>tex_zemlyk_zadanie1</article>
+    </objective>
+    <objective>
+      <text>zemlyk_zadanie1_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>zemlyk_zadanie1_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>zemlyk_zadanie1_name_2</text>
+      <map_location_type hint="zemlyk_name">blue_location</map_location_type>
+      <object_story_id>zemlyk</object_story_id>
+      <infoportion_complete>frits_prohodi</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<найти Боцмана>-->
+  <game_task id="black_dok_gener">
+    <title>black_dok_gener_name</title>
+    <objective>
+      <text>black_dok_gener_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>black_dok_gener_say_done</infoportion_complete>
+      <article>tex_black_dok_gener</article>
+    </objective>
+    <objective>
+      <text>black_dok_gener_name_2</text>
+      <infoportion_complete>black_dok_gener_say_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<доставить Боцмана>-->
+  <game_task id="udav_poshli">
+    <title>udav_poshli_name</title>
+    <objective>
+      <text>udav_poshli_name_1</text>
+      <icon>ui_iconsTotal_razvedka</icon>
+      <infoportion_complete>udav_vstrecha_poshli_done</infoportion_complete>
+      <infoportion_fail>qwest_marsh_udav_proval</infoportion_fail>
+      <article>tex_udav_poshli</article>
+    </objective>
+    <objective>
+      <text>udav_poshli_name_2</text>
+      <map_location_type hint="yan_ghost_name">blue_location</map_location_type>
+      <object_story_id>generators_prizrak</object_story_id>
+      <infoportion_complete>udav_vstrecha_poshli_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<джойстик Андерсена>-->
+  <game_task id="ander_joystik">
+    <title>ander_joystik_name</title>
+    <objective>
+      <text>ander_joystik_name_1</text>
+      <icon>ui_iconsTotal_find_ander_joystik</icon>
+      <infoportion_complete>ander_joystik_say_done</infoportion_complete>
+      <article>tex_ander_joystik</article>
+    </objective>
+    <objective>
+      <text>ander_joystik_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.ander_joystik_say_have</function_complete>
+      <infoportion_set_complete>ander_joystik_say_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>ander_joystik_name_2</text>
+      <map_location_type hint="gen_andersen_name">blue_location</map_location_type>
+      <object_story_id>gen_andersen</object_story_id>
+      <infoportion_complete>ander_joystik_say_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Боцман на работе>-->
+  <game_task id="udav_pabota">
+    <title>udav_pabota_name</title>
+    <objective>
+      <text>udav_pabota_name_1</text>
+      <icon>ui_iconsTotal_bar_radar_deactivate</icon>
+      <infoportion_complete>prizrak_shturm_say_start</infoportion_complete>
+      <article>tex_udav_pabota</article>
+    </objective>
+    <objective>
+      <text>udav_pabota_name_2</text>
+      <map_location_type hint="marsh_bozman_name">blue_location</map_location_type>
+      <object_story_id>generators_udav</object_story_id>
+      <infoportion_complete>udav_pabota_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>udav_pabota_name_3</text>
+      <map_location_type hint="marsh_bozman_name">blue_location</map_location_type>
+      <object_story_id>generators_udav</object_story_id>
+      <infoportion_complete>udav_pabota_ok_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>udav_pabota_name_4</text>
+      <map_location_type hint="yan_ghost_name">blue_location</map_location_type>
+      <object_story_id>generators_prizrak</object_story_id>
+      <infoportion_complete>prizrak_shturm_say_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Штурм базы>-->
+  <game_task id="priz_shturm">
+    <title>priz_shturm_name</title>
+    <objective>
+      <text>priz_shturm_name_1</text>
+      <icon>ui_iconsTotal_eliminate_lager</icon>
+      <infoportion_fail>qwest_priz_shturm_proval</infoportion_fail>
+      <infoportion_complete>priz_shturm_say1_done</infoportion_complete>
+      <article>tex_priz_shturm</article>
+    </objective>
+    <objective>
+      <text>priz_shturm_name_1</text>
+      <infoportion_complete>priz_shturm_say1_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<досье Звездочёта>-->
+  <game_task id="black_vstrecha">
+    <title>black_vstrecha_name</title>
+    <objective>
+      <text>black_vstrecha_name_1</text>
+      <icon>ui_iconsTotal_agroprom_get_military_documents</icon>
+      <infoportion_complete>idu_na_nz</infoportion_complete>
+      <article>tex_black_vstrecha</article>
+    </objective>
+    <objective>
+      <text>black_vstrecha_name_2</text>
+      <infoportion_complete>idu_na_nz</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<секретка на НЗ>-->
+  <game_task id="peshera_nz">
+    <title>peshera_nz_name</title>
+    <objective>
+      <text>peshera_nz_name_1</text>
+      <icon>ui_iconsTotal_reconnoiter_area</icon>
+      <infoportion_complete>peshera_nz_poisk_ok</infoportion_complete>
+      <article>tex_peshera_nz</article>
+    </objective>
+    <objective>
+      <text>peshera_nz_name_1</text>
+      <infoportion_complete>peshera_nz_poisk_ok</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<арты у Клёнова>-->
+  <game_task id="kl_na_walk">
+    <title>kl_na_walk_name</title>
+    <objective>
+      <text>kl_na_walk_name_1</text>
+      <icon>ui_iconsTotal_artefacts</icon>
+      <infoportion_complete>polt_art_done</infoportion_complete>
+      <article>tex_kl_na_walk</article>
+    </objective>
+    <objective>
+      <text>kl_na_walk_name_2</text>
+      <infoportion_complete>polt_art_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<кукла для Мухи>-->
+  <game_task id="muha_kukl">
+    <title>muha_kukl_name</title>
+    <objective>
+      <text>muha_kukl_name_1</text>
+      <icon>ui_iconsTotal_find_muha_kukla</icon>
+      <infoportion_complete>muha_kukla_done</infoportion_complete>
+      <article>tex_muha_kukl</article>
+    </objective>
+    <objective>
+      <text>muha_kukl_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.muha_kukla_have</function_complete>
+      <infoportion_set_complete>muha_kukla_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>muha_kukl_name_3</text>
+      <map_location_type hint="muha_hosp_live_name">blue_location</map_location_type>
+      <object_story_id>9989</object_story_id>
+      <infoportion_complete>muha_kukla_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<самописец для Воронина>-->
+  <game_task id="voronin_samopisez">
+    <title>voronin_samopisez_name</title>
+    <objective>
+      <text>voronin_samopisez_name_1</text>
+      <icon>ui_iconsTotal_find_samopisez</icon>
+      <infoportion_complete>voronin_samopisez_done</infoportion_complete>
+      <article>tex_voronin_samopisez</article>
+    </objective>
+    <objective>
+      <text>voronin_samopisez_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.voronin_samopisez_have</function_complete>
+      <infoportion_set_complete>voronin_samopisez_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>voronin_samopisez_name_3</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>voronin_samopisez_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Исследовать третий вертолёт>-->
+  <game_task id="truba_naverh">
+    <title>truba_naverh_name</title>
+    <objective>
+      <text>truba_naverh_name_1</text>
+      <icon>ui_iconsTotal_truba_naverh</icon>
+      <function_complete>arhara_dialog.waterflower_est</function_complete>
+      <article>tex_truba_naverh</article>
+    </objective>
+    <objective>
+      <text>truba_naverh_name_1</text>
+      <function_complete>arhara_dialog.waterflower_est</function_complete>
+    </objective>
+  </game_task>
+  <!--<включить генератор>-->
+  <game_task id="vkluchit_generator">
+    <title>vkluchit_generator_name</title>
+    <objective>
+      <text>vkluchit_generator_name_1</text>
+      <icon>ui_iconsTotal_vkluchit_generator</icon>
+      <infoportion_complete>vkluchit_generator_done</infoportion_complete>
+      <article>tex_vkluchit_generator</article>
+    </objective>
+    <objective>
+      <text>vkluchit_generator_name_1</text>
+      <infoportion_complete>vkluchit_generator_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<откл генераторы помех>-->
+  <game_task id="solv_say">
+    <title>solv_say_name</title>
+    <objective>
+      <text>solv_say_name_1</text>
+      <icon>ui_iconsTotal_disable_jammers</icon>
+      <infoportion_complete>solvador_say_done</infoportion_complete>
+      <article>tex_solv_say</article>
+    </objective>
+    <objective>
+      <text>solv_say_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.solvador_say_have</function_complete>
+      <infoportion_set_complete>solvador_say_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>solv_say_name_3</text>
+      <map_location_type hint="gen_andersen_name">blue_location</map_location_type>
+      <object_story_id>gen_andersen</object_story_id>
+      <infoportion_complete>solvador_say_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<позиция на ЧАЭС2>-->
+  <game_task id="kluk_ch2">
+    <title>kluk_ch2_name</title>
+    <objective>
+      <text>kluk_ch2_name_1</text>
+      <icon>ui_iconsTotal_rad_get_to_aes</icon>
+      <infoportion_complete>kluk_chaes2_bazar_done</infoportion_complete>
+      <article>tex_kluk_ch2</article>
+    </objective>
+    <objective>
+      <text>kluk_ch2_name_2</text>
+      <infoportion_complete>kluk_chaes2_bazar_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<гибель Клыка>-->
+  <game_task id="neud_pomozch">
+    <title>neud_pomozch_name</title>
+    <objective>
+      <text>neud_pomozch_name_1</text>
+      <icon>ui_iconsTotal_rad_get_to_aes</icon>
+      <infoportion_fail>pomozch_proval</infoportion_fail>
+      <article>tex_neud_pomozch</article>
+    </objective>
+    <objective>
+      <text>neud_pomozch_name_2</text>
+      <infoportion_fail>pomozch_proval</infoportion_fail>
+    </objective>
+  </game_task>
+  <!--<Встреча с Молнией>-->
+  <game_task id="podval_sarkofag">
+    <title>podval_sarkofag_name</title>
+    <objective>
+      <text>podval_sarkofag_name_1</text>
+      <icon>ui_iconsTotal_molniya</icon>
+      <infoportion_complete>podval_sarkofag_done</infoportion_complete>
+      <article>tex_podval_sarkofag</article>
+    </objective>
+    <objective>
+      <text>podval_sarkofag_name_2</text>
+      <infoportion_complete>podval_sarkofag_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Встреча с Молнией #2>-->
+  <game_task id="molniya_meet">
+    <title>molniya_meet_name</title>
+    <objective>
+      <text>molniya_meet_name_1</text>
+      <icon>ui_iconsTotal_molniya</icon>
+      <infoportion_complete>molniy_after_chernomor_start</infoportion_complete>
+      <article>tex_to_molniya_meet</article>
+    </objective>
+  </game_task>
+  <!--<Найти странника в Лиманске>-->
+  <game_task id="podval_lima">
+    <title>podval_lima_name</title>
+    <objective>
+      <text>podval_lima_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>podval_lima_done</infoportion_complete>
+      <article>tex_podval_lima</article>
+    </objective>
+    <objective>
+      <text>podval_lima_name_1</text>
+      <infoportion_complete>podval_lima_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Сделать фотку>-->
+  <game_task id="odnonog_foto">
+    <title>odnonog_foto_name</title>
+    <objective>
+      <text>odnonog_foto_name_1</text>
+      <icon>ui_iconsTotal_sar_monolith</icon>
+      <infoportion_fail>odnonogiy_proval</infoportion_fail>
+      <infoportion_complete>odnonogiy_foto_done</infoportion_complete>
+      <article>tex_odnonog_foto</article>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_2</text>
+      <infoportion_complete>odnonogiy_first_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_3</text>
+      <function_complete>arhara_dialog.odnonogiy_foto_have</function_complete>
+      <infoportion_set_complete>odnonogiy_foto_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_4</text>
+      <map_location_type hint="village_piligrim_name">blue_location</map_location_type>
+      <object_story_id>village_piligrim</object_story_id>
+      <infoportion_complete>pili_foto_poddelka_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_5</text>
+      <map_location_type hint="village_piligrim_name">blue_location</map_location_type>
+      <object_story_id>village_piligrim</object_story_id>
+      <infoportion_complete>pili_poddelka_est</infoportion_complete>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_6</text>
+      <map_location_type hint="village_piligrim_name">blue_location</map_location_type>
+      <object_story_id>village_piligrim</object_story_id>
+      <infoportion_complete>pili_psevdofoto_ok_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>odnonog_foto_name_7</text>
+      <map_location_type hint="aver_odnonogiy_name">blue_location</map_location_type>
+      <object_story_id>odnonogiy_stalk</object_story_id>
+      <infoportion_complete>odnonogiy_foto_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Занять позицию в бункере и открыть дверь>-->
+  <game_task id="mesto_v_bunkere">
+    <title>mesto_v_bunkere_name</title>
+    <objective>
+      <text>mesto_v_bunkere_name_1</text>
+      <icon>ui_iconsTotal_dar_codedoor_2</icon>
+      <infoportion_fail>mesto_v_bunkere_proval</infoportion_fail>
+      <infoportion_complete>mesto_v_bunkere_done</infoportion_complete>
+      <article>tex_mesto_v_bunkere</article>
+    </objective>
+    <objective>
+      <text>mesto_v_bunkere_name_1</text>
+      <infoportion_complete>mesto_v_bunkere_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Спасти радиста>-->
+  <game_task id="radist_zhiv">
+    <title>radist_zhiv_name</title>
+    <objective>
+      <text>radist_zhiv_name_1</text>
+      <icon>ui_iconsTotal_radist</icon>
+      <infoportion_fail>radist_trupak</infoportion_fail>
+      <infoportion_complete>nayti_taynik_radista_done</infoportion_complete>
+      <article>tex_radist_zhiv</article>
+    </objective>
+    <objective>
+      <text>radist_zhiv_name_1</text>
+      <infoportion_complete>nayti_taynik_radista_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<тайник радиста>-->
+  <game_task id="taynik_radista">
+    <title>taynik_radista_name</title>
+    <objective>
+      <text>taynik_radista_name_1</text>
+      <icon>ui_iconsTotal_radist</icon>
+      <infoportion_complete>nayti_taynik_radista_done</infoportion_complete>
+      <article>tex_taynik_radista</article>
+    </objective>
+    <objective>
+      <text>taynik_radista_name_2</text>
+      <infoportion_complete>nayti_taynik_radista_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<открыть сейф>-->
+  <game_task id="otkrut_seif_sadik">
+    <title>otkrut_seif_sadik_name</title>
+    <objective>
+      <text>otkrut_seif_sadik_name_1</text>
+      <icon>ui_iconsTotal_radist</icon>
+      <infoportion_fail>radist_pogib</infoportion_fail>
+      <infoportion_complete>seif_sadik_done</infoportion_complete>
+      <article>tex_otkrut_seif_sadik</article>
+    </objective>
+    <objective>
+      <text>otkrut_seif_sadik_name_1</text>
+      <infoportion_complete>seif_sadik_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<уничтожить снайпера>-->
+  <game_task id="lesnik_say">
+    <title>lesnik_say_name</title>
+    <objective>
+      <text>lesnik_say_name_1</text>
+      <icon>ui_iconsTotal_kill_stalker</icon>
+      <infoportion_fail>forest_last_snip_proval</infoportion_fail>
+      <infoportion_complete>lesnik_say_snip_done</infoportion_complete>
+      <article>tex_lesnik_say</article>
+    </objective>
+    <objective>
+      <text>lesnik_say_name_2</text>
+      <infoportion_complete>lesnik_say_snip_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<фотки для Клёнова>-->
+  <game_task id="izomorf_dial">
+    <title>izomorf_dial_name</title>
+    <objective>
+      <text>izomorf_dial_name_1</text>
+      <icon>ui_iconsTotal_photograph</icon>
+      <infoportion_complete>izomorf_dialog_done</infoportion_complete>
+      <article>tex_izomorf_dial</article>
+    </objective>
+    <objective>
+      <text>izomorf_dial_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>izomorf_dialog_have</infoportion_complete>
+    </objective>
+    <objective>
+      <text>izomorf_dial_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>yan_chernomor_kamp</infoportion_complete>
+    </objective>
+    <objective>
+      <text>izomorf_dial_name_4</text>
+      <map_location_type hint="war_klenov_name">blue_location</map_location_type>
+      <object_story_id>war_klenov</object_story_id>
+      <infoportion_complete>izomorf_dialog_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Кузя на трансмутатор>-->
+  <game_task id="kuzy_artmodifik">
+    <title>kuzy_artmodifik_name</title>
+    <objective>
+      <text>kuzy_artmodifik_name_1</text>
+      <icon>ui_iconsTotal_esc_blockpost_case_to_trader</icon>
+      <infoportion_fail>zadanie_kuzy_proval</infoportion_fail>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+      <article>tex_kuzy_artmodifik</article>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.kuzy_artmodifikator_have</function_complete>
+      <infoportion_set_complete>kuzy_artmodifikator_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_name_3</text>
+      <map_location_type hint="esc_kuznetsov_name">blue_location</map_location_type>
+      <object_story_id>esc_kuznetsov</object_story_id>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Кузя на трансмутатор (доп. задание если заберём сумку с шумом)>-->
+  <game_task id="kuzy_artmodifik_option2">
+    <title>kuzy_artmodifik_option2_name</title>
+    <objective>
+      <text>kuzy_artmodifik_option2_name_1</text>
+      <icon>ui_iconsTotal_find_vodka</icon>
+      <infoportion_fail>zadanie_kuzy_proval</infoportion_fail>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+      <article>tex_kuzy_artmodifik_option2</article>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_option2_name_1</text>
+      <function_complete>arhara_dialog.pollitra_dvadtsatpyat</function_complete>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_option2_name_2</text>
+      <map_location_type hint="esc_kuznetsov_name">blue_location</map_location_type>
+      <object_story_id>esc_kuznetsov</object_story_id>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Кузя на трансмутатор (доп. задание если не забёрм сумку)>-->
+  <game_task id="kuzy_artmodifik_option3">
+    <title>kuzy_artmodifik_option3_name</title>
+    <objective>
+      <text>kuzy_artmodifik_option3_name_1</text>
+      <icon>ui_iconsTotal_find_vodka</icon>
+      <infoportion_fail>zadanie_kuzy_proval</infoportion_fail>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+      <article>tex_kuzy_artmodifik_option3</article>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_option3_name_1</text>
+      <function_complete>arhara_dialog.pollitra_sorok</function_complete>
+    </objective>
+    <objective>
+      <text>kuzy_artmodifik_option3_name_2</text>
+      <map_location_type hint="esc_kuznetsov_name">blue_location</map_location_type>
+      <object_story_id>esc_kuznetsov</object_story_id>
+      <infoportion_complete>kuzy_artmodifikator_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<помощь Черномору>-->
+  <game_task id="dovesti_muzhika">
+    <title>dovesti_muzhika_name</title>
+    <objective>
+      <text>dovesti_muzhika_name_1</text>
+      <icon>ui_iconsTotal_dovesti_chernomor</icon>
+      <infoportion_fail>yan_chernomor_umer</infoportion_fail>
+      <infoportion_complete>yan_chernomor_good</infoportion_complete>
+      <article>tex_dovesti_muzhika</article>
+    </objective>
+    <objective>
+      <text>dovesti_muzhika_name_2</text>
+      <infoportion_complete>yan_chernomor_good</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<плоти на свалке>-->
+  <game_task id="plot_dialog">
+    <title>plot_dialog_name</title>
+    <objective>
+      <text>plot_dialog_name_1</text>
+      <icon>ui_iconsTotal_flesh</icon>
+      <infoportion_complete>plot_dialog_say_done</infoportion_complete>
+      <article>tex_plot_dialog</article>
+    </objective>
+    <objective>
+      <text>plot_dialog_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.plot_dialog_say_have</function_complete>
+      <infoportion_set_complete>plot_dialog_say_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>plot_dialog_name_3</text>
+      <map_location_type hint="svalka_plot_stalk_name">blue_location</map_location_type>
+      <object_story_id>svalka_plot_stalk</object_story_id>
+      <infoportion_complete>plot_dialog_say_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<убийца на кордоне>-->
+  <game_task id="f_after_deaf">
+    <title>f_after_deaf_name</title>
+    <objective>
+      <text>f_after_deaf_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>father_after_deaf_done</infoportion_complete>
+      <article>tex_f_after_deaf</article>
+    </objective>
+    <objective>
+      <text>f_after_deaf_name_2</text>
+      <infoportion_complete>father_after_deaf_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<квест на Кислого>-->
+  <game_task id="as_ubiysa">
+    <title>as_ubiysa_name</title>
+    <objective>
+      <text>as_ubiysa_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>as_ubiysa_done</infoportion_complete>
+      <article>tex_as_ubiysa</article>
+    </objective>
+    <objective>
+      <text>as_ubiysa_name_1</text>
+      <infoportion_complete>as_ubiysa_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<подслушать диалог>-->
+  <game_task id="kvest_vstrecha">
+    <title>kvest_vstrecha_name</title>
+    <objective>
+      <text>kvest_vstrecha_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_fail>proval_strelki</infoportion_fail>
+      <infoportion_complete>kvest_vstrecha_done</infoportion_complete>
+      <article>tex_kvest_vstrecha</article>
+    </objective>
+    <objective>
+      <text>kvest_vstrecha_name_1</text>
+      <infoportion_complete>kvest_vstrecha_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<на телепорт Сахарова>-->
+  <game_task id="kvest_saxar_telep">
+    <title>kvest_saxar_telep_name</title>
+    <objective>
+      <text>kvest_saxar_telep_name_1</text>
+      <icon>ui_iconsTotal_saxar_telep</icon>
+      <infoportion_complete>kaktus_izo_resept</infoportion_complete>
+      <article>tex_kvest_saxar_telep</article>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_2</text>
+       <map_location level_name="l03_agroprom">-164.699, 4.272, -150.356</map_location>
+       <map_location_type hint="kvest_saxar_telep_hint">crlc_big</map_location_type>
+      <function_complete>arhara_dialog.fotka_zhena_ok</function_complete>
+      <infoportion_set_complete>fotka_zhena_ok_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_3</text>
+      <map_location_type hint="yan_saharov_name">blue_location</map_location_type>
+      <object_story_id>yan_general_ecolog</object_story_id>
+      <infoportion_complete>saxar_zhena_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_4</text>
+      <infoportion_complete>kvest_saxar_teleport_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_5</text>
+      <infoportion_complete>preplastilin_sms</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_6</text>
+      <infoportion_complete>ynt_after_perexod_sms</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_7</text>
+      <map_location_type hint="yantar_chernomor_name">blue_location</map_location_type>
+      <object_story_id>yantar_chernomor</object_story_id>
+      <infoportion_complete>nashel_plastilin_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_8</text>
+      <infoportion_complete>molniya_plastilin_ok_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kvest_saxar_telep_name_9</text>
+      <infoportion_complete>portal_lima_idu</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<портал в Лиманске>-->
+  <game_task id="port_na_mg">
+    <title>port_na_mg_name</title>
+    <objective>
+      <text>port_na_mg_name_1</text>
+      <icon>ui_iconsTotal_find_port_to_mg</icon>
+      <infoportion_complete>portal_na_mg_done</infoportion_complete>
+      <article>tex_port_na_mg</article>
+    </objective>
+    <objective>
+      <text>port_na_mg_name_2</text>
+      <infoportion_complete>portal_na_mg_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<мародёрство в МГ>-->
+  <game_task id="starsh_say">
+    <title>starsh_say_name</title>
+    <objective>
+      <text>starsh_say_name_1</text>
+      <icon>ui_iconsTotal_eliminate_lager</icon>
+      <infoportion_complete>starshoy_say_one_done</infoportion_complete>
+      <article>tex_starsh_say</article>
+    </objective>
+    <objective>
+      <text>starsh_say_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>tema_talk_one_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>starsh_say_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.starshoy_say_one_have</function_complete>
+      <infoportion_set_complete>starshoy_say_one_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>starsh_say_name_3</text>
+      <map_location_type hint="cit_starshoy_name">blue_location</map_location_type>
+      <object_story_id>cit_starshoy</object_story_id>
+      <infoportion_complete>starshoy_say_one_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<встреча с контролёром>-->
+  <game_task id="dci_kontrik">
+    <title>dci_kontrik_name</title>
+    <objective>
+      <text>dci_kontrik_name_1</text>
+      <icon>ui_iconsTotal_norman</icon>
+      <infoportion_complete>dcity_kontrik_done</infoportion_complete>
+      <article>tex_dci_kontrik</article>
+    </objective>
+    <objective>
+      <text>dci_kontrik_name_1</text>
+      <infoportion_complete>dcity_kontrik_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<выбраться из МГ>-->
+  <game_task id="uhod_iz_mg">
+    <title>uhod_iz_mg_name</title>
+    <objective>
+      <text>uhod_iz_mg_name_1</text>
+      <icon>ui_iconsTotal_find_bag</icon>
+      <infoportion_fail>obmorok_umer</infoportion_fail>
+      <infoportion_complete>uhod_iz_mg_finished</infoportion_complete>
+      <article>tex_uhod_iz_mg</article>
+    </objective>
+    <objective>
+      <text>uhod_iz_mg_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <function_complete>arhara_dialog.uhod_iz_mg_have</function_complete>
+    </objective>
+    <objective>
+      <text>uhod_iz_mg_name_2</text>
+      <infoportion_complete>uhod_iz_mg_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>uhod_iz_mg_name_3</text>
+      <infoportion_complete>uhod_iz_mg_finished</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<тайник на Агре>-->
+  <game_task id="agro_tainik_norman">
+    <title>agro_tainik_norman_name</title>
+    <objective>
+      <text>agro_tainik_norman_name_1</text>
+      <icon>ui_iconsTotal_find_bag</icon>
+      <infoportion_complete>agro_tainik_norman_done</infoportion_complete>
+      <article>tex_agro_tainik_norman</article>
+    </objective>
+    <objective>
+      <text>agro_tainik_norman_name_1</text>
+      <infoportion_complete>agro_tainik_norman_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<спасти Доктора>-->
+  <game_task id="spasty_doka">
+    <title>spasty_doka_name</title>
+    <objective>
+      <text>spasty_doka_name_1</text>
+      <icon>ui_iconsNpc_stalker_bol_doctor</icon>
+      <infoportion_complete>spasty_doka_done</infoportion_complete>
+      <article>tex_spasty_doka</article>
+    </objective>
+    <objective>
+      <text>spasty_doka_name_2</text>
+      <infoportion_complete>spasty_doka_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Принудительно отправить ГГ в Госпиталь, чтобы не было нестыковок по диалогам в Варлабе и Генераторах (Петрович)>-->
+  <game_task id="go_hospital_gg">
+    <title>go_hospital_gg_name</title>
+    <objective>
+      <text>go_hospital_gg_name_1</text>
+      <icon>ui_iconsTotal_razvedka</icon>
+      <infoportion_complete>black_doctor_finish_dialog</infoportion_complete>
+      <article>tex_go_hospital_gg</article>
+    </objective>
+  </game_task>
+  <!--<Отправить ГГ в Варлаб к Клёнову (Петрович)>-->
+  <game_task id="na_warlab">
+    <title>na_warlab_name</title>
+    <objective>
+      <text>na_warlab_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>klenov_antena_start</infoportion_complete>
+      <article>tex_na_warlab</article>
+    </objective>
+  </game_task>
+  <!--<Поговорить с Фрименом (Петрович)>-->
+  <game_task id="to_talk_to_freeman">
+    <title>to_talk_to_freeman_name</title>
+    <objective>
+      <text>to_talk_to_freeman_name_1</text>
+      <icon>ui_iconsNpc_green_stalker_7</icon>
+      <infoportion_complete>bland_flash_start</infoportion_complete>
+      <article>tex_to_talk_to_freeman</article>
+    </objective>
+  </game_task>
+  <!--Поговорить с Доцентом (Петрович)-->
+  <game_task id="to_talk_to_docent">
+    <title>to_talk_to_docent_name</title>
+    <objective>
+      <text>to_talk_to_docent_name_1</text>
+      <icon>ui_iconsTotal_docent</icon>
+      <infoportion_complete>bolt_pda_done</infoportion_complete>
+      <article>tex_to_talk_to_docent</article>
+    </objective>
+    <objective>
+      <text>to_talk_to_docent_name_2</text>
+      <infoportion_complete>bolt_pda_otdal</infoportion_complete>
+    </objective>
+    <objective>
+      <text>to_talk_to_docent_name_3</text>
+      <infoportion_complete>bolt_pda_repair</infoportion_complete>
+    </objective>
+    <objective>
+      <text>to_talk_to_docent_name_4</text>
+      <infoportion_complete>bolt_pda_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Принести Доценту артефакт (Петрович)>-->
+  <game_task id="to_bring_an_artifact">
+    <title>to_bring_an_artifact_name</title>
+    <objective>
+      <text>to_bring_an_artifact_name_1</text>
+      <icon>ui_iconsTotal_find_artefact</icon>
+      <infoportion_complete>bolt_pda_done</infoportion_complete>
+      <article>tex_to_bring_an_artifact</article>
+    </objective>
+    <objective>
+      <text>to_bring_an_artifact_name_1</text>
+      <function_complete>spawn_zombi.have_kolobok</function_complete>
+    </objective>
+    <objective>
+      <text>to_bring_an_artifact_name_2</text>
+      <infoportion_complete>bolt_pda_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Найти Лесника в Красном Лесу (Петрович)>-->
+  <game_task id="lesnik_vstrecha">
+    <title>lesnik_vstrecha_name</title>
+    <objective>
+      <text>lesnik_vstrecha_name_1</text>
+      <icon>ui_iconsTotal_lesnik</icon>
+      <infoportion_complete>lesnik_say_snip_start</infoportion_complete>
+      <article>tex_to_lesnik_vstrecha</article>
+    </objective>
+    <objective>
+      <text>lesnik_vstrecha_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>lesnik_say_snip_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Группа Шэдоумэна>-->
+  <game_task id="shadowman_red">
+    <title>shadowman_red_name</title>
+    <objective>
+      <text>shadowman_red_name_1</text>
+      <icon>ui_iconsTotal_shadowman</icon>
+      <infoportion_complete>shadow_razgovor_done</infoportion_complete>
+      <article>tex_shadowman_red</article>
+    </objective>
+    <objective>
+      <text>shadowman_red_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <map_location_type hint="shadowman_name">blue_location</map_location_type>
+      <object_story_id>shadowman</object_story_id>
+      <infoportion_complete>shadow_razgovor_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Проведать Шахтёра насчёт сейфа (Петрович)>-->
+  <game_task id="provedat_shaxtera_seif">
+    <title>provedat_shaxtera_seif_name</title>
+    <objective>
+      <text>provedat_shaxtera_seif_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <map_location_type hint="pes_shahter_name">blue_location</map_location_type>
+      <object_story_id>peshera_shaxter</object_story_id>
+      <infoportion_complete>shax_land_perehod_talk_start</infoportion_complete>
+      <article>tex_provedat_shaxtera_seif</article>
+    </objective>
+  </game_task>
+  <!--<Разведать обстановку на НЗ (Петрович)>-->
+  <game_task id="razvedka_nz">
+    <title>razvedka_nz_name</title>
+    <objective>
+      <text>razvedka_nz_name_1</text>
+      <icon>ui_iconsTotal_razvedka</icon>
+      <infoportion_complete>otshelnik_yzik_nayti_start</infoportion_complete>
+      <article>tex_razvedka_nz</article>
+    </objective>
+    <objective>
+      <text>razvedka_nz_name_2</text>
+      <map_location_type hint="otshelnik_name">blue_location</map_location_type>
+      <object_story_id>otshelnik</object_story_id>
+      <infoportion_complete>otshelnik_yzik_nayti_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Поговорить с Пили в СД после бегства Пантеры (Петрович)>-->
+  <game_task id="to_talk_to_piligrim">
+    <title>to_talk_to_piligrim_name</title>
+    <objective>
+      <text>to_talk_to_piligrim_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>sey_after_pobeg_start</infoportion_complete>
+      <article>tex_to_talk_to_piligrim</article>
+    </objective>
+  </game_task>
+  <!--<Встретиться с Призраком на ЧАЭС-1 (Петрович)>-->
+  <game_task id="to_talk_to_prizrak">
+    <title>to_talk_to_prizrak_name</title>
+    <objective>
+      <text>to_talk_to_prizrak_name_1</text>
+      <icon>ui_iconsTotal_ghost_meet</icon>
+      <infoportion_complete>prizrak_chaes_say_start</infoportion_complete>
+      <article>tex_to_talk_to_prizrak</article>
+    </objective>
+  </game_task>
+  <!--<Встретиться с Обмороком (Петрович)>-->
+  <game_task id="to_talk_to_obmorok">
+    <title>to_talk_to_obmorok_name</title>
+    <objective>
+      <text>to_talk_to_obmorok_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>obmorok_say_one_start</infoportion_complete>
+      <article>tex_to_talk_to_obmorok</article>
+      <map_location level_name="dead_city">-354.051, -4.96554, -15.5075</map_location>
+      <map_location_type hint="obmorok_meeting_place_hint">crlc_big</map_location_type>
+    </objective>
+  </game_task>
+  <!--<Встретиться с Парфюмером (Петрович)>-->
+  <game_task id="to_talk_to_parfumer">
+    <title>to_talk_to_parfumer_name</title>
+    <objective>
+      <text>to_talk_to_parfumer_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>parfumer_say_two_start</infoportion_complete>
+      <article>tex_to_talk_to_parfumer</article>
+    </objective>
+  </game_task>
+  <!--<Обследовать подземку Агро>-->
+  <game_task id="search_to_prizrak">
+    <title>search_to_prizrak_name</title>
+    <objective>
+      <text>search_to_prizrak_name_1</text>
+      <icon>ui_iconsTotal_find_prizrak</icon>
+      <infoportion_complete>yakut_false_done</infoportion_complete>
+      <article>story_search_to_prizrak</article>
+    </objective>
+  </game_task>
+  <!--<уничтожить снайперов>-->
+  <game_task id="sniper_destroy">
+    <title>sniper_destroy_name</title>
+    <objective>
+      <text>sniper_destroy_name_1</text>
+      <icon>ui_iconsTotal_kill_stalker</icon>
+      <infoportion_complete>pulia_dialog1_finish</infoportion_complete>
+      <infoportion_fail>pulia_died</infoportion_fail>
+      <article>text_sniper_destroy</article>
+    </objective>
+    <objective>
+      <text>sniper_destroy_name_2</text>
+      <infoportion_complete>sniper_lager_umer</infoportion_complete>
+    </objective>
+    <objective>
+      <text>sniper_destroy_name_3</text>
+      <infoportion_complete>val_prisoner_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>sniper_destroy_name_4</text>
+      <map_location_type hint="val_pulia_name">blue_location</map_location_type>
+      <object_story_id>val_escort_nap1</object_story_id>
+      <infoportion_complete>pulia_dialog1_finish</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Поговорить с Гавром>-->
+  <game_task id="gavr_talk_dead">
+    <title>gavr_talk_dead_name</title>
+    <objective>
+      <text>gavr_talk_dead_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>bolt_pda_start</infoportion_complete>
+      <article>story_gavr_talk_dead</article>
+    </objective>
+    <objective>
+      <text>gavr_talk_dead_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>info_gavr_dead</infoportion_complete>
+    </objective>
+    <objective>
+      <text>gavr_talk_dead_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>bolt_pda_start</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<В последний путь>-->
+  <game_task id="gavr_dead_way">
+    <title>gavr_dead_way_name</title>
+    <objective>
+      <text>gavr_dead_way_name_1</text>
+      <icon>ui_iconsTotal_kill_gavr</icon>
+      <infoportion_complete>karta_gavr_est</infoportion_complete>
+      <article>story_gavr_dead_way</article>
+    </objective>
+    <objective>
+      <text>gavr_dead_way_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>labx8_gavr_umer</infoportion_complete>
+    </objective>
+    <objective>
+      <text>gavr_dead_way_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>karta_gavr_est</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<для квеста на части кода>-->
+  <game_task id="three_parts_code">
+    <title>three_parts_code_name</title>
+    <objective>
+      <text>three_parts_code_name_1</text>
+      <icon>ui_iconsTotal_find_location</icon>
+      <function_complete>arhara_dialog.three_parts_code_have</function_complete>
+      <article>story_three_parts_code</article>
+    </objective>
+    <objective>
+      <text>three_parts_code_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>spavn_tainiki</infoportion_complete>
+    </objective>
+    <objective>
+      <text>three_parts_code_name_3</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>cod_1</infoportion_complete>
+    </objective>
+    <objective>
+      <text>three_parts_code_name_4</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>cod_2</infoportion_complete>
+    </objective>
+    <objective>
+      <text>three_parts_code_name_5</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>bolt_pda_done</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Поговорить с Доктором>-->
+  <game_task id="doktor_alife_yes">
+    <title>doktor_alife_yes_name</title>
+    <objective>
+      <text>doktor_alife_yes_name_1</text>
+      <icon>ui_iconsTotal_doctor_meet</icon>
+      <infoportion_complete>doktor_book</infoportion_complete>
+      <article>story_doktor_alife_yes</article>
+    </objective>
+    <objective>
+      <text>doktor_alife_yes_name_1</text>
+      <map_location_type hint="prip_dok_arh_name">blue_location</map_location_type>
+      <object_story_id>Doktor</object_story_id>
+      <infoportion_complete>doktor_book</infoportion_complete>
+    </objective>
+  </game_task>
+  <!--<Поговорить с Джокером>-->
+  <game_task id="talk_the_joker">
+    <title>talk_the_joker_name</title>
+    <objective>
+      <text>talk_the_joker_name_1</text>
+      <icon>ui_iconsTotal_find_stalker</icon>
+      <infoportion_complete>kot_find_rabi_scromnyi</infoportion_complete>
+      <article>story_talk_the_joker</article>
+    </objective>
+    <objective>
+      <text>talk_the_joker_name_1</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>kot_find_rabi_djoker_vodka</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_the_joker_name_2</text>
+      <icon height="50" width="50" x="100" y="50">ui\ui_icons_task</icon>
+      <infoportion_complete>kot_find_rabi_scromnyi</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_the_klyk_voronin">
+    <title>talk_the_klyk_voronin_name</title>
+    <objective>
+      <text>talk_the_klyk_voronin_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>voronin_samopisez_start</infoportion_complete>
+      <article>story_talk_the_klyk_voronin</article>
+    </objective>
+    <objective>
+      <text>talk_the_klyk_voronin_name_2</text>
+      <infoportion_complete>kluk_sovet_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_the_klyk_voronin_name_3</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>voronin_samopisez_say</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_the_klyk_voronin_name_4</text>
+      <infoportion_complete>voronin_samopisez_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_the_gg_klyk">
+    <title>talk_the_gg_klyk_name</title>
+    <objective>
+      <text>talk_the_gg_klyk_name_1</text>
+      <icon>ui_iconsTotal_ghost_meet</icon>
+      <infoportion_complete>denis_wound_start</infoportion_complete>
+      <article>story_talk_the_gg_klyk</article>
+    </objective>
+    <objective>
+      <text>talk_the_gg_klyk_name_2</text>
+       <map_location level_name="l05_bar">182.085, -9.699, 64.835</map_location>
+       <map_location_type hint="kluk_name">crlc_big</map_location_type>
+      <infoportion_complete>denis_wound_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_muha_new_task">
+    <title>talk_muha_new_task_name</title>
+    <objective>
+      <text>talk_muha_new_task_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>vkluchit_generator_start</infoportion_complete>
+      <article>talk_muha_new_task_desc</article>
+    </objective>
+    <objective>
+      <text>talk_muha_new_task_name_1</text>
+      <map_location_type hint="muha_hosp_live_name">blue_location</map_location_type>
+      <object_story_id>devchonka</object_story_id>
+      <infoportion_complete>muha_vertuha_letit_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_muha_new_task_name_2</text>
+      <infoportion_complete>muha_pilot_vzlet</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_muha_new_task_name_3</text>
+      <infoportion_complete>vzruv_aver_vert</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_muha_new_task_name_4</text>
+       <map_location level_name="aver">15.222, -9.419, -169.094</map_location>
+       <map_location_type hint="talk_muha_new_task_hint_1">crlc_big</map_location_type>
+      <infoportion_complete>soldier_ranen_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_muha_new_task_name_5</text>
+       <map_location level_name="aver">-378.025, 54.763, 383.213</map_location>
+       <map_location_type hint="talk_muha_new_task_hint_2">crlc_big</map_location_type>
+      <infoportion_complete>vkluchit_generator_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="kluk_simple_movements">
+    <title>kluk_simple_movements_name</title>
+    <objective>
+      <text>kluk_simple_movements_name_1</text>
+      <icon>ui_iconsTotal_kluk_simple_movements</icon>
+      <infoportion_complete>kluk_chaes2_bazar_start</infoportion_complete>
+      <article>story_kluk_simple_movements</article>
+    </objective>
+    <objective>
+      <text>kluk_simple_movements_name_2</text>
+       <map_location level_name="generators">81.492, 24.118, -43.119</map_location>
+       <map_location_type hint="kluk_simple_movements_hint_1">crlc_big</map_location_type>
+      <infoportion_complete>idu_k_generatoru</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kluk_simple_movements_name_3</text>
+       <map_location level_name="generators">-25.071, 34.299, -241.966</map_location>
+       <map_location_type hint="kluk_simple_movements_hint_2">crlc_big</map_location_type>
+      <infoportion_complete>vkluchit_generator_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kluk_simple_movements_name_4</text>
+      <infoportion_complete>gen_pant_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>kluk_simple_movements_name_5</text>
+      <map_location_type hint="kluk_name">blue_location</map_location_type>
+      <object_story_id>kluk_chaes2</object_story_id>
+      <infoportion_complete>kluk_chaes2_bazar_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="proceed_the_hospital">
+    <title>proceed_the_hospital_name</title>
+    <objective>
+      <text>proceed_the_hospital_name_1</text>
+      <icon>ui_iconsNpc_stalker_black_doctor</icon>
+       <infoportion_complete>opustit_oruzie</infoportion_complete>
+      <article>story_proceed_the_hospital</article>
+    </objective>
+    <objective>
+      <text>proceed_the_hospital_name_1</text>
+      <infoportion_complete>opustit_oruzie</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="adventures_continue">
+    <title>adventures_continue_name</title>
+    <objective>
+      <text>adventures_continue_name_1</text>
+      <icon>ui_iconsTotal_adventures_continue</icon>
+      <infoportion_complete>dosent_zhuchok_say_start</infoportion_complete>
+      <article>story_adventures_continue</article>
+    </objective>
+    <objective>
+      <text>adventures_continue_name_1</text>
+      <infoportion_complete>naezd_zhuchok</infoportion_complete>
+    </objective>
+    <objective>
+      <text>adventures_continue_name_2</text>
+      <map_location_type hint="dolgovazyi_name">blue_location</map_location_type>
+      <object_story_id>bar_docent</object_story_id>
+      <infoportion_complete>dosent_zhuchok_say_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="strange_detector">
+    <title>strange_detector_name</title>
+    <objective>
+      <text>strange_detector_name_1</text>
+      <icon>ui_iconsTotal_inspect_lim_house</icon>
+      <infoportion_complete>odnonogiy_foto_start</infoportion_complete>
+      <article>story_strange_detector</article>
+    </objective>
+    <objective>
+      <text>strange_detector_name_1</text>
+       <map_location level_name="limansk">89.451, 7.343, 244.976</map_location>
+       <map_location_type hint="strange_detector_hint">crlc_big</map_location_type>
+      <infoportion_complete>semetskiy_vstrecha_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>strange_detector_name_2</text>
+      <map_location_type hint="yan_ghost_name">blue_location</map_location_type>
+      <object_story_id>gen_prizrak_izomorf</object_story_id>
+      <infoportion_complete>preduprezhdenie_3</infoportion_complete>
+    </objective>
+    <objective>
+      <text>strange_detector_name_3</text>
+      <infoportion_complete>odnonogiy_foto_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="anomalous_funnel">
+    <title>anomalous_funnel_name</title>
+    <objective>
+      <text>anomalous_funnel_name_1</text>
+      <icon>ui_iconsTotal_anomalous_funnel</icon>
+      <infoportion_complete>izomorf_dialog_start</infoportion_complete>
+      <article>story_anomalous_funnel</article>
+    </objective>
+    <objective>
+      <text>anomalous_funnel_name_1</text>
+       <map_location level_name="red_forest">216.333, -8.185, -100.791</map_location>
+       <map_location_type hint="anomalous_funnel_hint">crlc_big</map_location_type>
+      <infoportion_complete>forest_psu_perex</infoportion_complete>
+    </objective>
+    <objective>
+      <text>anomalous_funnel_name_2</text>
+      <map_location_type hint="war_klenov_name">blue_location</map_location_type>
+      <object_story_id>war_klenov</object_story_id>
+      <infoportion_complete>izomorf_dialog_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_otez_pantera_task">
+    <title>talk_otez_pantera_task_name</title>
+    <objective>
+      <text>talk_otez_pantera_task_name_1</text>
+      <icon>ui_iconsTotal_father_esc_dialog</icon>
+      <infoportion_complete>chern_foto_dialog_start</infoportion_complete>
+      <article>story_talk_otez_pantera_task</article>
+    </objective>
+    <objective>
+      <text>talk_otez_pantera_task_name_2</text>
+       <map_location level_name="l01_escape">-204.117, -19.962, -139.008</map_location>
+       <map_location_type hint="talk_otez_pantera_task_hint">crlc_big</map_location_type>
+      <infoportion_complete>father_esc_dialog_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_otez_pantera_task_name_3</text>
+      <infoportion_complete>camp_camp_otez</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_otez_pantera_task_name_4</text>
+      <infoportion_complete>father_after_deaf_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>talk_otez_pantera_task_name_5</text>
+      <map_location_type hint="yantar_chernomor_name">blue_location</map_location_type>
+      <object_story_id>yantar_chernomor</object_story_id>
+      <infoportion_complete>chern_foto_dialog_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="parfumer_finish_zvonka">
+    <title>parfumer_finish_zvonka_name</title>
+    <objective>
+      <text>parfumer_finish_zvonka_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>spasty_doka_start</infoportion_complete>
+      <article>story_parfumer_finish_zvonka</article>
+    </objective>
+    <objective>
+      <text>parfumer_finish_zvonka_name_1</text>
+      <infoportion_complete>spasty_doka_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="thunder_and_lightning">
+    <title>thunder_and_lightning_name</title>
+    <objective>
+      <text>thunder_and_lightning_name_1</text>
+      <icon>ui_iconsTotal_molniya</icon>
+      <infoportion_complete>add_new_dcity_to_zaton</infoportion_complete>
+      <article>story_thunder_and_lightning</article>
+    </objective>
+    <objective>
+      <text>thunder_and_lightning_name_2</text>
+      <map_location_type hint="molniy2_remen_name">blue_location</map_location_type>
+      <object_story_id>dead_city_molniy</object_story_id>
+      <infoportion_complete>spawn_dead_city_molniy</infoportion_complete>
+    </objective>
+    <objective>
+      <text>thunder_and_lightning_name_3</text>
+      <infoportion_complete>spawn_after_molniy</infoportion_complete>
+    </objective>
+    <objective>
+      <text>thunder_and_lightning_name_4</text>
+      <infoportion_complete>tel_dcity_kanaliy</infoportion_complete>
+    </objective>
+    <objective>
+      <text>thunder_and_lightning_name_5</text>
+      <infoportion_complete>parf_shtab_say_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>thunder_and_lightning_name_6</text>
+      <infoportion_complete>add_new_dcity_to_zaton</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="first_contacts">
+    <title>first_contacts_name</title>
+    <objective>
+      <text>first_contacts_name_1</text>
+      <icon>ui_iconsTotal_norman</icon>
+      <infoportion_complete>robinzon_say_one_start</infoportion_complete>
+      <article>story_first_contacts</article>
+    </objective>
+    <objective>
+      <text>first_contacts_name_2</text>
+      <infoportion_complete>zaton_put_gruppu</infoportion_complete>
+    </objective>
+    <objective>
+      <text>first_contacts_name_3</text>
+       <map_location level_name="zaton">-449.627, -3.406, 189.076</map_location>
+       <map_location_type hint="first_contacts_hint">crlc_big</map_location_type>
+      <infoportion_complete>spawn_stalki_zasada</infoportion_complete>
+    </objective>
+    <objective>
+      <text>first_contacts_name_4</text>
+      <infoportion_complete>robinzon_say_one_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="told_acquaintance_obmorok">
+    <title>told_acquaintance_obmorok_name</title>
+    <objective>
+      <text>told_acquaintance_obmorok_name_1</text>
+      <icon>ui_iconsTotal_told_acquaintance_obmorok</icon>
+      <infoportion_complete>bandos_barmen_one_start</infoportion_complete>
+      <article>story_told_acquaintance_obmorok</article>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_2</text>
+      <infoportion_complete>boroda_go3</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_3</text>
+      <infoportion_complete>boroda_say_two_finish</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_4</text>
+      <infoportion_complete>obmor_bandos_one_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_5</text>
+      <infoportion_complete>kit_antena_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_6</text>
+      <infoportion_complete>kit_antena_two_start</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_7</text>
+      <infoportion_complete>obmorok_go_stoyka</infoportion_complete>
+    </objective>
+    <objective>
+      <text>told_acquaintance_obmorok_name_8</text>
+      <infoportion_complete>bandos_barmen_one_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="sms_barza_kluk">
+    <title>sms_barza_kluk_name</title>
+    <objective>
+      <text>sms_barza_kluk_name_1</text>
+      <icon>ui_iconsTotal_barja</icon>
+      <infoportion_complete>vazelin_say_two_start</infoportion_complete>
+      <article>story_sms_barza_kluk</article>
+    </objective>
+    <objective>
+      <text>sms_barza_kluk_name_2</text>
+      <infoportion_complete>vazelin_say_two_done</infoportion_complete>
+    </objective>
+    <objective>
+      <text>sms_barza_kluk_name_3</text>
+      <infoportion_complete>vazelin_say_two_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="chercher_une_femme">
+    <title>chercher_une_femme_name</title>
+    <objective>
+      <text>chercher_une_femme_name_1</text>
+      <icon>ui_iconsTotal_podst</icon>
+      <infoportion_complete>elza_say_one_start</infoportion_complete>
+      <article>story_chercher_une_femme</article>
+    </objective>
+    <objective>
+      <text>chercher_une_femme_name_2</text>
+      <map_location_type hint="yan_elza_name">blue_location</map_location_type>
+      <object_story_id>zaton_elza</object_story_id>
+      <infoportion_complete>elza_door_open</infoportion_complete>
+    </objective>
+    <objective>
+      <text>chercher_une_femme_name_3</text>
+      <infoportion_complete>elza_say_one_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_kvest_proval">
+    <title>talk_kvest_proval_name</title>
+    <objective>
+      <text>talk_kvest_proval_name_1</text>
+      <icon>ui_iconsTotal_pogovorit</icon>
+      <infoportion_complete>bandos_barmen_five_start</infoportion_complete>
+      <article>story_talk_kvest_proval</article>
+    </objective>
+    <objective>
+      <text>talk_kvest_proval_name_2</text>
+      <map_location_type hint="karagez_name">blue_location</map_location_type>
+      <object_story_id>karagez</object_story_id>
+      <infoportion_complete>bandos_barmen_five_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="karagez_proval_artefact">
+    <title>karagez_proval_artefact_name</title>
+    <objective>
+      <text>karagez_proval_artefact_name_1</text>
+      <icon>ui_iconsTotal_find_artefact</icon>
+      <infoportion_complete>bandos_barmen_vor_finish</infoportion_complete>
+      <article>bandbarmen_five</article>
+    </objective>
+    <objective>
+      <text>karagez_proval_artefact_name_2</text>
+      <function_complete>arhara_dialog.have_kolobok_karagez</function_complete>
+      <infoportion_set_complete>bandos_barmen_five_have</infoportion_set_complete>
+    </objective>
+    <objective>
+      <text>karagez_proval_artefact_name_3</text>
+      <map_location_type hint="karagez_name">blue_location</map_location_type>
+      <object_story_id>karagez</object_story_id>
+      <infoportion_complete>bandos_barmen_vor_finish</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_iskra_book">
+    <title>talk_iskra_book_name</title>
+    <objective>
+      <text>talk_iskra_book_name_1</text>
+      <icon>ui_iconsTotal_meet_stalker</icon>
+      <infoportion_complete>iskra_netbuk_one_start</infoportion_complete>
+      <article>story_talk_iskra_book</article>
+    </objective>
+    <objective>
+      <text>talk_iskra_book_name_1</text>
+      <map_location_type hint="z_iskra_two_name">blue_location</map_location_type>
+      <object_story_id>z_iskra_two</object_story_id>
+      <infoportion_complete>iskra_netbuk_one_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_voronin_kluk">
+    <title>talk_voronin_kluk_name</title>
+    <objective>
+      <text>talk_voronin_kluk_name_1</text>
+      <icon>ui_iconsNpc_stalker_do_komandir</icon>
+      <infoportion_complete>arhara_ekza_start</infoportion_complete>
+      <article>story_talk_voronin_kluk</article>
+    </objective>
+    <objective>
+      <text>talk_voronin_kluk_name_1</text>
+      <map_location_type hint="final_voronin_name">blue_location</map_location_type>
+      <object_story_id>bar_dolg_general_voronin</object_story_id>
+      <infoportion_complete>arhara_ekza_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_bar_bring_chost">
+    <title>talk_bar_bring_chost_name</title>
+    <objective>
+      <text>talk_bar_bring_chost_name_1</text>
+      <icon>ui_iconsTotal_pogovorit</icon>
+      <infoportion_complete>barmen_simbion_start</infoportion_complete>
+      <article>story_talk_bar_bring_chost</article>
+    </objective>
+    <objective>
+      <text>talk_bar_bring_chost_name_1</text>
+      <map_location_type hint="bar_barmen_name">blue_location</map_location_type>
+      <object_story_id>bar_barman</object_story_id>
+      <infoportion_complete>barmen_simbion_start</infoportion_complete>
+    </objective>
+  </game_task>
+
+  <game_task id="talk_bar_gavr_osvi">
+    <title>talk_bar_gavr_osvi_name</title>
+    <objective>
+      <text>talk_bar_gavr_osvi_name_1</text>
+      <icon>ui_iconsTotal_kill_gavr</icon>
+      <infoportion_complete>gavr_pda_start</infoportion_complete>
+      <article>story_talk_bar_gavr_osvi</article>
+    </objective>
+    <objective>
+      <text>talk_bar_gavr_osvi_name_1</text>
+       <map_location level_name="l07_military">65.716, -8.017, 16.484</map_location>
+       <map_location_type hint="talk_bar_gavr_osvi_hint">crlc_big</map_location_type>
+      <infoportion_complete>gavr_pda_start</infoportion_complete>
+    </objective>
+  </game_task>

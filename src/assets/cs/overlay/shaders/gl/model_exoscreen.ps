@@ -1,0 +1,10 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+
+float4 _main(v2p I)
+{
+	float4	t_base	= tex2D(s_base, I.tc0);
+	t_base.rgb	+= float3(gs_noise(I.tc0*timers.z)*m_affects.x*2.0);
+	return	float4(t_base.rgb, t_base.a*I.c0.a);
+}

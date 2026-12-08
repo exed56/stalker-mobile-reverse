@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "mods": [
+  {
+   "mod": "gunslinger",
+   "game": "cop",
+   "dir": "gunslinger",
+   "version": "12.04.2026",
+   "part": "base",
+   "title": "Ганслингер",
+   "bytes": 1955641743,
+   "hash": "1afd9bb07dad18e9012f7f89d5119de4b63dda98",
+   "file": "gunslinger-12.04.2026-base.torrent"
+  },
+  {
+   "mod": "gunslinger",
+   "game": "cop",
+   "dir": "gunslinger",
+   "version": "12.04.2026",
+   "part": "sks",
+   "title": "Ганслингер",
+   "bytes": 100057900,
+   "hash": "98919a90354dd15c2d46f0401b7a7abb42d732d9",
+   "file": "gunslinger-12.04.2026-sks.torrent"
+  },
+  {
+   "mod": "gunslinger",
+   "game": "cop",
+   "dir": "gunslinger",
+   "version": "12.04.2026",
+   "part": "lr300",
+   "title": "Ганслингер",
+   "bytes": 64524400,
+   "hash": "a20ff203c9cd889bd710da88dc4bdf515e5230f0",
+   "file": "gunslinger-12.04.2026-lr300.torrent"
+  },
+  {
+   "mod": "foto",
+   "game": "soc",
+   "dir": "foto",
+   "version": "1.0-28.10.2026",
+   "part": "base",
+   "title": "Ф.О.Т.О.Г.Р.А.Ф",
+   "bytes": 5630118117,
+   "hash": "e0dbef0d62751b48d950c81516aa3053c67e3bc3",
+   "file": "foto-1.0-28.10.2026-base.torrent"
+  }
+ ]
+}

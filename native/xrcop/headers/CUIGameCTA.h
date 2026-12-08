@@ -1,0 +1,63 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CUIGameCTA {
+public:
+    auto AddPlayer(ClientID const&);
+    auto AdditionalAmmoInserter(shared_str const&);
+    auto BuyMenuItemInserter(CInventoryItem* const&);
+    auto BuyMenuItemInserter(CInventorySlot const&);
+    CUIGameCTA();
+    auto CanBuyItem(shared_str const&);
+    auto ChangeTotalMoneyIndicator(char const*);
+    auto DisplayMoneyBonus(KillMessageStruct*);
+    auto DisplayMoneyChange(char const*);
+    auto GetBuyMenuItem(shared_str const&);
+    auto GetBuyMenuItemIndex(unsigned char, unsigned char);
+    auto GetPurchaseItems(std::__ndk1::vector<std::__ndk1::pair<unsigned char, unsigned char>, xalloc<std::__ndk1::pair<unsigned char, unsigned char> > >&, int&);
+    auto GetSelectedSkinIndex();
+    auto HideBuyMenu();
+    auto HideBuySpawn();
+    auto IR_UIOnKeyboardPress(int);
+    auto IR_UIOnKeyboardRelease(int);
+    auto Init(int);
+    auto IsBuySpawnShown();
+    auto IsTeamPanelsShown();
+    auto IsTeamSelectShown();
+    auto LoadDefItemsForRank();
+    auto LoadTeamDefaultPresetItems(shared_str const&);
+    auto OnFrame();
+    auto ReInitPlayerDefItems();
+    auto RemovePlayer(ClientID const&);
+    auto Render();
+    auto ResetCaptions();
+    auto SetClGame(game_cl_GameState*);
+    auto SetDemoPlayCaption(char const*);
+    auto SetPlayerDefItemsToBuyMenu();
+    auto SetPlayerItemsToBuyMenu();
+    auto SetPlayerParamsToBuyMenu();
+    auto SetPressBuyMsgCaption(char const*);
+    auto SetPressJumpMsgCaption(char const*);
+    auto SetRank(ETeam, unsigned char);
+    auto SetReinforcementTimes(unsigned int, unsigned int);
+    auto SetRoundResultCaption(char const*);
+    auto SetScore(int, int, int);
+    auto SetSpectatorMsgCaption(char const*);
+    auto SetSpectrModeMsgCaption(char const*);
+    auto SetTimeMsgCaption(char const*);
+    auto SetVoteMessage(char const*);
+    auto SetVoteTimeResultMsg(char const*);
+    auto SetWarmUpCaption(char const*);
+    auto ShowBuyMenu();
+    auto ShowBuySpawn(int);
+    auto ShowSkinMenu(signed char);
+    auto ShowTeamPanels(bool);
+    auto ShowTeamSelectMenu();
+    auto TryToDefuseAllWeapons(buffer_vector<shared_str>&);
+    auto UnLoad();
+    auto UpdateBuyMenu(shared_str const&, shared_str const&);
+    auto UpdatePlayer(ClientID const&);
+    auto UpdateSkinMenu(shared_str const&);
+    auto UpdateTeamPanels();
+    ~CUIGameCTA();
+};

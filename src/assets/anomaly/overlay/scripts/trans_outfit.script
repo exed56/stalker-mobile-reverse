@@ -1,0 +1,45 @@
+-- Ќаш слой порта (замена trans_outfit.script Ђјномалииї): то же поведение Ч дальность зрени€ Ќѕ— в 120 м от геро€
+-- по коэффициенту костюма, Ч но обход€тс€ только онлайн-сталкеры (db.OnlineStalkers), а не все номера 1..65534.
+-- ѕеребор 65 тыс€ч номеров раз в 50 обновлений геро€ давал рывок 50-200 мс на телефоне (профиль Lua 29.10:
+-- timer_trans 46,6 мс за вызов на эмул€торе, 20 % всех вызовов Lua; у игроков sched:actor в долгих кадрах).
+
+function ReadOutfitBlindnessKoeff(section)
+	if ini_sys:line_exist(section, "npc_blindness_koeff") then
+		return ini_sys:r_float(section, "npc_blindness_koeff")
+	end
+	return 80
+end
+
+function transparent_gg()
+	if db.actor == nil then
+		return nil
+	end
+	local range1 = 80
+	local outfit = db.actor:item_in_slot(7)
+	if outfit then
+		local k = ReadOutfitBlindnessKoeff(outfit:section())
+		if k > 0.0 then
+			range1 = k
+		end
+	end
+	local apos = db.actor:position()
+	for i = 1, #db.OnlineStalkers do
+		local id = db.OnlineStalkers[i]
+		local npc = id and level.object_by_id(id)
+		if npc and IsStalker(npc) then
+			if apos:distance_to(npc:position()) <= 120 then
+				npc:set_range(range1)
+			else
+				npc:set_range(80)
+			end
+		end
+	end
+end
+
+function timer_trans()
+	timer_transparent = timer_transparent + 1
+	if timer_transparent >= 50 then
+		timer_transparent = 0
+		transparent_gg()
+	end
+end

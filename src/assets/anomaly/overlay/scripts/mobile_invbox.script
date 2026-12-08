@@ -1,0 +1,14 @@
+-- Тайники с логикой ph_idle (рюкзак Стрелка в подземелье Агропрома, agru_treasure_3 и другие; 30.10, обращение т400):
+-- ph_idle выключает у них обычное использование (nonscript_usable = false), открывает их окно инвентаря мода по событию
+-- physic_object_on_use_callback. Но окно подписывается на это событие, только когда создано, — при первом открытии
+-- рюкзака героя. До этого «Использовать» у таких тайников ничего не делало. Создаём окно сразу после загрузки.
+
+local function actor_on_first_update()
+	if GetActorMenu then
+		GetActorMenu()
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+end

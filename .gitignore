@@ -1,0 +1,14 @@
+# рабочие логи и промежуточные копии
+/work/
+
+# оригинальный APK уходит в GitHub Releases, не в git
+/stalker-mobile-1.0.71.apk
+
+# исходники upstream OpenXRay (~114 МБ) не храним в репо
+/reference/openxray-upstream/
+
+# дубликаты внутри apktool-проекта: используйте src/assets и src/res
+/src/apk_full/assets/
+/src/apk_full/res/
+/src/apk_full/build/
+/src/apk_full/original/

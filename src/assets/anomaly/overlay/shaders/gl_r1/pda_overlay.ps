@@ -1,0 +1,41 @@
+#include "common.h"
+#include "r1_ps.h"
+
+uniform sampler2D	s_pdascreen;
+uniform float4	pda_params;
+
+float rand(float n)
+{
+	return frac(cos(n)*343.42);
+}
+
+float noise(float2 tc)
+{
+	return frac(sin(dot(tc, float2(12.0, 78.0) + timers.x)) * 43758.0)*0.25;
+}
+
+float4 pda_screen(float2 tc)
+{
+	return tex2D(s_pdascreen, float2(tc.x, 1.0-tc.y));
+}
+
+float3 glitch(float2 tc)
+{
+	float	amount	= rand(timers.x)*16.0;
+	amount	*= sqrt(rand(tc.y));
+	amount	*= noise(tc);
+	amount	/= 100.0;
+	float3	img;
+	img.r	= pda_screen(tc-amount).r;
+	img.g	= pda_screen(tc+amount).g;
+	img.b	= pda_screen(tc+amount).b;
+	return img;
+}
+
+void main()
+{
+	float4	col	= pda_screen(v_t0.xy);
+	float3	col_mod	= glitch(v_t0.xy);
+	col.rgb	= lerp(col.rgb, col_mod, pda_params.y);
+	SV_Target	= r1_out(float4(col.rgb, pda_params.x)*pda_params.z);
+}

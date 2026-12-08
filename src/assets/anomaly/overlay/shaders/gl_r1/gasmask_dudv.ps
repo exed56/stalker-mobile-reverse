@@ -1,0 +1,14 @@
+#include "common.h"
+#include "r1_ps.h"
+#include "gasmask_common.h"
+
+uniform sampler2D	s_base0;
+
+void main()
+{
+	float2	mask	= tex2D(s_base0,v_t0.xy).xy;
+	float2	mask_offset	= (mask-(127.0/255.0))*DUDV_DISTORT;
+	float2	mask_coord	= v_t0.xy + mask_offset*saturate(DUDV_INTENSITY);
+	float3	scene	= tex2D(s_base,float2(mask_coord.x,1.0-mask_coord.y)).rgb;
+	SV_Target	= float4(scene,1.0);
+}

@@ -1,0 +1,29 @@
+#include "common.h"
+#include "iostructs\p_postpr.h"
+
+// «Народная солянка»: размытие маски неба к солнцу (лучи). 24 выборки вместо 55×3 у OGSR — цель и так в полэкрана.
+Texture2D s_ns_mask0;
+uniform float4 ns_fx7;	// ширина/высота, 1/ширина, 1/высота
+uniform float4 ns_fx9;	// солнце на экране (u, v), затухание, сила
+
+float4 _main(p_postpr I)
+{
+	float2 tc = I.Tex0;
+	float2 to_sun = ns_fx9.xy - tc;
+	float aspect = ns_fx7.x;
+	float dist = length(to_sun * float2(aspect, 1.0));
+	float ray_fade = saturate(1.0 - dist / 1.6) * ns_fx9.z;
+	float2 stepv = to_sun * (0.9 / 24.0);
+	float acc = 0.0;
+	float wsum = 0.0;
+	float2 p = tc;
+	for (int i = 0; i < 24; i++)
+	{
+		float w = 1.0 - float(i) / 24.0;
+		acc += tex2D(s_ns_mask0, p).r * w;
+		wsum += w;
+		p += stepv;
+	}
+	float s = acc / wsum * ray_fade;
+	return float4(s, s, s, 1.0);
+}

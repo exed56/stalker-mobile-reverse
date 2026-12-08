@@ -1,0 +1,164 @@
+.class final Lru/stalker/cs/ShopHome$Art;
+.super Landroid/view/View;
+.source "ShopHome.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lru/stalker/cs/ShopHome;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x12
+    name = "Art"
+.end annotation
+
+
+# instance fields
+.field final art:Landroid/graphics/Bitmap;
+
+.field final fx:F
+
+.field final synthetic this$0:Lru/stalker/cs/ShopHome;
+
+
+# direct methods
+.method constructor <init>(Lru/stalker/cs/ShopHome;Landroid/content/Context;Landroid/graphics/Bitmap;F)V
+    .locals 0
+
+    .line 1074
+    iput-object p1, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    .line 1075
+    invoke-direct {p0, p2}, Landroid/view/View;-><init>(Landroid/content/Context;)V
+
+    .line 1076
+    iput-object p3, p0, Lru/stalker/cs/ShopHome$Art;->art:Landroid/graphics/Bitmap;
+
+    .line 1077
+    iput p4, p0, Lru/stalker/cs/ShopHome$Art;->fx:F
+
+    return-void
+.end method
+
+
+# virtual methods
+.method protected onDraw(Landroid/graphics/Canvas;)V
+    .locals 13
+
+    .line 1081
+    iget-object v0, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v0}, Lru/stalker/cs/ShopHome;->-$$Nest$mfresh(Lru/stalker/cs/ShopHome;)V
+
+    .line 1082
+    invoke-virtual {p0}, Lru/stalker/cs/ShopHome$Art;->getWidth()I
+
+    move-result v0
+
+    int-to-float v0, v0
+
+    invoke-virtual {p0}, Lru/stalker/cs/ShopHome$Art;->getHeight()I
+
+    move-result v1
+
+    int-to-float v6, v1
+
+    .line 1083
+    new-instance v9, Landroid/graphics/RectF;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v9, v1, v1, v0, v6}, Landroid/graphics/RectF;-><init>(FFFF)V
+
+    .line 1084
+    iget-object v0, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v0}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object v0
+
+    const v1, -0xe5e6ec
+
+    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setColor(I)V
+
+    .line 1085
+    iget-object v0, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v0}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object v0
+
+    invoke-virtual {p1, v9, v0}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+
+    .line 1086
+    iget-object v8, p0, Lru/stalker/cs/ShopHome$Art;->art:Landroid/graphics/Bitmap;
+
+    if-eqz v8, :cond_0
+
+    iget v10, p0, Lru/stalker/cs/ShopHome$Art;->fx:F
+
+    iget-object v0, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v0}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object v12
+
+    const v11, 0x3ee66666    # 0.45f
+
+    move-object v7, p1
+
+    invoke-static/range {v7 .. v12}, Lru/stalker/cs/SocialArt;->cover(Landroid/graphics/Canvas;Landroid/graphics/Bitmap;Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
+
+    :cond_0
+    move-object v0, v9
+
+    .line 1087
+    iget-object v1, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v1}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object v1
+
+    new-instance v2, Landroid/graphics/LinearGradient;
+
+    const v3, 0x3ee66666    # 0.45f
+
+    mul-float v4, v6, v3
+
+    const v8, -0xfeff0f5
+
+    sget-object v9, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
+
+    const/4 v3, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v7, 0x0
+
+    invoke-direct/range {v2 .. v9}, Landroid/graphics/LinearGradient;-><init>(FFFFIILandroid/graphics/Shader$TileMode;)V
+
+    invoke-virtual {v1, v2}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    .line 1088
+    iget-object v1, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {v1}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object v1
+
+    invoke-virtual {p1, v0, v1}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+
+    .line 1089
+    iget-object p1, p0, Lru/stalker/cs/ShopHome$Art;->this$0:Lru/stalker/cs/ShopHome;
+
+    invoke-static {p1}, Lru/stalker/cs/ShopHome;->-$$Nest$fgetpaint(Lru/stalker/cs/ShopHome;)Landroid/graphics/Paint;
+
+    move-result-object p1
+
+    const/4 v0, 0x0
+
+    invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
+
+    return-void
+.end method

@@ -1,0 +1,11 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_another;
+
+void main()
+{
+	float3	base	= v_c0.rgb*tex2D(s_base,v_t0.xy).rgb;
+	float4	grad	= tex2D(s_another,v_t1.xy);
+	float3	mult	= base*grad.rgb*2.0;
+	SV_Target	= r1_out(float4(lerp(base,mult,grad.w),1.0));
+}

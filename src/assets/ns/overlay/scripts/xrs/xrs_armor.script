@@ -1,0 +1,308 @@
+function attach(sm)
+    sm:subscribe({ signal = "on_npc_spawn", fun = this.on_npc_spawn })
+end
+
+----------------------------------
+-- made by xStream 03.2008
+-- edit: Rulix aka Bak 19.09.2016
+----------------------------------
+local excluded_npcs = {
+    bar_barman = true,
+    bar_arena_manager = true,
+    bar_dolg_leader = true,
+    bar_dolg_petrenko = true,
+    bar_freedom_attacker_commander = true,
+    escape_trader = true,
+    mil_freedom_member0012 = true,
+    mil_freedom_member0021 = true,
+    yantar_ecolog_general = true
+}
+
+local convert_npc = {}
+
+local upgrade_delta = 500
+local upgrade_exp = 270
+local upgrade_phase = 0
+
+local upgrade_steps = {
+    [0] = {
+        npc_num = 15,
+        prb = 0.6
+    },
+    [1] = {
+        npc_num = 11,
+        prb = 0.5
+    },
+    [2] = {
+        npc_num = 10,
+        prb = 0.4
+    },
+    [3] = {
+        npc_num = 8,
+        prb = 0.4
+    }
+}
+local auto_upgrades = true
+local visible_auto_upgrades = false
+
+local upgrade_top_lvl = {
+    l01_escape = 2,
+    l02_garbage = 2,
+    l03_agroprom = 2,
+    l03u_agr_underground = 1,
+    l04_darkvalley = 2,
+    l04u_labx18 = 2,
+    l05_bar = 3,
+    l06_rostok = 3,
+    l07_military = 4,
+    l08_yantar = 3,
+    l08u_brainlab = 3,
+    l10_radar = 4,
+    l10u_bunker = 4,
+    l11_pripyat = 4,
+    l12_stancia = 4,
+    l12_stancia_2 = 4,
+    l12u_control_monolith = 4,
+    l12u_sarcofag = 4
+}
+
+local upgrade_over_top_chance = 0.1
+
+local armors_by_visuals = xrs_armor_data.armors_by_visuals
+local armors_by_community = xrs_armor_data.armors_by_community
+local armor_levels = xrs_armor_data.armor_levels
+local suits_to_visuals = xrs_armor_data.suits_to_visuals
+
+function return_armor_level(sobj)
+local comm = sobj:community()
+local vis = sol_utils.getVisual(sobj, true)
+local current_tbl = armors_by_community[comm]
+if not current_tbl then return 1 end
+    for k, v in ipairs(current_tbl) do
+        return armors_by_visuals[v][vis]
+    end
+end
+
+function on_npc_spawn(obj)
+local prefix = obj:sound_prefix()
+local visualWithHelmet = xr_kamp_data.visualWithHelmet
+local visual = sol_utils.getVisual(obj:id(), true)
+    if visualWithHelmet[visual] then 
+        if not string.find(prefix, "human_03") then
+            local new_prefix = (string.gsub(prefix, "human_%d%d", "human_03"))
+            log3("ALARM! DETECT BAD PAIR Voice + VISUAL!!! %s %s %s. Trying to —Åhange: %s", obj:name(), visual, prefix, new_prefix )
+            obj:sound_prefix(new_prefix)
+        end
+    else
+        if string.find(prefix, "human_03") then
+            local rnd = math.random(1, 2)
+            local new_prefix = string.gsub(prefix, "human_%d%d", "human_0" .. rnd)
+            log3("ALARM! DETECT BAD PAIR Voice + VISUAL!!! %s %s %s. Trying to —Åhange: %s", obj:name(), visual, prefix, new_prefix )
+            obj:sound_prefix(new_prefix)
+        end
+    end
+end
+
+function npc_update(npc, binder)
+    if not binder.armor_check_update then
+        binder.armor_check_update = time_global() + 11000
+    elseif binder.armor_check_update < time_global() then
+        binder.armor_check_update = time_global() + 8360
+        if npc:wounded() or npc.health < 0.3 or excluded_npcs[npc:name()] or excluded_npcs[npc:profile_name()] or ogse.is_quest_npc(npc) then
+            return
+        end
+        local com = npc:character_community()
+        if xr_companion.is_companion(npc:id()) then
+            com = "stalker"
+        end
+        if suits_to_visuals[com] then
+            local dist_to_actor = npc:position():distance_to(db.actor:position())
+            -- ÔÓÚ: 03.12: Ï∏Ú‚˚È „ÂÓÈ ´ÌÂ ‚Ë‰ËÚª (‰‚ËÊÓÍ ÔËÒ‡Î ´cannot check visibility of dead object!ª)
+            if not (db.actor:alive() and db.actor:see(npc)) and dist_to_actor > 15 or dist_to_actor > 100 or (xr_companion.is_companion(npc:id())) then
+                local best_level, best_vis, best_id = get_npc_level(npc)
+                for i = 0, npc:object_count() - 1 do
+                    local item = npc:object(i)
+                    if item:is_outfit() then
+                        local vis = check_armor(npc, item)
+                        if best_level < (armor_levels[vis] or 0) then
+                            best_level = armor_levels[vis]
+                            best_vis = vis
+                            best_id = item:id()
+                        end
+                    end
+                end
+                if best_vis then
+                    change_vis(npc:id(), "actors\\" .. suits_to_visuals[com][best_vis][math.random(#suits_to_visuals[com][best_vis])], armor_levels[best_vis], true)
+                    amk.remove_item(best_id)
+                end
+            end
+        end
+    end
+end
+
+function check_armor(npc, item, just_report)
+    local com = npc:character_community()
+    if xr_companion.is_companion(npc:id()) then
+        com = "stalker"
+    end
+    local section = item:section()
+    local sini = sys_ini
+    local vis = utils.cfg_get_string(sini, section, "visual", false, false, false, "")
+    if vis ~= "" then
+        vis = xrs_utils.str_explode("\\", vis)
+        vis = xrs_utils.str_explode(".", vis[2])
+        vis = vis[1]
+        if suits_to_visuals[com][vis] then
+            if just_report then
+                if table.getn(suits_to_visuals[com][vis]) > 0 and get_npc_level(npc) < (armor_levels[vis] or 0) then
+                    return true
+                end
+            else
+                if table.getn(suits_to_visuals[com][vis]) > 0 then
+                    return vis
+                end
+            end
+        end
+    end
+end
+
+function get_npc_level(obj)
+    if obj.character_rank then
+        return math.floor(obj:character_rank() / upgrade_exp)
+    else
+        return math.floor(obj:rank() / upgrade_exp)
+    end
+    return 0
+end
+
+-------------
+
+function change_vis(id, suit_vis, lvl, now)
+    local sobj = g_alife:object(id)
+    if sobj and look_for_armor(sobj, suit_vis) then
+        if now then
+            local npc = level.object_by_id(id)
+            if npc then
+                npc:clear_animations()
+            end
+            convert_npc[id] = "turn_off"
+        end
+        sobj:set_rank(upgrade_exp * lvl + math.random(1, 50))
+    end
+end
+
+--------------------------
+
+function look_for_armor(sobj, vis)
+    if vis and sobj:get_visual() then
+        sobj:get_visual().visual_name = vis
+        return true
+    end
+    return false
+end
+
+local auchecktime = auto_upgrades and time_global() + 33000 or nil
+
+function update()
+    for k, v in pairs(convert_npc) do
+        local obj = level.object_by_id(k)
+        local sobj = g_alife:object(k)
+        if sobj then
+            if obj and v == "turn_off" then
+                obj:stop_talk()
+                switch_offline(obj:id())
+                convert_npc[k] = "turn_on"
+            elseif obj == nil and v == "turn_on" then
+                switch_online(k)
+                convert_npc[k] = false
+            elseif v == false then
+                convert_npc[k] = nil
+            end
+        else
+            convert_npc[k] = nil
+        end
+    end
+
+    --armor upgrade part
+    if auto_upgrades == true and auchecktime < time_global() then
+        auchecktime = time_global() + 27890
+        local gtime = game.get_game_time()
+        local time = level.get_time_days() * 60 * 24 + level.get_time_hours() * 60 + level.get_time_minutes()
+        if xr_logic.pstor_retrieve(db.actor, "xrs_armor_t", nil) == nil then
+            xr_logic.pstor_store(db.actor, "xrs_armor_t", time + upgrade_delta)
+        end
+        if time > xr_logic.pstor_retrieve(db.actor, "xrs_armor_t", 0) then
+            xr_logic.pstor_store(db.actor, "xrs_armor_t", time + upgrade_delta)
+            local stalkers = {}
+            local alife, gg = g_alife, g_game_graph
+            for id, sobj in alife:objects() do
+                if IsStalker(sobj) and sobj:alive() and not sobj.wounded and sobj:health() > 0.3 and not excluded_npcs[sobj:name()] and not excluded_npcs[sobj:profile_name()] and not ogse.is_quest_npc(sobj) then
+                    if sobj.m_game_vertex_id and gg:valid_vertex_id(sobj.m_game_vertex_id) then
+                        local map = alife:level_name(gg:vertex(sobj.m_game_vertex_id):level_id())
+                        if map and upgrade_top_lvl[map] then
+                            local lvl = get_npc_level(sobj)
+                            if lvl < upgrade_top_lvl[map] or math.random() < upgrade_over_top_chance then
+                                if not stalkers[lvl] then
+                                    stalkers[lvl] = {}
+                                end
+                                table.insert(stalkers[lvl], sobj)
+                            end
+                        end
+                    end
+                end
+            end
+            local max_lvl = table.getn(upgrade_steps) - 1
+            if max_lvl > 0 then
+                for a = 0, max_lvl do
+                    if stalkers[a] and upgrade_steps[a] and upgrade_steps[a].npc_num and upgrade_steps[a].prb then
+                        for b = 1, upgrade_steps[a].npc_num do
+                            local cnt = table.getn(stalkers[a])
+                            if cnt > 0 then
+                                local idx = math.random(cnt)
+                                local sobj = stalkers[a][idx]
+                                if math.random() < upgrade_steps[a].prb then
+                                    if select_next_visual(sobj, visible_auto_upgrades) == true then
+                                        if not stalkers[a + 1] then
+                                            stalkers[a + 1] = {}
+                                        end
+                                        table.insert(stalkers[a + 1], sobj)
+                                    end
+                                    table.remove(stalkers[a], idx)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+function select_next_visual(sobj, now)
+    local level = get_npc_level(sobj)
+    local com = sobj:community()
+    if com and armors_by_community[com] and table.getn(armors_by_community[com]) > 0 then
+        local new_vis = ""
+        local nl = 100
+        for vname, allowed_armors in pairs(armors_by_community[com]) do
+            if armors_by_visuals[allowed_armors] and not ogse.is_quest_npc(sobj) then
+                for k, v in pairs(armors_by_visuals[allowed_armors]) do
+                    if v > level and v <= nl then
+                        if v < nl then
+                            new_vis = allowed_armors .. "\\" .. k
+                        elseif v == nl and math.random() > 0.5 then
+                            new_vis = allowed_armors .. "\\" .. k
+                        end
+                        nl = v
+                    end
+                end
+            end
+        end
+
+        if new_vis ~= "" then
+            change_vis(sobj.id, "actors\\" .. new_vis, nl, now)
+            return true
+        end
+    end
+    return false
+end

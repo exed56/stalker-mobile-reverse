@@ -1,0 +1,31 @@
+#include "common.h"
+#include "anomaly_shaders.h"
+#include "anomaly_functions.h"
+#include "iostructs\p_screen.h"
+
+uniform float4	screen_res;
+Texture2D	s_sun_shafts;
+uniform float4	sun_shafts_intensity;
+uniform float4	c_sunshafts;
+
+float4 _main ( p_screen I )
+{
+	float2 tc = flip_tc(I.tc0);
+
+	float sun_dist = FARPLANE / (sqrt(1.0 - L_sun_dir_w.y * L_sun_dir_w.y));
+	float3 sun_pos_world = sun_dist*L_sun_dir_w + eye_position;
+	float4 sun_pos_projected = mul(m_VP, float4(sun_pos_world, 1.0));
+	float4 sun_pos_screen = proj_to_screen(sun_pos_projected) / sun_pos_projected.w;
+	float2 sun_vec_screen = normalize(sun_pos_screen.xy - tc);
+
+	float4 cSunShafts = tex2D(s_sun_shafts, flip_tc(tc));
+#if XR_SHAFTS_Q > 1
+	cSunShafts *= 0.5;
+	cSunShafts += tex2D(s_sun_shafts, flip_tc(tc + sun_vec_screen.yx * screen_res.zw)) * 0.25;
+	cSunShafts += tex2D(s_sun_shafts, flip_tc(tc - sun_vec_screen.yx * screen_res.zw)) * 0.25;
+#endif
+	float3 img = tex2D(s_image, flip_tc(tc)).xyz;
+
+	float3 Color = img + cSunShafts.xyz * L_sun_color.xyz * (1.0 - img) * sun_shafts_intensity.xyz * (c_sunshafts.x * 10.0);
+	return float4(Color.x, Color.y, Color.z, 1.0);
+}

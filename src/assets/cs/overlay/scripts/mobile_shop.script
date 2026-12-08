@@ -1,0 +1,42 @@
+-- Магазин лаунчера: «Карта тайников» (svc:stash, mobile_shop_service.cpp). «Чистое небо»: тайники —
+-- treasure_manager.ltx, предметы появляются в ящике при выдаче; у ящика одновременно может быть один тайник.
+-- Возвращает число выданных тайников текущего уровня.
+-- Сюжетные тайники выдаёт само задание (give_treasure в логике и диалогах): выданный заранее картой тайник сюжет
+-- выдавал второй раз — abort «inventory box is already in use», дальше Валерьяна не пройти (обращения 27.10).
+local quest = {
+	esc_treasure_weapon_box = true,
+	esc_treasure_weapon_prisoner = true,
+	esc_treasure_novice_stalker = true,
+	gar_treasure_quest_digger_reward = true,
+	gar_treasure_quest_smuggler_weapons = true,
+	gar_treasure_quest_reward_in_anomaly = true,
+	gar_treasure_quest_old_pda = true,
+	mil_treasure_weapon_box = true,
+	red_quest_treasure_6 = true,
+}
+
+local function level_of(gvid)
+	return game_graph():vertex(gvid):level_id()
+end
+
+function stashes()
+	local list = treasure_manager.treasures
+	if not list or not db.actor then
+		return 0
+	end
+	local here = level_of(db.actor:game_vertex_id())
+	local busy = {}
+	local n = 0
+	for id, v in pairs(list) do
+		if not quest[id] and v.active ~= true and not busy[v.target] and v:check_for_used_target() then
+			local se = alife():object(v.target)
+			if se and level_of(se.m_game_vertex_id) == here then
+				busy[v.target] = true
+				if pcall(v.give_treasure, v) and v.active == true then
+					n = n + 1
+				end
+			end
+		end
+	end
+	return n
+end

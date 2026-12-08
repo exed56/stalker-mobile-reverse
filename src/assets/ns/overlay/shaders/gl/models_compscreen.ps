@@ -1,0 +1,26 @@
+#include "common.h"
+#include "sload.h"
+#include "iostructs\p_flat.h"
+
+// «Народная солянка»: models_compscreen.ps мода (DX11) на GL — экран компьютера: как deffer_base_flat, плюс
+// подсветка 0,1 и шум при выбросе (m_affects.x)
+uniform float4 m_affects;
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+
+f_deffer _main(p_flat I)
+{
+	float3 D = tbase(I.tcdh).rgb;
+#ifdef USE_TDETAIL
+	D.rgb = 2.0 * D.rgb * tex2D(s_detail, I.tcdbump).rgb;
+#endif
+	float ms = xmaterial;
+#ifdef USE_LM_HEMI
+	float4 lm = tex2D(s_hemi, I.lmh);
+	float h = get_hemi(lm);
+#else
+	float h = I.position.w;
+#endif
+	D.rgb += ns_noise(I.tcdh.xy * timers.z) * m_affects.x * m_affects.x * 30.0 + 0.1;
+	float4 Ne = float4(normalize(float3(I.N.xyz)), h);
+	return pack_gbuffer(Ne, float4(I.position.xyz + Ne.xyz * def_virtualh / 2.0, ms), float4(D.rgb, def_gloss));
+}

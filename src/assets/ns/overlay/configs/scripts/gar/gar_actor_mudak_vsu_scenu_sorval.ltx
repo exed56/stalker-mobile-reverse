@@ -1,0 +1,19 @@
+[logic]
+active = sr_idle
+
+[sr_idle]
+on_npc_in_zone = 106|gar_graveyard_car|sr_idle@alarm
+; порт: gar_bandit_leader_dead выдают только работы гулага gar_bandit_agr (death@bandit_leader); главаря 106, убитого
+; в другом месте (смарт gar_smart_bandit до задания, вне работы, в офлайне), никто не отмечал — задание Беса
+; gar_help_dymon не закрывалось. Смерть 106 где угодно = те же сведения, что у death@bandit_leader.
+on_info = {+gar_bandits_killed} nil, {=is_dead(106) -gar_bandit_leader_dead} sr_idle@alarm %+gar_counter_fire +gar_bandit_leader_dead +gar_open_fire +sar2_death_23%, {+gar_bandit_leader_dead} sr_idle@alarm
+
+[sr_idle@alarm]
+on_actor_inside = {+gar_bandits_raid} sr_idle@remark %+gar_counter_fire%
+on_info = {+gar_counter_fire} sr_idle@remark
+
+[sr_idle@remark]
+on_timer = 1000| sr_idle@alive %+gar_open_fire%
+
+[sr_idle@alive]
+on_info = {+gar_hellcar_help -gar_bandits_killed =gulag_population_active_le(gar_bandit_agr:5)} nil %+gar_bandits_killed%

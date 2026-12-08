@@ -1,0 +1,9 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_base0;
+uniform sampler2D s_base1;
+
+void main()
+{
+	SV_Target	= (tex2D(s_base0,v_t0.xy)+tex2D(s_base1,v_t1.xy))*0.5;
+}

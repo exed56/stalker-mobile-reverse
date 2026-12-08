@@ -1,0 +1,21 @@
+#include "common.h"
+#include "r1_ps.h"
+
+uniform float4	screen_res;
+uniform float4	m_hud_params;
+
+float resize(float v, float factor, float offset)
+{
+	return (v - 0.5 + offset) / factor + 0.5 - offset;
+}
+
+void main()
+{
+	float3	ss_pixel	= v_t1.xyz;
+	float	factor	= screen_res.y / 2160.0;
+	float	factor_i	= 2160.0 / screen_res.y;
+	factor	= factor * (1.0 / (m_hud_params.z / 0.45)) * 0.14;
+	ss_pixel.x	= resize(ss_pixel.x, factor * (factor_i * 0.9), 0.0);
+	ss_pixel.y	= resize(ss_pixel.y, factor * (factor_i * 1.4), 0.0);
+	SV_Target	= r1_out(tex2D(s_base, ss_pixel.xy) * m_hud_params.x);
+}

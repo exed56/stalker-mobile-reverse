@@ -1,0 +1,27 @@
+[arena]
+points = 3
+tick = 5
+blowout_first = 420
+blowout_every = 480
+blowout_warn = 60
+blowout_len = 24
+shelter = 18
+base1 = 88.90, -0.51, 104.30
+base2 = 131.60, -0.51, -84.70
+base_radius = 32
+heart = 115.50, -0.51, 11.20
+
+[point0]
+; A
+pos = 32.20, -0.45, -7.70
+radius = 10
+
+[point1]
+; B
+pos = 109.90, -0.51, 9.80
+radius = 12
+
+[point2]
+; V
+pos = 188.30, -0.43, 27.30
+radius = 10

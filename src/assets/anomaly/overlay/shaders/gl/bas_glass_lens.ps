@@ -1,0 +1,10 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// Стекло коллиматоров и прицелов оружейных сборок (models_lfo_glass_lens_weapons.s): прибавляется к картинке
+// (srcalpha, one) приглушённым бликом — четверть цвета текстуры, сквозь стекло видно
+float4 _main ( v2p I )
+{
+	float4	t_base 	= tex2D	(s_base, I.tc0);
+	return  float4	(t_base.rgb * 0.25, t_base.a * I.c0.a);
+}

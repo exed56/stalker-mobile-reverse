@@ -1,0 +1,11 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	float4	t_lmap	= textureProj(s_lmap,v_t1);
+	float3	l_sun	= v_c0.rgb*t_lmap.a;
+	float3	light	= lerp(t_lmap.rgb + l_sun, v_c1.rgb, v_c1.w);
+	SV_Target	= r1_out(float4(light*t_base.rgb*2.0, t_base.a));
+}

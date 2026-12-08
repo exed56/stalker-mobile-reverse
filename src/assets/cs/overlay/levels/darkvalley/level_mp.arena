@@ -1,0 +1,27 @@
+[arena]
+points = 3
+tick = 5
+blowout_first = 420
+blowout_every = 480
+blowout_warn = 60
+blowout_len = 24
+shelter = 18
+base1 = -35.70, 1.62, -125.30
+base2 = -30.10, -1.39, -359.80
+base_radius = 32
+heart = -58.10, -4.11, -243.60
+
+[point0]
+; A Zapad
+pos = -136.50, 2.96, -233.80
+radius = 10
+
+[point1]
+; B Ozero
+pos = -55.30, -4.42, -243.60
+radius = 12
+
+[point2]
+; V Ferma
+pos = 60.20, 0.04, -234.50
+radius = 10

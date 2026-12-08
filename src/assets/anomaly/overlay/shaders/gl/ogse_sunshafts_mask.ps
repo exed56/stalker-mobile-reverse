@@ -1,0 +1,32 @@
+#include "common.h"
+#include "anomaly_shaders.h"
+#include "anomaly_functions.h"
+#include "iostructs\p_screen.h"
+
+uniform float4	screen_res;
+
+float4 _main ( p_screen I )
+{
+	float2 tc = flip_tc(I.tc0);
+	float4 depth;
+#ifndef USE_MSAA
+	depth.x = tex2D(s_position, flip_tc(tc + float2(0.0, 1.0) * screen_res.zw)).z;
+	depth.y = tex2D(s_position, flip_tc(tc + float2(1.0, 0.65) * screen_res.zw)).z;
+	depth.z = tex2D(s_position, flip_tc(tc + float2(-1.0, 0.65) * screen_res.zw)).z;
+#else
+	depth.x = texelFetch(s_position, int2(flip_tc(tc + float2(0.0, 1.0) * screen_res.zw) * screen_res.xy), 0).z;
+	depth.y = texelFetch(s_position, int2(flip_tc(tc + float2(1.0, 0.65) * screen_res.zw) * screen_res.xy), 0).z;
+	depth.z = texelFetch(s_position, int2(flip_tc(tc + float2(-1.0, 0.65) * screen_res.zw) * screen_res.xy), 0).z;
+#endif
+
+	float4 sceneDepth;
+	sceneDepth.x = normalize_depth(depth.x)*is_not_sky(depth.x);
+	sceneDepth.y = normalize_depth(depth.y)*is_not_sky(depth.y);
+	sceneDepth.z = normalize_depth(depth.z)*is_not_sky(depth.z);
+
+	sceneDepth.w = (sceneDepth.x + sceneDepth.y + sceneDepth.z) * 0.333;
+
+	depth.w = saturate(1.0 - sceneDepth.w*1000.0);
+
+	return float4(depth.w, depth.w, depth.w, sceneDepth.w);
+}

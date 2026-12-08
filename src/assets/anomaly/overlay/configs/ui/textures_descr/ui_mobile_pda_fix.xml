@@ -1,0 +1,6 @@
+<w>
+	<!-- mobile: CUIFrameLineWnd (logs/tasks background) asks for _b/_back/_e; ui_actor_pda.xml has no _e -> "Can't find texture". _e = right edge (_r). -->
+	<file name="ui\ui_actor_pda">
+		<texture id="ui_inGame2_pda_buttons_background_e" x="241" y="38" width="20" height="11" />
+	</file>
+</w>

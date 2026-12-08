@@ -1,0 +1,27 @@
+#include "common.h"
+#include "r1_ps.h"
+
+uniform float4	m_hud_params;
+uniform float4	m_blender_mode;
+uniform float4	screen_res;
+uniform sampler2D	s_vp2;
+
+float resize(float v, float factor, float offset)
+{
+	return (v-0.5+offset) / factor+0.5-offset;
+}
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	float2	tc	= float2(resize(v_t0.x, screen_res.x / screen_res.y, 0.0), v_t0.y);
+	float4	t_vp2	= tex2D(s_vp2,float2(tc.x,1.0-tc.y));
+	// второго вьюпорта у нас нет — стекло прозрачное, поверх сетка (оригинал гасил кадр в сто раз — темнота)
+	if (!(m_blender_mode.z == 1.0))
+	{
+		SV_Target	= r1_out(float4(t_base.rgb, t_base.a * m_hud_params.x));
+		return;
+	}
+	float3	final	= lerp(t_vp2.rgb, t_base.rgb, t_base.a);
+	SV_Target	= r1_out(float4(final, m_hud_params.x));
+}

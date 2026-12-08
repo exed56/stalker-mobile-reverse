@@ -1,0 +1,13 @@
+#include "common.h"
+#include "sload.h"
+#include "iostructs\p_flat.h"
+
+// «Народная солянка»: deffer_base_flat_yuv.ps мода (DX11) на GL — текстура экрана в YUV переводится в цвет
+f_deffer _main(p_flat I)
+{
+	float4 YUV = tbase(I.tcdh);
+	float3 D = saturate(float3(1.16406, 1.16406, 1.16406) * YUV.z + float3(0.0, -0.390625, 2.01562) * YUV.y +
+		float3(1.59765, -0.8125, 0.0) * YUV.x + float3(-0.86961, 0.53076, -1.0786));
+	float4 Ne = float4(normalize(float3(I.N.xyz)), I.position.w);
+	return pack_gbuffer(Ne, float4(I.position.xyz + Ne.xyz * def_virtualh / 2.0, xmaterial), float4(D, def_gloss));
+}

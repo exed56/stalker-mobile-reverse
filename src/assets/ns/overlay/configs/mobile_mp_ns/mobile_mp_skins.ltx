@@ -1,0 +1,50 @@
+; Формы бойца для сетевого боя насмерть «Тени», которые выбирают в лаунчере («Снаряжение»), платные — за жетоны.
+; ключ = номер, облик. Номер постоянный: по нему командир боя узнаёт форму бойца, поэтому новые формы — только
+; с новыми номерами, старые не менять. Облик — модель из архивов игры (у всех игроков одна и та же игра).
+[skins]
+dolg      = 1, actors\dolg\stalker_do_mask
+monolith  = 3, actors\monolit\stalker_mo_hood_9
+merc      = 4, actors\killer\stalker_ki_head_1
+bandit    = 5, actors\bandit\stalker_bandit_veteran
+military  = 6, actors\soldier\soldier_spetsnaz
+ecolog    = 8, actors\ecolog\stalker_ecolog
+zombied   = 9, actors\stalker_zombi\stalker_zombie_specnaz
+stalker   = 12, actors\neytral\stalker_neytral_hood_9
+marked    = 13, actors\hero\stalker_novice
+freedom   = 2, actors\svoboda\stalker_sv_rukzak_3
+lukash    = 16, actors\svoboda\stalker_sv_leader
+voronin   = 17, actors\dolg\stalker_do_komandir
+mono_boss = 18, actors\monolit\stalker_mo_komandir
+ucheniy   = 19, actors\ucheniy\ucheniy_1
+prizrak   = 20, actors\neytral\stalker_prizrak
+borov     = 21, actors\bandit\stalker_bandit_borov
+izgoy     = 22, actors\izgoy\izgoy
+beret     = 23, actors\soldier\soldier_beret
+novice    = 24, actors\novice\green_stalker_1
+
+; Облик формы в купленной в бою броне (раздел брони = модель); брони нет в списке — остаётся сама форма.
+[armor_dolg]
+mp_scientific_outfit       = actors\dolg\stalker_do_nauchniy
+mp_exo_outfit              = actors\dolg\stalker_do_exoskeleton
+
+[armor_monolith]
+mp_scientific_outfit       = actors\monolit\stalker_mo_nauchniy
+mp_exo_outfit              = actors\monolit\stalker_mo_exo
+
+[armor_merc]
+mp_scientific_outfit       = actors\killer\stalker_ki_nauchniy
+mp_exo_outfit              = actors\killer\stalker_ki_exoskeleton
+
+[armor_ecolog]
+mp_military_stalker_outfit = actors\ecolog\stalker_ecolog_military
+
+[armor_freedom]
+mp_scientific_outfit       = actors\svoboda\stalker_sv_nauchniy
+mp_exo_outfit              = actors\svoboda\stalker_sv_exoskeleton
+
+[armor_stalker]
+mp_scientific_outfit       = actors\neytral\stalker_neytral_nauchniy
+mp_exo_outfit              = actors\neytral\stalker_neytral_exoskeleton
+
+[armor_zombied]
+mp_exo_outfit              = actors\stalker_zombi\zombie_exoskeleton

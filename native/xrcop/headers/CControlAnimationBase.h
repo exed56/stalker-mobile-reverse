@@ -1,0 +1,67 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CControlAnimationBase {
+public:
+    auto AA_GetParams(MotionID, float);
+    auto AA_GetParams(char const*);
+    auto AA_reload(char const*);
+    auto AddAnim(EMotionAnim, char const*, int, SVelocityParam*, EPState, SAnimItem::Effects const&, bool);
+    auto AddReplacedAnim(bool*, EMotionAnim, EMotionAnim);
+    auto AddTransition(EMotionAnim, EMotionAnim, EMotionAnim, bool, bool);
+    auto AddTransition(EMotionAnim, EPState, EMotionAnim, bool, bool);
+    auto AddTransition(EPState, EMotionAnim, EMotionAnim, bool, bool);
+    auto AddTransition(EPState, EPState, EMotionAnim, bool, bool);
+    CControlAnimationBase();
+    auto CheckReplacedAnim();
+    auto CheckTransition(EMotionAnim, EMotionAnim);
+    auto CheckVelocityBounce();
+    auto FX_Play(EHitSide, float);
+    auto GetActionFromPath();
+    auto GetActionName(EAction);
+    auto GetAnimSpeed(EMotionAnim);
+    auto GetAnimationName(EMotionAnim) const;
+    auto GetState(EMotionAnim);
+    auto IsStandCurAnim();
+    auto IsTurningCurAnim();
+    auto LinkAction(EAction, EMotionAnim);
+    auto LinkAction(EAction, EMotionAnim, EMotionAnim, EMotionAnim, float);
+    auto ScheduledInit();
+    auto SelectAnimation();
+    auto SelectVelocities();
+    auto SetCurAnim(EMotionAnim);
+    auto SetTurnAnimation();
+    auto UpdateAnimCount();
+    auto ValidateAnimation();
+    auto VelocityIndex2Action(unsigned int);
+    auto accel_activate(EAccelType);
+    auto accel_chain_add(EMotionAnim, EMotionAnim);
+    auto accel_chain_get(float, EMotionAnim, EMotionAnim&, float&);
+    auto accel_chain_test();
+    auto accel_check_braking(float, float);
+    auto accel_get(EAccelValue) const;
+    auto accel_init();
+    auto accel_load(char const*);
+    auto check_hit(MotionID, float);
+    auto clear_override_animation();
+    auto free_anim_storage();
+    auto get_animation_hit_time(EMotionAnim, unsigned int) const;
+    auto get_animation_info(EMotionAnim, unsigned int, MotionID&, float&) const;
+    auto get_animation_length(EMotionAnim, unsigned int) const;
+    auto get_animation_variants_count(EMotionAnim) const;
+    auto get_motion_def(SAnimItem*, unsigned int) const;
+    auto get_motion_id(EMotionAnim, unsigned int) const;
+    auto init_anim_storage();
+    auto on_event(ControlCom::EEventType, ControlCom::IEventData*);
+    auto on_start_control(ControlCom::EControlType);
+    auto on_stop_control(ControlCom::EControlType);
+    auto reinit();
+    auto select_animation(bool);
+    auto set_animation_speed();
+    auto set_override_animation(EMotionAnim, unsigned int);
+    auto set_override_animation(char const*);
+    auto stop_now();
+    auto update();
+    auto update_frame();
+    ~CControlAnimationBase();
+};

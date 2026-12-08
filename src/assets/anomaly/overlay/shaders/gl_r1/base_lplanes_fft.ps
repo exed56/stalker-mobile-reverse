@@ -1,0 +1,13 @@
+// Метка коллиматора BaS (статика): видна только при m_hud_params.z == 1, иначе прозрачна.
+// Пара: model_def_lplanes.vs (v_t0, v_c0).
+#include "common.h"
+#include "r1_ps.h"
+
+uniform float4	m_hud_params;
+
+void main()
+{
+	float4	t_base	= tex2D(s_base, v_t0.xy);
+	float	vis	= (m_hud_params.z == 1.0) ? v_c0.a : 0.0;
+	SV_Target	= r1_out(float4(t_base.rgb, t_base.a * vis));
+}

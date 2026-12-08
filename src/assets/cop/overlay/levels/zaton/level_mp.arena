@@ -1,0 +1,27 @@
+[arena]
+points = 3
+tick = 5
+blowout_first = 420
+blowout_every = 480
+blowout_warn = 60
+blowout_len = 24
+shelter = 18
+base1 = 123.90, -7.32, 183.40
+base2 = 212.80, 6.80, 14.00
+base_radius = 32
+heart = 161.00, 3.08, 107.80
+
+[point0]
+; A Otmel
+pos = 84.00, -7.23, 54.60
+radius = 10
+
+[point1]
+; B Skadovsk
+pos = 168.00, 4.41, 98.70
+radius = 12
+
+[point2]
+; V Stoyanka
+pos = 252.00, 11.16, 142.80
+radius = 10

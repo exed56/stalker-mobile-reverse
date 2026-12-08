@@ -1,0 +1,11 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+#include "gs_models.h"
+
+float4 _main(v2p I)
+{
+	float2	tc	= gs_rotate(I.tc0, m_timearrow2.z, m_timearrow2.w);
+	float4	t_base	= tex2D(s_base, tc);
+	t_base.rgb	+= tex2D(s_lmap, tc).rgb*gs_interference(I.tc0) + 0.1;
+	return	t_base;
+}

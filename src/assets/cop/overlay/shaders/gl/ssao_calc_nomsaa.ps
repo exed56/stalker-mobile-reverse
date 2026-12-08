@@ -1,0 +1,5 @@
+#undef MSAA_OPTIMIZATION
+// This pass shares one AO value across the MSAA pixel; read sample zero.
+#undef ISAMPLE
+#define ISAMPLE uint(0)
+#include "ssao_calc.ps"

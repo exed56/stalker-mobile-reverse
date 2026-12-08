@@ -1,0 +1,555 @@
+
+local start_teleport = false
+
+local surge_soon = db.actor:has_info("pre_blowout") or dsh_cop_weather.get_weather_mgr():is_surge_in_process() or dsh_cop_weather.get_weather_mgr():surge_soon() or ogse_st_mgr.timer_exists(salt_sms.block_teleport)
+
+function start_jumpto(x,y,z, level_name, dx, dy, dz)
+    local dest_direction = vector():set(dx,dy,dz)
+    local dest_position = vector():set(x,y,z)
+
+    local lvid, gvid = amk.get_lv_gv(level_name, dest_position)
+
+    -- Половинный скип времени относительно обычного LC (см. dsh_lc_fixes).
+    ogse.save_var("is_car_transition", true)
+    level.change_level( gvid, lvid, dest_position, dest_direction )
+end
+
+-- Кордон - Свалка
+function drive_to_garbage_from_escape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.esc_to_gar) then
+        start_jumpto(45.83, 0.428, -286.508, "l02_garbage", 0, -0.05, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_escape_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.gar_to_escape) then
+        start_jumpto(26.534, 14.201, 649.411, "l01_escape", 0, 1.65, 0)
+        start_teleport = true
+    end
+end
+
+-- Свалка - Бар
+function drive_to_bar_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.gar_exit_to_bar) and has_alife_info("gar_free_pass") then
+        start_jumpto(390.600, 18.407, -260.001, "l05_bar", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_garbage_from_bar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.bar_to_garbage) then
+        start_jumpto(25.657, 0.47, 191.993, "l02_garbage", 0, 3, 0)
+        start_teleport = true
+    end
+end
+
+-- Бар - АС
+function drive_to_military_from_bar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.bar_to_military) then
+        start_jumpto(-299.207, -25.187, 72.603, "l07_military", 0, -0.8, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_bar_from_military()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    -- порт: было story_ids.mil_exit_to_bar — такого имени нет (в game_story_ids.ltx 1618 = "Mil_Exit_to_Bar"),
+    -- can_go(nil) — переезда не было
+    if lc_control.can_go(story_ids.Mil_Exit_to_Bar) then
+        start_jumpto(28.056, -3.775, 315.81, "l05_bar", 0, 3.6, 0)
+        start_teleport = true
+    end
+end
+
+-- Лощина - Кордон
+function drive_to_darkscape_from_escape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.esc_to_del) then
+        start_jumpto(-743.528, 12.519, -290.772, "la15_darkscape", 0, -2, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_escape_from_darkscape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.ds_exit_to_esc) then
+        start_jumpto(320.759, 15.836, -1.2, "l01_escape", 0, 1, 0)
+        start_teleport = true
+    end
+end
+
+-- ТД - Лощина
+function drive_to_valley_from_darkscape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.td_to_darkscape) then
+        start_jumpto(-44.177, 0.431, -525.103, "l04_darkvalley", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_darkscape_from_valley()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.ds_exit_to_val) then
+        start_jumpto(-442.171, 16.648, 589.947, "la15_darkscape", 0, 4, 0)
+        start_teleport = true
+    end
+end
+
+-- Свалка - Агропром
+function drive_to_agro_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.gar_exit_to_agroprom_02) then
+        start_jumpto(271.575, 0.313, -0.409, "l03_agroprom", 0, 1.9, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_garbage_from_agro()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.agr_exit_to_garbage_02) then
+        start_jumpto(-257.168, 0.441, -18.008, "l02_garbage", 0, -1.65, 0)
+        start_teleport = true
+    end
+end
+
+-- Свалка - ТД
+function drive_to_valley_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+
+    if lc_control.can_go(story_ids.gar_exit_to_darkvalley_high) then
+        start_jumpto(-162.149, 1.802, -189.023, "l04_darkvalley", 0, -1.8, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_garbage_from_valley()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.td_to_svalka) then
+        start_jumpto(273.006, 1.433, 148.853, "l02_garbage", 0, 1.35, 0)
+        start_teleport = true
+    end
+end
+
+-- АС - Радар
+function drive_to_radar_from_military()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.mil_exit_to_radar) then
+        start_jumpto(596.019, -51.294, -349.685, "l10_radar", 0, -0.1, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_military_from_radar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.radar_to_military) then
+        start_jumpto(35.971, -23.425, 309.35, "l07_military", 0, 2.4, 0)
+        start_teleport = true
+    end
+end
+
+-- Свалка - ЗЛ
+function drive_to_puzir_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.exit_to_puzir_from_garbage) then
+        start_jumpto(-142.939, -11.62, 193.871, "puzir", 0, -2.5, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_garbage_from_puzir()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.puz_exit_to_gar) then
+        start_jumpto(225.257, -4.207, -177.216, "l02_garbage", 0, 0.25, 0)
+        start_teleport = true
+    end
+end
+
+-- Кордон - Болота
+function drive_to_marsh_from_escape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.esc_to_mar) then
+        start_jumpto(539.889, 1.998, -183.09, "marsh", 0, 1.35, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_escape_from_marsh()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.mar_to_escape_1) then
+        start_jumpto(-251.51, -14.208, -185.968, "l01_escape", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- Кордон - Агропром
+function drive_to_agro_from_escape()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.esc_to_agr) then
+        start_jumpto(171.205, 0.935, -239.485, "l03_agroprom", 0, 1.5, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_escape_from_agro()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.agroprom_to_escape) then
+        start_jumpto(-125.241, 4.186, 228.737, "l01_escape", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- Радар - Припять
+function drive_to_pripyat_from_radar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.rad_exit_to_pripyat) then
+        start_jumpto(-0.402, -2.391, -274.954, "l11_pripyat", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_radar_from_pripyat()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.pri_exit_to_radar) then
+        start_jumpto(381.681, -33.845, 144.101, "l10_radar", 0, -2.5, 0)
+        start_teleport = true
+    end
+end
+
+-- Болота - Кордон 2
+function drive_to_escape_from_marsh_2()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.mar_to_escape_2) then
+        start_jumpto(-245.169, -12.955, -8.196, "l01_escape", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- Болота - Агропром
+function drive_to_agro_from_marsh()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.mar_to_agroprom_1) then
+        start_jumpto(-19.539, -4.411, -304.642, "l03_agroprom", 0, -0.75, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_marsh_from_agro()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.agroprom_marsh1) then
+        start_jumpto(170.787, 10.041, 569.825, "marsh", 0, 2.7, 0)
+        start_teleport = true
+    end
+end
+
+-- ТД - ЗЛ
+function drive_to_puzir_from_valley()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.darkvalley_les) then
+        start_jumpto(155.563, 0.071, -95.077, "puzir", 0, 1.5, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_valley_from_puzir()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.puz_to_val) then
+        start_jumpto(-160.413, 0.198, -443.234, "l04_darkvalley", 0, -0.375, 0)
+        start_teleport = true
+    end
+end
+
+-- Болота - Деревня
+function drive_to_village_from_marsh()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.marsh_to_lost_village) then
+        start_jumpto(50.381, 2.494, 59.424, "lost_village", 0, -3, 0)
+        start_teleport = true
+    end
+end
+
+-- Деревня - Припять
+function drive_to_pripyat_from_village()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.lost_village_to_hospital) then
+        start_jumpto(-109.359, -2.392, -35.377, "l11_pripyat", 0, -3, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_village_from_pripyat()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.pripyat_lost_village) then
+        start_jumpto(50.381, 2.494, 59.424, "lost_village", 0, -3, 0)
+        start_teleport = true
+    end
+end
+
+-- АТП - Бар
+function drive_to_atp_from_bar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.bar_to_atp_) then
+        start_jumpto(313.280, -5.982, -347.047, "atp_for_test22", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_bar_from_atp()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.bar_to_atp_) then
+        start_jumpto(0.313, -1.733, 312.001, "l05_bar", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- АТП - КЛ
+function drive_to_atp_from_red_forest()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.red_level_changer_to_atp) then
+        start_jumpto(-212.603, 2.376, 320.698, "atp_for_test22", 0, 3, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_red_forest_from_atp()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.atp_to_red_forest) then
+        start_jumpto(-10.360, -0.342, -393.199, "red_forest", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+-- АТП - Свалка
+function drive_to_garbage_from_atp()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.atp_to_gar) then
+        start_jumpto(13.501, 1.102, 209.277, "l02_garbage", 0, -1.6, 0)
+        start_teleport = true
+    end
+end
+
+-- АТП - МГ
+function drive_to_atp_from_dead_city()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.dead_city_to_atp) then
+        start_jumpto(-229.047, 2.877, -14.959, "atp_for_test22", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_dead_city_from_atp()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.atp_to_cit) then
+        start_jumpto(137.615, 1.328, -129.632, "dead_city", 0, 0.5, 0)
+        start_teleport = true
+    end
+end
+
+-- НЗ - ТД
+function drive_to_valley_from_aver()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.aver_to_darkvalley) then
+        start_jumpto(-135.581, 7.338, -123.573, "l04_darkvalley", 0, 3, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_aver_from_valley()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.td_to_aver) then
+        start_jumpto(434.298, -5.990, -319.976, "aver", 0, 1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- НЗ - Свалка
+function drive_to_garbage_from_aver()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.aver_to_svalka) then
+        start_jumpto(161.580, -3.520, 256.383, "l02_garbage", 0, 1, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_aver_from_garbage()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.svalka_to_aver) then
+        start_jumpto(-316.731, 0.891, -362.136, "aver", 0, -0.5, 0)
+        start_teleport = true
+    end
+end
+
+-- НЗ - АС
+function drive_to_military_from_aver()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.aver_to_military) then
+        start_jumpto(-313.713, -12.028, -6.710, "l07_military", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_aver_from_military()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.military_to_aver) then
+        start_jumpto(309.660, -36.609, 404.611, "aver", 0, 3, 0)
+        start_teleport = true
+    end
+end
+
+-- Радар - ТД
+function drive_to_radar_from_valley()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.td_to_radar) then
+        start_jumpto(623.836, -55.004, -54.009, "l10_radar", 0, 1.9, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_valley_from_radar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.radar_to_darkvalley) then
+        start_jumpto(140.888, -2.038, 82.727, "l04_darkvalley", 0, 3, 0)
+        start_teleport = true
+    end
+end
+
+-- ВП - ЦП
+function drive_to_pripyat_from_opr()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.opr_to_pripyat) then
+        start_jumpto(77.379, -2.490, -94.830, "l11_pripyat", 0, 1.5, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_opr_from_pripyat()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.pripyat_to_opr) then
+        start_jumpto(-226.264, -0.610, -241.902, "pripyat", 0, -1.5, 0)
+        start_teleport = true
+    end
+end
+
+-- Агро - Янтарь
+function drive_to_yantar_from_agro()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.agroprom_to_yantar) then
+        start_jumpto(-60.018, -4.158, -345.943, "l08_yantar", 0, 0, 0)
+        start_teleport = true
+    end
+end
+
+function drive_to_agro_from_yantar()
+    if not get_actor_car() or start_teleport or surge_soon then
+        return
+    end
+    if lc_control.can_go(story_ids.yantar_to_agroprom) then
+        start_jumpto(-122.633, 11.487, 185.945, "l03_agroprom", 0, -2, 0)
+        start_teleport = true
+    end
+end

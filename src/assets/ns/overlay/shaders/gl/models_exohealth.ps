@@ -1,0 +1,23 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_exohealth.ps мода (DX11) на GL — здоровье героя на экране экзоскелета (m_actor_params.y)
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+uniform float4 m_affects;
+
+uniform float4 m_actor_params;
+float4 _main(v2p I)
+{
+	float2 tc = I.tc0;
+	float problems = cos((frac(timers.z * 4.0) - 0.5) * 3.1416) * 2.0 - 0.8;
+	float AMPL = 0.3;
+	if (m_affects.x > 0.15 && tc.x > problems - AMPL && tc.x < problems + AMPL)
+		tc.y -= cos(4.71 * (tc.x - problems) / AMPL) * sin(frac(timers.z) * 6.2831 * 90.0) * (m_affects.x / 10.0) *
+			(AMPL - abs(tc.x - problems)) / AMPL;
+	float4 t = tex2D(s_base, tc);
+	t.r += clamp(1.0 - m_actor_params.y, 0.0, 0.5) * t.a;
+	t.g += clamp(0.5 - abs(m_actor_params.y - 0.5), 0.0, 0.5) * t.a;
+	t.rgb += ns_noise(tc * timers.z) * m_affects.x * 2.0;
+	return float4(t.rgb, 1.0);
+}

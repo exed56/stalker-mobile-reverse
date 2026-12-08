@@ -1,0 +1,407 @@
+local GAME = "cs"
+
+local EVAL_ID = stalker_ids.property_script + 18500
+local EVAL_URGENT = stalker_ids.property_script + 18501
+local ACT_ID = stalker_ids.action_script + 18500
+local ACT_URGENT = stalker_ids.action_script + 18501
+local ANGLES = {150, -150, 125, -125, 175, 100, -100, 160}
+local KEEP_MIN = 2.5
+local STAND = 4.0
+local LEASH = 4.0
+local tries = {}
+local order = {mode = 0, seq = 0, vertex = nil}
+
+local function flat_dir(obj)
+	local d = obj:direction()
+	d.y = 0
+	if d:magnitude() < 0.01 then
+		d = vector():set(0, 0, 1)
+	end
+	return d:normalize()
+end
+
+local function rotate_y(v, deg)
+	local a = deg * math.pi / 180
+	local c, s = math.cos(a), math.sin(a)
+	return vector():set(v.x * c - v.z * s, 0, v.x * s + v.z * c)
+end
+
+local function valid_vertex(v)
+	return v ~= nil and v >= 0 and v < 4294967295
+end
+
+local function reachable(npc, v)
+	if not valid_vertex(v) then
+		return nil
+	end
+	if npc:accessible(v) then
+		return v
+	end
+	local n = npc:accessible_nearest(level.vertex_position(v), vector())
+	if valid_vertex(n) then
+		return n
+	end
+	return nil
+end
+
+function set_order(mode, seq, vertex)
+	order.mode = mode or 0
+	order.seq = seq or 0
+	order.vertex = valid_vertex(vertex) and vertex or nil
+	return true
+end
+
+function moved(id)
+	if db.offline_objects ~= nil and db.offline_objects[id] ~= nil then
+		db.offline_objects[id].level_vertex_id = nil
+	end
+	if db.spawned_vertex_by_id ~= nil then
+		db.spawned_vertex_by_id[id] = nil
+	end
+	return true
+end
+
+local function sync(npc, ms)
+	if ms.seq == order.seq then
+		return
+	end
+	ms.seq = order.seq
+	ms.arrived = false
+	ms.home = nil
+	ms.target = nil
+	if order.mode == 1 then
+		ms.home = npc:level_vertex_id()
+		ms.arrived = true
+	elseif order.mode == 3 and order.vertex ~= nil then
+		local v = order.vertex
+		if ms.slot > 0 then
+			local dir = rotate_y(vector():set(0, 0, 1), ms.slot * 60)
+			local w = level.vertex_in_direction(v, dir, 2.2)
+			if valid_vertex(w) then
+				v = w
+			end
+		end
+		ms.target = reachable(npc, v) or reachable(npc, order.vertex)
+	end
+end
+
+class "evaluator_merc" (property_evaluator)
+
+function evaluator_merc:__init(name) super(nil, name)
+end
+
+function evaluator_merc:evaluate()
+	local actor = db.actor
+	return actor ~= nil and actor:alive()
+end
+
+class "evaluator_urgent" (property_evaluator)
+
+function evaluator_urgent:__init(name, ms) super(nil, name)
+	self.ms = ms
+end
+
+function evaluator_urgent:evaluate()
+	local npc, actor = self.object, db.actor
+	if actor == nil or not actor:alive() then
+		return false
+	end
+	local ms = self.ms
+	sync(npc, ms)
+	local mode = order.mode
+	if mode == 1 or mode == 3 then
+		local v = mode == 1 and ms.home or ms.target
+		if v == nil then
+			return false
+		end
+		local d = npc:position():distance_to(level.vertex_position(v))
+		if mode == 3 and not ms.arrived then
+			if d < 2.5 then
+				ms.arrived = true
+				return false
+			end
+			return true
+		end
+		return d > 12
+	end
+	local dist = npc:position():distance_to(actor:position())
+	if mode == 2 and not ms.arrived then
+		if dist <= ms.radius + 1 then
+			ms.arrived = true
+			return false
+		end
+		return true
+	end
+	return dist > ms.radius + LEASH + 6
+end
+
+class "action_merc" (action_base)
+
+function action_merc:__init(name, ms) super(nil, name)
+	self.ms = ms
+end
+
+function action_merc:initialize()
+	action_base.initialize(self)
+	self.object:set_desired_position()
+	self.object:set_desired_direction()
+	self.vertex = nil
+	self.moving = false
+	self.backoff = false
+	self.standing = false
+	self.state = nil
+	self.tick = 0
+	self.close_since = nil
+end
+
+function action_merc:pick(actor, r)
+	local npc = self.object
+	local apos = actor:position()
+	local dir = vector():set(npc:position()):sub(apos)
+	dir.y = 0
+	if dir:magnitude() < 0.5 then
+		dir = rotate_y(flat_dir(actor), ANGLES[self.ms.slot % 8 + 1])
+	end
+	dir:normalize()
+	dir = rotate_y(dir, ((self.ms.slot % 3) - 1) * 14)
+	local v = level.vertex_in_direction(actor:level_vertex_id(), dir, r)
+	return reachable(npc, v) or npc:level_vertex_id()
+end
+
+function action_merc:set(state, target)
+	if state ~= self.state or target ~= nil then
+		state_mgr.set_state(self.object, state, nil, nil, target)
+		self.state = state
+	end
+end
+
+function action_merc:stand(from, state)
+	local npc = self.object
+	if self.standing and self.state == state then
+		return
+	end
+	self.standing = true
+	local out = vector():set(npc:position()):sub(from)
+	out.y = 0
+	if out:magnitude() < 0.5 then
+		out = flat_dir(npc)
+	end
+	out:normalize()
+	local look = vector():set(npc:position()):add(out:mul(15))
+	look.y = npc:position().y + 1.3
+	self:set(state, {look_position = look})
+end
+
+function action_merc:go(v, dist)
+	local npc = self.object
+	self.standing = false
+	npc:set_path_type(game_object.level_path)
+	npc:set_dest_level_vertex_id(v)
+	if dist > 30 then
+		self:set("sprint")
+	elseif dist > 12 then
+		self:set("assault")
+	elseif dist > 6 then
+		self:set("rush")
+	else
+		self:set("raid")
+	end
+end
+
+function action_merc:follow(actor)
+	local npc = self.object
+	local apos = actor:position()
+	local dist = npc:position():distance_to(apos)
+	local r = self.ms.radius
+
+	if not self.moving then
+		if dist > r + LEASH then
+			self.moving = true
+			self.backoff = false
+			self.vertex = self:pick(actor, r)
+		elseif dist < KEEP_MIN then
+			local t = time_global()
+			self.close_since = self.close_since or t
+			if t - self.close_since > 900 then
+				self.close_since = nil
+				self.moving = true
+				self.backoff = true
+				self.vertex = self:pick(actor, r)
+			end
+		else
+			self.close_since = nil
+		end
+		if not self.moving then
+			self:stand(apos, "guard_na")
+			return
+		end
+	end
+
+	if self.vertex == nil or level.vertex_position(self.vertex):distance_to(apos) > r + 2.5 then
+		self.vertex = self:pick(actor, r)
+	end
+	local to_point = npc:position():distance_to(level.vertex_position(self.vertex))
+	local settled = self.backoff and dist >= r - 0.5 or not self.backoff and dist >= KEEP_MIN + 0.5 and dist <= r + 0.5
+	if npc:level_vertex_id() == self.vertex or to_point < 1.0 or settled then
+		self.moving = false
+		self:stand(apos, "guard_na")
+		return
+	end
+	self:go(self.vertex, dist)
+end
+
+function action_merc:regroup(actor)
+	local npc = self.object
+	local dist = npc:position():distance_to(actor:position())
+	if dist <= self.ms.radius + 1 then
+		self.ms.arrived = true
+		self.moving = false
+		self:stand(actor:position(), "guard_na")
+		return
+	end
+	if self.vertex == nil or level.vertex_position(self.vertex):distance_to(actor:position()) > self.ms.radius + 2.5 then
+		self.vertex = self:pick(actor, self.ms.radius)
+	end
+	self:go(self.vertex, math.max(dist, 13))
+end
+
+function action_merc:hold(v, actor, crouch)
+	local npc = self.object
+	if v == nil then
+		self:follow(actor)
+		return
+	end
+	local pos = level.vertex_position(v)
+	local d = npc:position():distance_to(pos)
+	if d > 1.5 and npc:level_vertex_id() ~= v then
+		self:go(v, math.max(d, crouch and 13 or 0))
+		return
+	end
+	self:stand(actor:position(), crouch and "hide_na" or "guard_na")
+end
+
+function action_merc:execute()
+	action_base.execute(self)
+	local npc, actor = self.object, db.actor
+	if actor == nil then
+		return
+	end
+	local t = time_global()
+	if t < self.tick then
+		return
+	end
+	self.tick = t + 300
+	local ms = self.ms
+	sync(npc, ms)
+	local mode = order.mode
+	if mode == 1 then
+		self:hold(ms.home, actor, false)
+	elseif mode == 3 then
+		self:hold(ms.target, actor, true)
+	elseif mode == 2 and not ms.arrived then
+		self:regroup(actor)
+	else
+		self:follow(actor)
+	end
+end
+
+function action_merc:finalize()
+	action_base.finalize(self)
+end
+
+local function guard(a, st, key, id)
+	if st[key] ~= nil then
+		a:add_precondition(world_property(id, false))
+	end
+end
+
+local function block(mgr, id)
+	local ok, act = pcall(function() return mgr:action(id) end)
+	if ok and act ~= nil then
+		act:add_precondition(world_property(EVAL_URGENT, false))
+	end
+end
+
+function attach(npc, slot)
+	if npc == nil or not npc:alive() then
+		return true
+	end
+	local id = npc:id()
+	local st = db.storage[id]
+	local ready = st ~= nil and st.state_mgr ~= nil and st.meet ~= nil and st.wounded ~= nil
+	tries[id] = (tries[id] or 0) + 1
+	if not ready and tries[id] < 12 then
+		return false
+	end
+	tries[id] = nil
+	st = st or {}
+	slot = slot or 0
+	local ms = {slot = slot, radius = STAND + (slot % 4) * 0.9, seq = -1, arrived = true}
+
+	local mgr = npc:motivation_action_manager()
+	mgr:add_evaluator(EVAL_ID, evaluator_merc("mobile_merc_need"))
+	mgr:add_evaluator(EVAL_URGENT, evaluator_urgent("mobile_merc_urgent", ms))
+
+	local a = action_merc("mobile_merc_follow", ms)
+	a:add_precondition(world_property(stalker_ids.property_alive, true))
+	a:add_precondition(world_property(stalker_ids.property_enemy, false))
+	a:add_precondition(world_property(stalker_ids.property_danger, false))
+	a:add_precondition(world_property(stalker_ids.property_anomaly, false))
+	a:add_precondition(world_property(EVAL_ID, true))
+	a:add_precondition(world_property(EVAL_URGENT, false))
+	guard(a, st, "wounded", xr_evaluators_id.sidor_wounded_base)
+	guard(a, st, "abuse", xr_evaluators_id.abuse_base)
+	if GAME == "soc" then
+		guard(a, st, "heli_hunter", xr_evaluators_id.chugai_heli_hunter_base)
+	end
+	if GAME == "cop" then
+		guard(a, st, "help_wounded", xr_evaluators_id.wounded_exist)
+		guard(a, st, "corpse_detection", xr_evaluators_id.corpse_exist)
+		a:add_precondition(world_property(stalker_ids.property_items, false))
+	end
+	if GAME == "cs" then
+		a:add_precondition(world_property(xr_evaluators_id.smartcover_action + 3, false))
+	end
+	a:add_effect(world_property(EVAL_ID, false))
+	if GAME == "cop" then
+		a:add_effect(world_property(xr_evaluators_id.state_mgr + 4, false))
+	end
+	mgr:add_action(ACT_ID, a)
+
+	local b = action_merc("mobile_merc_urgent", ms)
+	b:add_precondition(world_property(stalker_ids.property_alive, true))
+	b:add_precondition(world_property(stalker_ids.property_enemy, false))
+	b:add_precondition(world_property(stalker_ids.property_anomaly, false))
+	b:add_precondition(world_property(EVAL_ID, true))
+	b:add_precondition(world_property(EVAL_URGENT, true))
+	guard(b, st, "wounded", xr_evaluators_id.sidor_wounded_base)
+	guard(b, st, "abuse", xr_evaluators_id.abuse_base)
+	if GAME == "cs" then
+		b:add_precondition(world_property(xr_evaluators_id.smartcover_action + 3, false))
+	end
+	b:add_effect(world_property(EVAL_ID, false))
+	b:add_effect(world_property(EVAL_URGENT, false))
+	if GAME == "cop" then
+		b:add_effect(world_property(xr_evaluators_id.state_mgr + 4, false))
+	end
+	mgr:add_action(ACT_URGENT, b)
+
+	mgr:action(xr_actions_id.alife):add_precondition(world_property(EVAL_ID, false))
+	if st.state_mgr ~= nil then
+		mgr:action(xr_actions_id.state_mgr + 2):add_precondition(world_property(EVAL_ID, false))
+	end
+	if st.meet ~= nil then
+		mgr:action(xr_actions_id.stohe_meet_base + 1):add_precondition(world_property(EVAL_ID, false))
+	end
+	block(mgr, stalker_ids.action_danger_planner)
+	block(mgr, stalker_ids.action_gather_items)
+	if GAME == "cop" then
+		if st.corpse_detection ~= nil then
+			block(mgr, xr_actions_id.corpse_exist)
+		end
+		if st.help_wounded ~= nil then
+			block(mgr, xr_actions_id.wounded_exist)
+		end
+	end
+	return true
+end

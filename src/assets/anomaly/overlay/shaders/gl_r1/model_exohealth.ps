@@ -1,0 +1,36 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform float4	m_affects;
+uniform float4	m_timearrow;
+uniform float4	m_timearrow2;
+uniform float4	m_digiclock;
+uniform float4	m_actor_params;
+uniform float4	m_hud_params;
+uniform float4	m_zoom_deviation;
+
+float gs_noise(float2 co)
+{
+	return frac(sin(dot(co, float2(12.9898,78.233))) * 43758.5453) * 0.5;
+}
+
+float2 gs_rotate(float2 tc, float s, float c)
+{
+	if (abs(s) + abs(c) < 0.0001)
+		return tc;
+	float2	p	= tc - 0.5;
+	return float2(p.x*c + p.y*s, -p.x*s + p.y*c) + 0.5;
+}
+
+float3 gs_interference(float2 tc)
+{
+	return float3(gs_noise(tc*timers.z) * m_affects.x * m_affects.x * 30.0);
+}
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	t_base.r	+= clamp(1.0 - m_actor_params.y, 0.0, 0.5) * t_base.a;
+	t_base.g	+= clamp(0.5 - abs(m_actor_params.y - 0.5), 0.0, 0.5) * t_base.a;
+	t_base.rgb	+= float3(gs_noise(v_t0.xy*timers.z) * m_affects.x * 2.0);
+	SV_Target	= r1_out(float4(t_base.rgb, 1.0));
+}

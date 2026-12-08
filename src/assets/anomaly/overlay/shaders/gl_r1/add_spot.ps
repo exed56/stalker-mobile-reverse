@@ -1,0 +1,12 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	t_base	= tex2D(s_base,v_t0.xy);
+	float4	t_lmap	= textureProj(s_lmap,v_t1);
+	float4	t_att	= tex2D(s_att,v_t2.xy);
+	float4	final_color	= t_base*t_lmap*t_att*v_c0;
+	final_color.rgb	*= t_base.a;
+	SV_Target	= r1_out(float4(final_color.rgb*2.0, final_color.a));
+}

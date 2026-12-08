@@ -1,0 +1,982 @@
+function attach(sm)
+    sm:subscribe({ signal = "se_monster_on_before_register", fun = this.se_on_before_register })
+    sm:subscribe({ signal = "se_stalker_on_before_register", fun = this.se_on_before_register })
+    sm:subscribe({ signal = "on_first_update", fun = this.restore_story_actor_name })
+    sm:subscribe({ signal = "init_inventory", fun = this.update_inventory_actor_name })
+end
+
+class "timeout_timer" (ogse_qt.quick_timer)
+function timeout_timer:__init(delay, fun, ...)
+    super(delay)
+    self.fun  = fun
+    self.args = { ... }
+end
+
+function timeout_timer:taction()
+    self.fun(unpack(self.args))
+end
+
+function timeout(...)
+    local t = timeout_timer(...)
+    local d = debug.getinfo(2, "S")
+    if d then
+        t:set_script_name(d.source)
+    end
+    t:start()
+    return t
+end
+
+class "condition_timer" (ogse_qt.quick_timer)
+function condition_timer:__init(fun1, fun2, fun3)
+    self.fun1 = fun1
+    self.fun2 = fun2
+    self.fun3 = fun3
+end
+
+function condition_timer:condition()
+    return self.fun1(self)
+end
+
+function condition_timer:action()
+    self.fun2(self)
+end
+
+function condition_timer:update()
+    if self.fun3 then self.fun3(self) end
+end
+
+function wait_condition(...)
+    local t = condition_timer(...)
+    local d = debug.getinfo(2, "S")
+    if d then
+        t:set_script_name(d.source)
+    end
+    t:start()
+    return t
+end
+
+class "exec_on_update_timer" (ogse_qt.quick_timer)
+function exec_on_update_timer:__init(fun, ...)
+    self.fun  = fun
+    self.args = { ... }
+end
+
+function exec_on_update_timer:condition()
+    return not ogse_sleep_mgr.is_sleep_active()
+end
+
+function exec_on_update_timer:action()
+    self.fun(unpack(self.args))
+end
+
+function exec_on_update(...)
+    local t = exec_on_update_timer(...)
+    local d = debug.getinfo(2, "S")
+    if d then
+        t:set_script_name(d.source)
+    end
+    t:start()
+    return t
+end
+
+function set_condition(item, cond)
+    item:set_condition(cond)
+end
+
+function is_enemy_around()
+    for id in pairs(db.creature) do
+        if id then
+            local obj = level.object_by_id(id)
+            if obj and obj:is_custom_monster() and obj:alive() then
+                local is_stalker = IsStalker(obj)
+                local dist = obj:position():distance_to(db.actor:position())
+                local is_enemy_to_actor =
+                    ogse.get_npc_relation(obj, db.actor) == "enemy"
+                if ((is_stalker and is_enemy_to_actor) or IsMonster(obj))
+                    and
+                    (dist < 5 or obj:see(db.actor))
+                then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+function quote(s)
+    local s2 = "\"" .. s .. "\""
+    return s2
+end
+
+function remove_quotes(s)
+    local s2 = string.gsub(s, "[«»\"\']", "")
+    return s2
+end
+
+function strip_quotes(s)
+    local s2 = string.gsub(s, "^%s*[«»\"\']+%s*(.+)%s*[«»\"\']+%s*$", "%1")
+    return s2
+end
+
+function can_include_into_actor_items(item)
+    if db.actor:is_in_ruck(item) then
+        local sect = item:section()
+        if not get_bool(sect, "quest_item") and not get_bool(sect, "dsh_rukzak_hide") then
+            local igw = get_u32(sect, "inv_grid_width", 0)
+            local igh = get_u32(sect, "inv_grid_height", 0)
+            if igw > 0 and igh > 0 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+function get_inv_item_weight(obj)
+    return obj:get_inventory_item().inv_weight
+end
+
+function set_inv_item_weight(obj, weight)
+    obj:get_inventory_item().inv_weight = weight
+end
+
+function change_inv_item_weight(id, weight, abs_weight)
+    local obj = level.object_by_id(id)
+    if obj then
+        if abs_weight then
+            set_inv_item_weight(obj, weight)
+        else
+            local cur_weight = get_inv_item_weight(obj)
+            set_inv_item_weight(obj, cur_weight + weight)
+        end
+    end
+end
+
+function set_none_smart_terrain(sobj)
+    local ini = sobj:spawn_ini()
+    if ini:section_exist("smart_terrains") then return end
+    ini.readonly = false
+    ini:w_bool("smart_terrains", "none", true, "")
+    sobj:save_spawn_ini()
+end
+
+local is_creating_free_mob = false
+function se_on_before_register(sobj)
+    if is_creating_free_mob then
+        set_none_smart_terrain(sobj)
+        is_creating_free_mob = false
+    end
+end
+
+-- Создать свободного моба, которого не затянет в какой-нибудь гулаг.
+function create_free_mob(...)
+    is_creating_free_mob = true
+    local sobj = amk.alife_create(...) -- section, level, position
+    ASSERT(
+        is_creating_free_mob == false,
+        "[%s]: found is_creating_free_mob after %s", script_name(), sobj:name()
+    )
+    return sobj
+end
+
+function create_free_monster(...)
+    return create_free_mob(...)
+end
+
+function create_free_npc(...)
+    return create_free_mob(...)
+end
+
+function is_free_logic_mob(sobj)
+    local strn_id
+    if sobj.smart_terrain_id then
+        strn_id = sobj:smart_terrain_id()
+    else
+        strn_id = INVALID_ID
+    end
+    return nil
+end
+
+function start_gtimerDHMS(name, d, h, m, s, fname, ...)
+    return ogse_st_mgr.delayed_fun_start(name)
+        :set_gdelayDHMS(d, h, m, s)
+        :init(fname, ...)
+        :start()
+end
+
+function start_gtimer(name, delay, fname, ...)
+    return ogse_st_mgr.delayed_fun_start(name)
+        :set_gdelay(delay)
+        :init(fname, ...)
+        :start()
+end
+
+function tip(name)
+    amk.send_tip(name, fname, 1, 15, "common_channel")
+end
+
+function map_add_treasure(id, icon, text)
+    local sobj = g_alife:object(id)
+    if sobj then
+        local spot
+        if isIndoor(object_level_name(sobj)) then
+            spot = icon
+        else
+            spot = "crlc_big_treasure" .. math.random(1, 4)
+        end
+        level.map_add_object_spot_ser(id, spot, text)
+    end
+end
+
+function map_remove_treasure(id)
+    level.map_remove_object_spot(id, "treasure")
+    for spot = 1, 4 do
+        level.map_remove_object_spot(id, "crlc_big_treasure" .. spot)
+    end
+end
+
+function map_has_treasure_spot(id)
+    if level.map_has_object_spot(id, "treasure") > 0 then
+        return true
+    end
+    for spot = 1, 4 do
+        if level.map_has_object_spot(id, "crlc_big_treasure" .. spot) > 0 then
+            return true
+        end
+    end
+    return false
+end
+
+function get_next_random(vname, ...)
+    local args = { ... }
+    local min, max
+    if table.getn(args) == 1 then
+        min, max = 1, args[1]
+    elseif table.getn(args) > 1 then
+        min, max = unpack(args)
+    end
+    if min and max and min == max then return min end
+    local nums = ogse.load_var_safe(vname) or {}
+    while table.getn(nums) < 256 do
+        table.insert(nums, math.random())
+    end
+    local cur_num = tonumber(table.remove(nums, 1))
+    table.insert(nums, math.random())
+    ogse.save_var(vname, nums)
+    if table.getn(args) > 0 then
+        cur_num = min + round(cur_num * (max - min))
+    end
+    return cur_num
+end
+
+local ammo_sections_cache = {}
+
+function get_ammo_sections(wpn)
+    local sect = wpn.section and wpn:section() or wpn
+    if not ammo_sections_cache[sect] then
+        local t = {}
+        ammo_sections_cache[sect] = t
+        for _, k in ipairs({ "ammo_class", "grenade_class" }) do
+            local s = get_string(sect, k)
+            if s then
+                t[k] = string.explode(",", s, true)
+            end
+        end
+    end
+    return ammo_sections_cache[sect]
+end
+
+function get_cur_wpn_ammo(wpn)
+    local ammo_sect
+    local has_gl = false
+    if wpn:is_weapon_gl() then
+        has_gl = (
+            ogse_wpn_utils.get_grenade_launcher_status(wpn) == 1
+            or (
+                ogse_wpn_utils.get_grenade_launcher_status(wpn) == 2
+                and ogse_wpn_utils.get_grenade_launcher_flag(wpn)
+            )
+        )
+    end
+    if wpn:is_weapon() then
+        local wpn_info_s, wpn_info_t = dsh_rukzak.get_wpn_info(wpn)
+        local ammo1_t, ammo1_n, ammo2_t, ammo2_n = unpack(wpn_info_t)
+        local ammo = get_ammo_sections(wpn)
+        if has_gl and ogse_wpn_utils.get_gl_mode(wpn) then
+            if ammo2_n > 0 then
+                ammo_sect = ammo.grenade_class[ammo2_t + 1]
+            end
+        else
+            ammo_sect = ammo.ammo_class[ammo1_t + 1]
+        end
+    end
+    return ammo_sect
+end
+
+function find_random_lvid_in_radius(lvid, radius)
+    local dir = vector():set(
+        math.random(-1000, 1000) / 1000, 0, math.random(-1000, 1000) / 1000
+    )
+    dir:normalize()
+    local ai_step      = 0.7 -- шаг AI сетки
+    local cur_angle    = 0
+    local math_pi_180  = 180 / math.pi
+    local pi2          = math.pi * 2
+    local rotate_angle = math.asin(ai_step / radius)
+    local found_lv
+    while math.abs(cur_angle) < pi2 do
+        local new_lvid = level.vertex_in_direction(lvid, dir, radius)
+        if new_lvid ~= lvid then
+            found_lv = new_lvid
+            break
+        end
+        -- поворачиваем направление поиска
+        cur_angle = cur_angle + rotate_angle
+        dir       = vector_rotate_y(dir, rotate_angle * math_pi_180)
+    end
+    if found_lv then
+        local pos  = level.vertex_position(found_lv)
+        local gvid = cross_table():vertex(found_lv):game_vertex_id()
+        return pos, found_lv, gvid
+    end
+end
+
+function get_this_level_difficulty()
+    local val = get_float(
+        level.name(), "dsh.this_level_difficulty", nil, game_ini()
+    )
+    ASSERT(val, "this_level_difficulty not defined for %s", level.name())
+    return val
+end
+
+local knives = {}
+function is_knife(sect)
+    if knives[sect] == nil then
+        knives[sect] = get_bool(sect, "dsh.is_knife", false)
+    end
+    return knives[sect]
+end
+
+function set_inactivate_input_time(delta)
+    local tname = "dsh.disable_input_time"
+    if ogse_st_mgr.timer_exists(tname) then
+        ogse_st_mgr.get_timer(tname):stop()
+    end
+    level.disable_input()
+    ogse_st_mgr.delayed_fun_start(tname)
+        :set_gdelay(delta)
+        :init("level.enable_input")
+        :start(true)
+end
+
+function is_input_time_inactivated()
+    return ogse_st_mgr.timer_exists("dsh.disable_input_time")
+end
+
+local cached_condlist_hit  = 0
+local cached_condlist_miss = 0
+
+class "cached_condlist"
+function cached_condlist:__init(parsed, ttl)
+    self.parsed = parsed
+    self.ttl    = ttl
+end
+
+function cached_condlist:pick_section_from_condlist(actor, npc)
+    if self.cached_time and self.cached_time > time_global() then
+        cached_condlist_hit = cached_condlist_hit + 1
+    else
+        self.cached_res = xr_logic.pick_section_from_condlist(
+            actor, npc, self.parsed
+        )
+        if db.actor_proxy.online then
+            self.cached_time = time_global() + self.ttl * 2
+        end
+        cached_condlist_miss = cached_condlist_miss + 1
+    end
+    return self.cached_res
+end
+
+function on_destroy()
+    log2(
+        "[%s]: cached_condlist stats ( hit/miss ): %s / %s",
+        script_name(), cached_condlist_hit, cached_condlist_miss
+    )
+end
+
+local cached_seensak = {}
+function actor_was_here(lname)
+    if cached_seensak[lname] == nil then
+        cached_seensak[lname] = db.actor:has_info("seensak_" .. lname)
+    end
+    return cached_seensak[lname]
+end
+
+function safe_file_name(fname)
+    fname = string.gsub(fname, "[><|?*/\\,:\"]", "")
+    return fname
+end
+
+function release_mob(sobj)
+    se_smart_terrain.unregister_npc(sobj)
+    ogse_signals.get_mgr():call("on_release_npc", sobj.id)
+    g_alife:release(sobj)
+end
+
+-- порт: функций не было (dialogs_new: zahar_larger_done фраза 4, gek_and_chuk_second фраза 5). Убирать их
+-- нельзя: Сепатор (atp_hunter_zaschita_2) нужен дальше в задании Оксаны (sepator_cerb_touched), Чук и Гек
+-- (14006/14007) после задания отдыхают в гулаге agro_brother. Пустые заглушки, чтобы не было ошибки в журнале.
+function free_sepator()
+end
+
+function free_gek_and_chuk()
+end
+
+function get_random_pos_in_radius(radius, min_radius, around_pos, dir)
+    if not around_pos then around_pos = db.actor:position() end
+    local ai_step     = 0.7 -- шаг AI сетки
+    local math_pi_180 = 180 / math.pi
+    local pi2         = math.pi * 2
+    -- выравниваем вектора по горизонтали
+    if not dir then dir = g_dev.cam_dir end
+    dir = vector():set(dir.x, 0, dir.z):normalize()
+    dir = vector_rotate_y(dir, math.random(360))
+    local dist = min_radius and math.random(min_radius, radius) or radius
+    if not min_radius then min_radius = ai_step end
+    while dist >= min_radius do
+        -- итератор вращения направления
+        local rotate_angle = math.asin(ai_step / dist)
+        local cur_angle, cur_dir = 0, dir
+        while math.abs(cur_angle) < pi2 do
+            -- подходящий угол, ищем вертекс
+            -- нужная нам позиция
+            local pos     = vector():mad(around_pos, cur_dir, dist)
+            local vert_ok = level.vertex_id_by_pos(pos)
+            if level.valid_vertex_id(vert_ok) then
+                local vert_pos = level.vertex_position(vert_ok)
+                if battle.no_anomaly_in(vert_pos) then
+                    return vert_pos, vert_ok
+                end
+            end
+            -- поворачиваем направление поиска
+            cur_angle = cur_angle + rotate_angle
+            cur_dir   = vector_rotate_y(cur_dir, rotate_angle * math_pi_180)
+        end
+        dist = dist - ai_step
+    end
+end
+
+function exec_periodic(freq, f, ...)
+    local args = { ... }
+    local t = wait_condition(
+        function() return false end,
+        function()
+        end,
+        function(timer)
+            if freq then timer:reschedule(freq) end
+            f(timer, unpack(args))
+        end
+    )
+    local d = debug.getinfo(2, "S")
+    if d then
+        t:set_script_name(d.source)
+    end
+    return t
+end
+
+function force_offline(id, callback)
+    local sobj = g_alife:object(5394)
+    sobj:force_offline(true)
+
+    dsh.wait_condition(
+    function()
+        return not level.object_by_id(sobj.id)
+    end,
+    function()
+        callback(sobj)
+    end)
+end
+
+-- Взято отсюда http://www.amk-team.ru/forum/topic/7450-spravochnik-po-funkciyam-i-klassam/?do=findComment&comment=272244
+function pos_to_screen_xy(pos)
+    local dev      = g_dev
+    local scr_w    = dev.width
+    local scr_h    = dev.height
+
+    local fov2     = (dev.fov / 2) * (math.pi / 180)
+    local scr_dist = 0.5 * scr_h / math.tan(fov2)
+
+    local ppp      = vector():sub(pos, dev.cam_pos)
+    local dp       = dev.cam_dir:dotproduct(ppp)
+
+    local x        = 512 + dev.cam_right:dotproduct(ppp) * scr_dist / dp * (1024 / scr_w)
+    local y        = 384 - dev.cam_top:dotproduct(ppp) * scr_dist / dp * (768 / scr_h)
+    return x, y
+end
+
+-- http://www.amk-team.ru/forum/topic/6185-skriptovanie/?do=findComment&comment=1127456
+-- http://www.amk-team.ru/forum/topic/6185-skriptovanie/?do=findComment&comment=1127526
+function is_actor_looking_to_pos(pos, radius)
+    local k = vector():sub(pos, g_dev.cam_pos)
+    local b = k:dotproduct(g_dev.cam_dir)
+    local c = k:dotproduct(k) - radius * radius
+    local d = b * b - c
+    return d >= 0
+end
+
+function unpack_time(v)
+    if not v then return end
+    local t = game.CTime()
+    t:set(unpack(v))
+    return t
+end
+
+function find_all_vertexes_in_radius(around_pos, radius)
+    local vertexes = {}
+    level.iterate_vertices_inside(
+        around_pos, radius, false,
+        function(lvid)
+            table.insert(vertexes, lvid)
+        end
+    )
+    return vertexes
+end
+
+function copy_hit_data(hd, t)
+    for _, k in ipairs({
+        "power", "dir", "who_id", "weapon_id", "bone_id", "impulse", "hit_type",
+    }) do
+        t[k] = hd[k]
+    end
+    return t
+end
+
+-- пока так что б проще и быстрее было
+local mag_icon_ignore =
+{
+    ["wpn_addon_grenade_launcher_gp25"] = true,
+    ["wpn_addon_grenade_launcher_m203"] = true,
+}
+
+function get_weapon_default_icon_group(sect)
+    local icon_group = get_u32(sect, "icon_group", 0)
+    if icon_group > 0 then
+        -- хак ! для оружия будем искать полотно для первого магазина
+        local ammo_class = get_string(sect, "ammo_class")
+        if ammo_class and not mag_icon_ignore[sect] then
+            local ammo_sec = string.explode(",", ammo_class, true)[1]
+            if ammo_sec then
+                local mag_icon_group = get_u32(ammo_sec, "mag_icon_group", 0)
+                icon_group = icon_group + mag_icon_group
+            end
+        end
+        return icon_group
+    end
+    return icon_group
+end
+
+function get_ui_icon_equipment_name(sect)
+    local icons_texture = get_string(sect, "icons_texture")
+    if icons_texture then
+        return icons_texture
+    end
+    local icon_group = get_weapon_default_icon_group(sect)
+    if icon_group > 0 then
+        return string.format("ui\\ui_icon_equipment_%d", icon_group)
+    end
+    return "ui\\ui_icon_equipment"
+end
+
+function clear_smart_terrain_conditions(sobj)
+    sobj.need_brain_update            = nil
+    sobj.smart_terrain_conditions     = nil
+    sobj.smart_terrain_str_conditions = nil
+end
+
+function rename_actor_pda()
+    local pda = db.actor:item_in_slot(7)
+    if pda then
+        local is_strelok = has_alife_info("esc_find_doctor_done")
+        local name = game.translate_string(is_strelok and "device_pda1_strelok" or "device_pda1")
+        local iitem = pda:get_inventory_item()
+        iitem.inv_name = name
+        iitem.inv_name_short = name
+    end
+end
+
+function my_name_is_strelok()
+    db.actor:get_inventory_owner():SetName("Стрелок")
+    local sobj            = g_alife:object(db.actor:id())
+    local trader          = sobj:get_trader()
+    trader.character_name = "Стрелок"
+    rename_actor_pda()
+end
+
+function restore_story_actor_name()
+    if db.actor and has_alife_info("esc_find_doctor_done") then
+        my_name_is_strelok()
+    end
+end
+
+function update_inventory_actor_name()
+    local actor = db.actor
+    local wnd = actor and level.get_inventory_wnd()
+    local back = wnd and wnd:FindChild("back")
+    local label = back and back:GetUIStatic()
+    local old_text = label and label:GetText()
+    local actor_name = actor and actor:character_name()
+
+    if old_text and old_text ~= "" and actor_name and actor_name ~= "" then
+        label:SetText(actor_name)
+    end
+end
+
+function is_weapon(obj)
+    return obj and obj:is_weapon() and not (
+        obj:is_binoculars()
+        or get_string(obj:section(), "dsh_rukzak.override_show_type")
+    )
+end
+
+function npc_inside_zone(npc, zone)
+    return zone:inside(npc:position())
+end
+
+local free_logic_gulag = {}
+
+function is_free_logic_gulag(name)
+    if not sys_ini:section_exist("dsh.gulag.free_logic") then return false end
+
+    if free_logic_gulag[name] == nil then
+        local cond = get_string("dsh.gulag.free_logic", name, false)
+        if cond then
+            local pc = xr_logic.parse_condlist(
+                cond, nil, name, "dsh.gulag.free_logic"
+            )
+            cond = xr_logic.pick_section_from_condlist(
+                db.actor_proxy, db.actor_proxy, pc
+            )
+        end
+        free_logic_gulag[name] = cond
+    end
+    return free_logic_gulag[name]
+end
+
+function preload_free_logic_gulag()
+    for _, name in ipairs(get_section_keys("dsh.gulag.free_logic")) do
+        is_free_logic_gulag(name)
+    end
+end
+
+function level_timeout(ms, func)
+    local t = level.add_call(
+        function() return true end,
+        function() func() end
+    )
+    t:set_pause(ms)
+    return t
+end
+
+function on_update_while(func)
+    local function on_update()
+        if not func() then
+            ogse_signals.get_mgr():unsubscribe_current()
+        end
+    end
+
+    local obj = {
+        signal = "on_update", fun = on_update
+    }
+    ogse_signals.get_mgr():subscribe(obj)
+end
+
+-- создать костер для лагеря сталкеров
+function create_campfire(pos, level, vis, lamp_height)
+    -- кострище
+    local vis_sobj
+    if vis then
+        local sobj = amk.alife_create("physic_object", level, pos)
+
+        sobj = sobj:get_alife_object()
+        sobj:used_ai_locations(false)
+
+        sobj.custom_data = "[collide]\nignore_static\n"
+        sobj:get_visual().visual_name = vis
+
+        local physic = sobj:get_object_physic()
+        physic.physic_type = 3
+        physic.mass        = 10
+        physic.fixed_bones = "bone01"
+
+        vis_sobj = sobj
+    end
+
+    -- аномалия
+    local sobj = amk_anoms.spawn_anomaly(
+        "zone_flame_small",
+        pos, level,
+        { shtype = 0, radius = 1, center = vector():set(0, 0, 0) }
+    )
+    sobj               = g_alife:object(sobj.id)
+    local sr           = sobj:get_space_restrictor()
+    sr.restrictor_type = global_flags.eRestrictorTypeNone
+    return vis_sobj
+end
+
+-- газовая горелка
+function create_candle(pos, level, vis)
+    if vis then
+        local sobj = amk.alife_create("physic_object", level, pos)
+
+        sobj = sobj:get_alife_object()
+        sobj:used_ai_locations(false)
+
+        sobj:get_visual().visual_name = vis
+
+        local physic = sobj:get_object_physic()
+        physic.physic_type = 3
+        physic.mass        = 10
+        physic.fixed_bones = "link"
+
+        local ini = sobj:spawn_ini()
+        ini.readonly = false
+        for _, k in ipairs({ "dynamic", "ragdoll", "static" }) do
+            local kk = "ignore_" .. k
+            ini:w_bool("collide", kk, true)
+        end
+        sobj:save_spawn_ini()
+    end
+
+    -- аномалия
+    local sobj         = amk_anoms.spawn_anomaly(
+        "zone_flame_candle",
+        vector():set(pos.x, pos.y - 0.08, pos.z), level,
+        { shtype = 0, radius = 0.1, center = vector():set(0, 0, 0) }
+    )
+    sobj               = g_alife:object(sobj.id)
+    local sr           = sobj:get_space_restrictor()
+    sr.restrictor_type = global_flags.eRestrictorTypeNone
+end
+
+function create_lamp(section, level, pos, dir, visual, brightness, shadow, color)
+    --log1("create_lamp...")
+    local se_obj = amk.alife_create(section, level, pos)
+
+    se_obj = se_obj:get_alife_object()
+
+    if dir then
+        se_obj.angle = dir
+    end
+
+    if visual then
+        se_obj:get_visual().visual_name = visual
+    end
+
+    se_obj:can_switch_offline(false)
+    se_obj:move_offline(true)
+
+    -- CSE_ALifeObjectHangingLamp
+    local lamp = se_obj:get_hanging_lamp()
+
+    lamp.color               = color or -1
+    lamp.brightness          = brightness
+    lamp.color_animator      = color and "" or "light\\light_omni_white_idle"
+    lamp.range               = 14.0
+    lamp.lamp_fixed_bones    = "link"
+    lamp.lamp_health         = 100.0
+    lamp.virtual_size        = 0.1
+    lamp.ambient_radius      = 4.0
+    lamp.ambient_power       = 0.3
+
+    lamp.light_main_bone     = "bone_lamp"
+    lamp.spot_cone_angle     = 1.0
+
+    lamp.glow_radius         = 0.7
+    lamp.light_ambient_bone  = "bone_omni"
+
+    lamp.light_flags:set(global_flags.flTypeSpot, true)
+    lamp.light_flags:set(global_flags.flPointAmbient, true)
+
+    if shadow then
+        lamp.light_flags:set(global_flags.flCastShadow, true)
+    end
+end
+
+function teleport_actor_level(level_name, pos, dir)
+    level.add_pp_effector("teleport.ppe", 2006, false)
+    if isTable(pos) then
+        pos = vector():set(unpack(pos))
+    end
+    if not dir then
+        dir = vector():set(0, 0, 0)
+    elseif isTable(dir) then
+        dir = vector():set(unpack(dir))
+    end
+
+    local lvid, gvid = amk.get_lv_gv(level_name, pos)
+
+    dsh.timeout(500, function()
+        ogse.save_var("is_teleport_transition", true)
+        level.change_level(gvid, lvid, pos, dir)
+    end)
+end
+
+--[dsh.gulag.override.bar_ecolog_crush] ;Гулаг 4 ученых + Круглов
+--on_cleanup = dsh.cleanup_bar_ecologs
+function cleanup_bar_ecologs()
+    for _, name in ipairs({
+        "bar_ecolog_crush_1",
+        "bar_ecolog_crush_3",
+        "bar_ecolog_crush_2",
+        "bar_ecolog_crush_4",
+    }) do
+        local sobj = g_alife:object(name)
+        if sobj then
+            sobj:get_monster().base_in_restrictors  = ""
+            sobj:get_monster().base_out_restrictors  = ""
+            log3("~~[%s.cleanup_bar_ecologs]: cleanup [%s]", script_name(), sobj:name())
+        end
+    end
+end
+
+function cleanup_bar_ecologs_professor()
+    local sobj = g_alife:object("bar_ecolog_professor")
+    if sobj then
+        release_mob(sobj)
+    end
+end
+
+function shuffle( array )
+  local n, random, j, k = table.getn( array ), math.random
+  for i = 1, n do
+    j, k = random( n ), random( n )
+    array[ j ], array[ k ] = array[ k ], array[ j ]
+  end
+  return array
+end
+
+function get_scope_name(obj)
+    if obj then
+        local wpn_w = obj:get_weapon()
+        if wpn_w then
+            return wpn_w:scope_name()
+        end
+    end
+end
+
+function get_scope_params_section(obj)
+    if obj then
+        local scope_section = get_scope_name(obj)
+        if scope_section and has_line(obj:section(), "scope_params_"..scope_section) then
+            return get_string(obj:section(), "scope_params_"..scope_section)
+        end
+        return obj:section()
+    end
+end
+
+function get_scope_list_base_section(wpn)
+    local sect = wpn and wpn:section()
+    if not sect then
+        return nil
+    end
+
+    if sys_ini:line_exist(sect, "scope_names") or sys_ini:line_exist(sect, "scope_name") then
+        return sect
+    end
+
+    local curr_scope_sect = get_scope_name(wpn)
+    if curr_scope_sect then
+        local suffix = string.gsub(curr_scope_sect, "^wpn_addon_scope_", "")
+        local base_sect = string.gsub(sect, "_" .. suffix .. "$", "")
+        if base_sect ~= sect and sys_ini:section_exist(base_sect) then
+            return base_sect
+        end
+    end
+
+    return sect
+end
+
+function get_available_scope_sections(wpn)
+    local result = {}
+    local seen = {}
+
+    local function add_scope(scope_sect)
+        if not scope_sect or scope_sect == "" or seen[scope_sect] then
+            return
+        end
+
+        seen[scope_sect] = true
+        table.insert(result, scope_sect)
+    end
+
+    local function remove_scope(scope_sect)
+        if not seen[scope_sect] then
+            return
+        end
+
+        seen[scope_sect] = nil
+        for i, section in ipairs(result) do
+            if section == scope_sect then
+                table.remove(result, i)
+                break
+            end
+        end
+    end
+
+    local function set_scopes(value)
+        result = {}
+        seen = {}
+        if not value or value == "" then
+            return
+        end
+
+        for _, scope_sect in ipairs(parse_names(value)) do
+            add_scope(scope_sect)
+        end
+    end
+
+    local function patch_scopes(value)
+        if not value or value == "" then
+            return
+        end
+
+        for _, entry in ipairs(parse_names(value)) do
+            local sign = string.sub(entry, 1, 1)
+            local scope_sect = entry
+
+            if sign == "+" or sign == "-" then
+                scope_sect = string.sub(entry, 2)
+            end
+
+            if sign == "-" then
+                remove_scope(scope_sect)
+            else
+                add_scope(scope_sect)
+            end
+        end
+    end
+
+    local base_sect = get_scope_list_base_section(wpn)
+    if base_sect then
+        if sys_ini:line_exist(base_sect, "scope_names") then
+            set_scopes(sys_ini:r_string(base_sect, "scope_names"))
+        elseif sys_ini:line_exist(base_sect, "scope_name") then
+            set_scopes(sys_ini:r_string(base_sect, "scope_name"))
+        end
+    end
+
+    wpn:iterate_installed_upgrades(function(upg_sect)
+        if sys_ini:line_exist(upg_sect, "scope_names") then
+            set_scopes(sys_ini:r_string(upg_sect, "scope_names"))
+        end
+
+        if sys_ini:line_exist(upg_sect, "*scope_names") then
+            patch_scopes(sys_ini:r_string(upg_sect, "*scope_names"))
+        end
+
+        return false
+    end)
+
+    return result
+end

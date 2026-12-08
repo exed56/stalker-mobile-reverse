@@ -1,0 +1,15 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_base0;
+uniform sampler2D s_base1;
+uniform sampler2D s_base2;
+uniform sampler2D s_base3;
+
+void main()
+{
+	float4	t_0	= tex2D(s_base0,v_t0.xy);
+	float4	t_1	= tex2D(s_base1,v_t1.xy);
+	float4	t_2	= tex2D(s_base2,v_t2.xy);
+	float4	t_3	= tex2D(s_base3,v_t3.xy);
+	SV_Target	= ((t_0+t_1)*0.5 + (t_2+t_3)*0.5)*0.5;
+}

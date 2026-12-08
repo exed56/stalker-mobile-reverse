@@ -1,0 +1,478 @@
+function init(obj)
+    obj:bind_object(car_binder(obj))
+end
+
+function bind(obj)
+    obj:bind_object(car_binder(obj))
+end
+
+class "car_binder" (object_binder)
+function car_binder:__init(obj)
+    super(obj)
+    self.sm = ogse_signals.get_mgr()
+    self.first_update_called = false
+    self.initialized = false
+end
+
+function lukash_btr82_task_sms_task()
+    if not db.actor then return end
+    if db.actor:has_info("lukash_btr_task_sms_sent") then return end
+    if db.actor:has_info("lukash_btr_works_info") then return end
+
+    if amk and amk.send_tip then
+        amk.send_tip(
+            "%c[255,0,255,0]" .. game.translate_string("sms_strelok_name") .. ":" .. "\\n" ..
+            "%c[255,255,128,128]" ..
+            game.translate_string("sms_lukash_btr82_task_sms_task"),
+            nil,
+            nil,
+            "default",
+            25000
+        )
+        sol_sound.sms("characters_voice\\ozvuchka\\strelok_btr_need_battery")
+        db.actor:give_info_portion("lukash_btr_task_sms_sent")
+    end
+end
+
+local function is_lukash_btr82_task(obj)
+    return obj and obj:section() == "lukash_btr82_task"
+end
+
+local function is_atp_kamaz_closed(obj)
+    return obj and obj:section() == "vehicle_kamaz_atp_closed"
+end
+
+local function is_jup_ural_closed(obj)
+    return obj and obj:section() == "vehicle_ural_jup_closed"
+end
+
+local function is_immortal_quest_btr(obj)
+    return (obj and obj:name() == "btr82_task_security") or is_lukash_btr82_task(obj)
+end
+
+local function get_car_fuel_var_name(obj)
+    local story_id = obj:story_id()
+    if story_id and story_id ~= INVALID_STORY_ID then
+        return "car_story_" .. story_id .. "_fuel"
+    end
+
+    local name = obj:name()
+    if name and name ~= "" then
+        return "car_name_" .. name .. "_fuel"
+    end
+
+    return "car_id_" .. obj:id() .. "_fuel"
+end
+
+local function get_car_fuel_legacy_var_name(obj)
+    return "car_" .. obj:id() .. "_fuel"
+end
+
+local function delete_car_fuel_vars(obj)
+    ogse.delete_var(get_car_fuel_var_name(obj))
+    ogse.delete_var(get_car_fuel_legacy_var_name(obj))
+end
+
+local function load_car_fuel_value(obj)
+    local fuel_var_name = get_car_fuel_var_name(obj)
+    if ogse.var_exists(fuel_var_name) then
+        return tonumber(ogse.load_var(fuel_var_name))
+    end
+
+    local legacy_var_name = get_car_fuel_legacy_var_name(obj)
+    if ogse.var_exists(legacy_var_name) then
+        return tonumber(ogse.load_var(legacy_var_name))
+    end
+end
+
+local function save_car_fuel_value(obj, fuel)
+    fuel = math.max(0, fuel or 0)
+    ogse.save_var(get_car_fuel_var_name(obj), fuel)
+    ogse.save_var(get_car_fuel_legacy_var_name(obj), fuel)
+end
+
+function save_car_fuel(obj, fuel)
+    save_car_fuel_value(obj, fuel)
+end
+
+function load_car_fuel(obj)
+    return load_car_fuel_value(obj)
+end
+
+local function restore_car_fuel(obj)
+    local car = obj:get_car()
+    if not car then
+        return
+    end
+
+    local fuel = load_car_fuel_value(obj)
+    if fuel then
+        car:SetFuel(math.max(0, fuel))
+    end
+end
+
+local function save_actor_car_fuel()
+    local car_obj = get_actor_car()
+    if not car_obj then
+        return
+    end
+
+    local car = car_obj:get_car()
+    if car then
+        save_car_fuel_value(car_obj, car:GetFuel())
+    end
+end
+
+local function sync_lukash_btr_restrictor(obj)
+    if not obj then return end
+
+    local restrictor = g_alife:object("lukash_btr_restrictor")
+    if not restrictor then return end
+
+    local car_pos = obj:position()
+    if not car_pos then return end
+
+    if restrictor.position:distance_to(car_pos) < 0.5 then
+        return
+    end
+
+    g_alife:teleport_object(
+        restrictor.id,
+        vector():set(car_pos.x, car_pos.y, car_pos.z),
+        obj:level_vertex_id(),
+        obj:game_vertex_id()
+    )
+end
+
+local function sync_atp_kamaz_restrictor(obj)
+    if not obj then return end
+
+    local restrictor = g_alife:object("break_open_kamaz_doors_restrictor")
+    if not restrictor then return end
+
+    local car_pos = obj:position()
+    if not car_pos then return end
+
+    if restrictor.position:distance_to(car_pos) < 0.5 then
+        return
+    end
+
+    g_alife:teleport_object(
+        restrictor.id,
+        vector():set(car_pos.x, car_pos.y, car_pos.z),
+        obj:level_vertex_id(),
+        obj:game_vertex_id()
+    )
+end
+
+local function sync_jup_ural_restrictor(obj)
+    if not obj then return end
+
+    local restrictor = g_alife:object("break_open_ural_doors_restrictor")
+    if not restrictor then return end
+
+    local car_pos = obj:position()
+    if not car_pos then return end
+
+    if restrictor.position:distance_to(car_pos) < 0.5 then
+        return
+    end
+
+    g_alife:teleport_object(
+        restrictor.id,
+        vector():set(car_pos.x, car_pos.y, car_pos.z),
+        obj:level_vertex_id(),
+        obj:game_vertex_id()
+    )
+end
+
+function car_binder:reinit()
+    object_binder.reinit(self)
+    local obj = self.object
+    db.storage[obj:id()] = {}
+    self.st = db.storage[obj:id()]
+
+    self.object:set_callback(callback.death, self.death_callback, self)
+    self.object:set_callback(callback.hit, self.hit_callback, self)
+    self.object:set_callback(callback.use_object, self.use_callback, self)
+    self.object:set_callback(callback.entity_alive_before_hit, self.before_hit_callback, self)
+    self.object:set_callback(callback.entity_alive_before_hit, self.before_hit_callback, self)
+end
+
+function car_binder:use_callback(obj, who)
+    local stor = self.st
+
+    if stor and stor.active_section then
+        xr_logic.issue_event(self.object, stor[stor.active_scheme], "use_callback", obj, who)
+    end
+
+    if not obj then return end
+    local sobj = g_alife:object(obj:id())
+    if not sobj then return end
+    --
+    if not who:is_actor() then return end
+end
+
+function car_binder:net_save_relevant()
+    return true
+end
+
+function car_binder:load(reader)
+    --set_save_marker(reader, "load", false, "car_binder", self.object) -- TODO temoporary to allow load of old saves
+    object_binder.load(self, reader)
+    xr_logic.load_obj(self.object, reader)
+    --set_save_marker(reader, "load", true, "car_binder", self.object)  -- TODO temoporary to allow load of old saves
+
+    -- если потерялась логика -- lsclon --
+    if self.st.loaded_ini_filename then
+        self.loaded = true
+    end
+end
+
+function car_binder:save(packet)
+    set_save_marker(packet, "save", false, "car_binder", self.object)
+    object_binder.save(self, packet)
+    xr_logic.save_obj(self.object, packet, not self.initialized)
+
+    local car = self.object:get_car()
+    if car then
+        save_car_fuel_value(self.object, car:GetFuel())
+    end
+
+    set_save_marker(packet, "save", true, "car_binder", self.object)
+end
+
+function car_binder:net_spawn()
+    db.add_car(self.object)
+
+    if not (car_flip and car_flip.on_net_spawn(self)) then
+        restore_car_fuel(self.object)
+    end
+
+    self.sm:call("on_car_spawn", self.object, self)
+    return true
+end
+
+function car_binder:update()
+    if car_flip then
+        car_flip.on_update(self)
+    end
+
+    if not self.ph_shell then --Надо делать именно на апдейте. При спавне - рано.
+        self.ph_shell = self.object:get_physics_shell()
+    end
+
+    --
+    if not self.first_update_called then
+        -- порт: 03.12 — пересадку героя (SkyLoader, «fix actor in car») не делаем. Движок порта сажает героя в машину
+        -- сразу при её появлении (CActor::on_requested_spawn), положение героя уже верное. Высадка здесь шла без
+        -- расчёта точки выхода (герой ставился в старую или случайную точку), а обратная посадка в движке не
+        -- срабатывала — после перехода на машине или загрузки сохранения за рулём герой оказывался в воздухе, за
+        -- картой или под ней («выкинуло из машины и улетел»), а машина «пропадала» — оставалась там, где он появился.
+        --[[
+        local car = self.object:get_car()
+
+        --/#+# SkyLoader: fix actor in car (for recover matrix of the actor in vehicle)
+        if car:engaged() then
+            db.actor:detach_vehicle()
+            db.actor:attach_vehicle(self.object)
+        end
+        --/<
+        ]]
+
+        self.first_update_called = true
+    end
+
+
+    local obj = self.object
+    local stor = self.st
+
+    if not self.initialized and db.actor then
+        self.initialized = true
+        xr_logic.initialize_obj(obj, stor, self.loaded, db.actor, modules.stype_item)
+    end
+
+    if stor.active_section then
+        xr_logic.issue_event(obj, stor[stor.active_scheme], "update", delta)
+    end
+
+    if db.actor then
+        if is_atp_kamaz_closed(obj) and not db.actor:has_info("atp_vehicle_kamaz_open") then
+            sync_atp_kamaz_restrictor(obj)
+        end
+
+        if is_jup_ural_closed(obj) and not db.actor:has_info("jup_vehicle_ural_open") then
+            sync_jup_ural_restrictor(obj)
+        end
+    end
+
+    -- БТР не может быть заведён, если не получен инфопоршень
+    if is_lukash_btr82_task(obj) and db.actor then
+        if not db.actor:has_info("lukash_btr_works_info") then
+            sync_lukash_btr_restrictor(obj)
+        end
+
+        local actor_car = get_actor_car()
+        local actor_inside_this = actor_car and actor_car:id() == obj:id()
+
+        if actor_inside_this and not stor.__lukash_btr82_task_inside then
+            stor.__lukash_btr82_task_inside = true
+            if not db.actor:has_info("lukash_btr_works_info")
+                and not db.actor:has_info("lukash_btr_task_sms_sent")
+                and not stor.__lukash_btr82_task_sms_timer_started
+                and dsh and dsh.start_gtimerDHMS
+            then
+                stor.__lukash_btr82_task_sms_timer_started = true
+                dsh.start_gtimerDHMS(
+                    "lukash_btr82_task_sms",
+                    0, 0, 0, 20,
+                    script_name() .. ".lukash_btr82_task_sms_task"
+                )
+            end
+        elseif (not actor_inside_this) and stor.__lukash_btr82_task_inside then
+            stor.__lukash_btr82_task_inside = false
+        end
+
+        if actor_inside_this and not db.actor:has_info("lukash_btr_works_info") then
+            local car = obj:get_car()
+            if car and car:IsEngineOn() == 1 then
+                car:SwitchEngine()
+            end
+        end
+    end
+end
+
+function car_binder:death_callback(victim, who)
+    local stor = self.st
+    local obj = self.object
+
+    if stor.active_section then
+        xr_logic.issue_event(obj, stor[stor.active_scheme], "death_callback", victim, who)
+    end
+
+    db.del_car(self.object) -- удаляем машину из глобальной базы
+    delete_car_fuel_vars(obj)
+
+    self.sm:call("on_car_death", self.object, who)
+
+    local s_car = g_alife:object(self.object:id())
+    if s_car then
+        g_alife:release(s_car, true) --Удаляем машину
+    end
+end
+
+function car_binder:before_hit_callback(hit_data)
+    --log3("--[%s] Called before_hit_callback for [%s]: %s", script_name(), self.object:name(), hit_data)
+    --log3("--Hit_data: who: [%s], who_id: [%s], dir.x: [%s], hit_type: [%s], weapon_id: [%s]", hit_data.who and hit_data.who:name() or "NIL", hit_data.who_id, hit_data.dir.x, hit_data.hit_type, hit_data.weapon_id)
+    --
+    if not self.last_hit_data then
+        self.last_hit_data = {}
+    end
+
+    -- all.spawn uses section_name = m_car; unique quest car id is object name
+    if is_immortal_quest_btr(self.object) then
+        hit_data.power = 0
+    end
+
+    dsh.copy_hit_data(hit_data, self.last_hit_data)
+    --
+    self.sm:call("on_car_before_hit", self.object, hit_data, self)
+end
+
+function car_binder:hit_callback(victim, amount, local_direction, who, bone_index)
+    local stor = self.st
+    local obj = self.object
+
+    if stor.active_section then
+        xr_logic.issue_event(obj, stor[stor.active_scheme], "hit_callback", victim, amount, local_direction, who, bone_index)
+    end
+end
+
+function car_binder:net_destroy()
+    local obj = self.object
+    local stor = self.st
+    if stor.active_scheme then
+        xr_logic.issue_event(obj, stor[stor.active_scheme], "net_destroy")
+    end
+
+    self.object:set_callback(callback.death, nil)
+    self.object:set_callback(callback.use_object, nil)
+    self.object:set_callback(callback.entity_alive_before_hit, nil)
+    self.object:set_callback(callback.hit, nil)
+
+    db.del_car(self.object)
+
+    self.sm:call("on_car_net_destroy", self.object, self)
+end
+
+function on_trunk_open(car)
+    if get_actor_car() then return end
+    wait_for_car_inventory_closed(car):start()
+end
+
+class "wait_for_car_inventory_closed" (ogse_qt.quick_timer)
+function wait_for_car_inventory_closed:__init(car)
+    super()
+    self.car = car
+
+    local obj = self.car
+    local car = obj:get_car()
+    car:ShowTrunk()
+end
+
+function wait_for_car_inventory_closed:condition()
+    return not level.main_input_receiver()
+end
+
+function wait_for_car_inventory_closed:action()
+    local obj = self.car
+    local car = obj:get_car()
+    car:CloseTrunkDoor()
+end
+
+function attach(sm)
+    sm:subscribe({ signal = "on_use_vehicle_trunk", fun = on_trunk_open })
+    sm:subscribe({ signal = "on_before_save", fun = save_actor_car_fuel })
+end
+
+function can_fuel(obj, item)
+    if not obj:is_car() then
+        return false
+    end
+    local car = obj:get_car()
+    return 1==1
+        and item:section() == "amk_kanistra"
+        and (car:GetFuel() < car:GetFuelTank() * 0.6)
+end
+
+function fuel(obj, item)
+    if not obj:is_car() then
+        return false
+    end
+    local car = obj:get_car()
+    car:SetFuel(car:GetFuelTank())
+    amk.remove_item(item)
+    return true
+end
+
+function can_repair(obj, item)
+    if not obj:is_car() then
+        return false
+    end
+    local car = obj:get_car()
+    return 1==1
+        and item:section() == "repair_item_car"
+        and (car:GetfHealth() < 1 * 0.9)
+end
+
+function repair(obj, item)
+    if not obj:is_car() then
+        return false
+    end
+    local car = obj:get_car()
+    local repair_amount = 0.15 + math.random() * 0.10
+    local new_health = math.min(1, car:GetfHealth() + repair_amount)
+    car:SetfHealth(new_health)
+    amk.remove_item(item)
+    return true
+end

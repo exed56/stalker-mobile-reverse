@@ -1,0 +1,20 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: model_compassarrow.ps мода (DX11) на GL — стрелка компаса, поворот по m_timearrow2 (z — sin, w — cos)
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+uniform float4 m_affects;
+
+uniform float4 m_timearrow2;
+float4 _main(v2p I)
+{
+	float s = m_timearrow2.z;
+	float c = (m_timearrow2.z == 0.0 && m_timearrow2.w == 0.0) ? 1.0 : m_timearrow2.w;
+	float2 p = I.tc0 - 0.5;
+	float2 q = float2(p.x * c + p.y * s, -p.x * s + p.y * c) + 0.5;
+	float4 t = tex2D(s_base, q);
+	float4 n = tex2D(s_lmap, q);
+	t.rgb += n.rgb * (ns_noise(I.tc0 * timers.z) * m_affects.x * m_affects.x * 30.0) + 0.1;
+	return t;
+}

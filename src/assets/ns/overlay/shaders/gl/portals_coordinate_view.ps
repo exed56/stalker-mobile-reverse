@@ -1,0 +1,94 @@
+// «Народная солянка»: portals_coordinate_view.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#define PORTALS_WORLD_INPUT
+#include "portals_visual_common.h"
+
+// x = normalized lifecycle progress, y = enabled, z = reverse visible face,
+// w = deterministic seed/reserved. Closing is represented by x moving 1 -> 0.
+uniform float4 portals_coordinate_fx;
+
+portals_out portals_main(portals_v2p pin, bool is_front_face)
+{
+    portals_out pout;
+    float progress = saturate(portals_coordinate_fx.x);
+    float enabled = saturate(portals_coordinate_fx.y);
+    float selected_face = portals_selected_face(is_front_face, portals_coordinate_fx.z);
+    float2 local = pin.tc0 * 2.0 - 1.0;
+
+    // A final coordinate plane only appears after all three orthogonal scans.
+    // Its width grows from an exact line; no rounded or organic silhouette is
+    // introduced anywhere in this portal family.
+    float plane_phase = smoothstep(0.665, 0.925, progress);
+    float half_width = lerp(0.004, 0.965, plane_phase);
+    float outer_distance = portals_rounded_box(
+        local,
+        float2(half_width, 0.965),
+        0.004
+    );
+    float outer = (1.0 - smoothstep(-0.004, 0.004, outer_distance)) * enabled;
+
+    float inner_distance = portals_rounded_box(
+        local,
+        max(float2(half_width, 0.965) - float2(0.030, 0.019), 0.002),
+        0.002
+    );
+    float inner = (1.0 - smoothstep(-0.004, 0.004, inner_distance)) * outer;
+    float frame = saturate(outer - inner);
+    float image_gate = smoothstep(0.785, 0.955, progress);
+
+    // Reconstruct the quad basis from derivatives. This keeps the shader
+    // useful even when Lua only supplies the fixed four-component fx uniform.
+    // The deliberately visible offset (~10% of the crop at oblique angles)
+    // produces a stronger pseudo-parallax than the former surface portal.
+    float3 local_view = portals_local_view_vector(pin.tc0, pin.wpos);
+    float2 image_local = local;
+    float radius2 = saturate(dot(image_local, image_local) * 0.52);
+    image_local *= 0.805 + 0.145 * radius2;
+    image_local += local_view.xy * float2(0.105, 0.060)
+        * (1.0 - radius2 * 0.62);
+
+    // The source pictures are 800x480. Use a centred portrait crop and retain
+    // a small overscan margin so parallax never reveals clamped border pixels.
+    const float source_crop_x = 0.34285715;
+    float2 image_uv;
+    image_uv.x = 0.5 + image_local.x * (source_crop_x * 0.5 * 0.86);
+    image_uv.y = 0.5 + image_local.y * (0.5 * 0.90);
+    image_uv = clamp(image_uv, float2(0.338, 0.052), float2(0.662, 0.948));
+
+    float chromatic = (0.0018 + 0.0028 * radius2) * image_gate;
+    float red = textureLod(s_base, image_uv + float2(chromatic, 0.0), 0.0).r;
+    float2 green_blue = textureLod(s_base, image_uv, 0.0).gb;
+    float blue = textureLod(s_base, image_uv - float2(chromatic, 0.0), 0.0).b;
+    float3 destination = float3(red, green_blue.x, blue);
+    float luminance = dot(destination, float3(0.299, 0.587, 0.114));
+    destination = lerp(destination, float3(luminance), 0.10);
+    destination = pow(saturate(destination), float3(0.78)) * 1.15
+        + float3(0.010, 0.035, 0.021);
+
+    // The rear is intentionally an almost black technical membrane. A sparse
+    // static grid communicates a constructed coordinate surface without
+    // pretending that the destination can be viewed from behind.
+    float2 grid_uv = abs(frac(pin.tc0 * float2(12.0, 20.0)) - 0.5);
+    float rear_grid = 1.0 - smoothstep(0.455, 0.495, max(grid_uv.x, grid_uv.y));
+    rear_grid *= 0.055;
+    float3 rear = float3(0.0015, 0.0060, 0.0030)
+        + rear_grid * float3(0.02, 0.28, 0.11);
+
+    float pulse = 0.92 + 0.08 * sin(timers.x * 4.2);
+    float3 frame_color = float3(0.18, 1.85, 0.68) * pulse;
+    float line_core = portals_line_aa(abs(local.x), 0.0045)
+        * (1.0 - smoothstep(0.0, 0.030, abs(local.y) - 0.930));
+    line_core *= (1.0 - plane_phase) * smoothstep(0.58, 0.70, progress);
+
+    float3 color = lerp(rear, destination, selected_face) * inner * image_gate;
+    color += frame_color * frame * (1.7 + 0.45 * pulse);
+    color += float3(0.45, 2.4, 0.9) * line_core;
+    float alpha = outer * lerp(0.92, 0.985, selected_face * image_gate);
+    alpha = max(alpha, line_core * enabled);
+
+    ns_clip(alpha - (1.0 / 255.0));
+    pout.main = float4(color, alpha * pin.fog * pin.fog);
+    float emissive = saturate(frame * 1.7 + line_core + image_gate * inner * 0.12);
+    pout.additional = float4(0.0, emissive, 0.0, emissive);
+    return pout;
+}

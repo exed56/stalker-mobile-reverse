@@ -1,0 +1,26 @@
+#undef USE_SOFT_PARTICLES
+#include "common.h"
+#include "iostructs\p_particle.h"
+
+// «Народная солянка»: particles_laser.ps мода (DX11) на GL — точка лазерного целеуказателя: цвет частицы ×0,9,
+// гаснет при выбросе (m_affects), мерцает в ярких местах. Мягкие частицы и второй цветовой выход OGSR не нужны
+uniform float4 m_affects;
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+
+float4 _main(v2p I)
+{
+	float4 r = I.c * tex2D(s_base, I.tc0);
+	r.rgb *= 0.9;
+	float surge = m_affects.w > 0.0 ? 0.0 : m_affects.x;
+	if (ns_rand(timers.xz) > 1.0 - surge * 2.0)
+		r.a = 0.0;
+	if (r.a > 0.1 && (r.r > 0.75 || r.g > 0.75 || r.b > 0.75))
+	{
+		float n = ns_noise(I.tc0 * timers.z) * 1.25;
+		r.r += n;
+		r.g += n;
+	}
+	clip(r.a - 0.01 / 255.0);
+	return r;
+}

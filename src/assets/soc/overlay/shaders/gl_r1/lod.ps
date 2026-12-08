@@ -1,0 +1,18 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_base0;
+uniform sampler2D s_base1;
+uniform sampler2D s_hemi0;
+uniform sampler2D s_hemi1;
+
+void main()
+{
+	float4	base0	= tex2D(s_base0,v_t0.xy);
+	float4	base1	= tex2D(s_base1,v_t1.xy);
+	float4	hemi0	= tex2D(s_hemi0,v_t2.xy);
+	float4	hemi1	= tex2D(s_hemi1,v_t3.xy);
+	float4	base	= lerp(base0,base1,v_c1.w)*v_c0;
+	float	hemi	= lerp(hemi0,hemi1,v_c1.w).w;
+	float3	color	= base.rgb*2.0*(0.5+0.5*hemi);
+	SV_Target	= r1_out(float4(color,base.a));
+}

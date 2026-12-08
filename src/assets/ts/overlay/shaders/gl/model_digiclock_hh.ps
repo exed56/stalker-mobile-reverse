@@ -1,0 +1,28 @@
+#include "common.h"
+#include "sload.h"
+#include "iostructs\p_flat.h"
+#include "gs_models.h"
+
+f_deffer _main(p_flat I)
+{
+	f_deffer	O;
+	float2	tc	= float2(m_digiclock.x + I.tcdh.x*0.1, I.tcdh.y);
+	float3	D	= tex2D(s_base, tc).rgb;
+	float	ms	= xmaterial;
+#ifdef USE_LM_HEMI
+	float4	lm	= tex2D(s_hemi, I.lmh);
+	float	h	= get_hemi(lm);
+# ifdef USE_R2_STATIC_SUN
+	ms	= get_sun(lm);
+# endif
+#else
+	float	h	= I.position.w;
+# ifdef USE_R2_STATIC_SUN
+	ms	= I.tcdh.w;
+# endif
+#endif
+	D	+= tex2D(s_lmap, tc).rgb*gs_interference(tc) + 0.1;
+	float4	Ne	= float4(normalize(float3(I.N.xyz)), h);
+	O	= pack_gbuffer(Ne, float4(I.position.xyz + Ne.xyz*def_virtualh/2.0, ms), float4(D.rgb, def_gloss));
+	return	O;
+}

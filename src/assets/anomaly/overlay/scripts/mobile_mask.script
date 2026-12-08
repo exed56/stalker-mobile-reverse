@@ -1,0 +1,49 @@
+-- Маска и шлем на динамическом освещении. «Аномалия» рисует худ маски текстурами только на статике
+-- (actor_effects.HUD_mask добавляет окно helm_hud при IS_R1), а на динамике полагается на постэффект r2_mask_control,
+-- которого в нашем движке нет, — маски не было вовсе (обращения 563, 338). На динамике показываем те же текстуры:
+-- оборачиваем actor_effects.HUD_mask, файл мода не трогаем.
+
+local cam_dist_max = 4
+local curr = nil
+
+local function remove_curr(hud)
+	if curr then
+		if hud:GetCustomStatic(curr) then
+			hud:RemoveCustomStatic(curr)
+		end
+		curr = nil
+	end
+end
+
+local function third_person()
+	local head = db.actor and db.actor:bone_position("bip01_head")
+	return head and head:distance_to_sqr(device().cam_pos) > cam_dist_max
+end
+
+local function show(helm_hud)
+	local hud = get_hud()
+	if not hud then return end
+	if (not helm_hud) or third_person() then
+		remove_curr(hud)
+		return
+	end
+	if helm_hud ~= curr then
+		remove_curr(hud)
+		hud:AddCustomStatic(helm_hud)
+		curr = helm_hud
+	elseif not hud:GetCustomStatic(curr) then
+		hud:AddCustomStatic(curr) -- окна сбрасываются при загрузке и смене уровня
+	end
+end
+
+function on_game_start()
+	if get_console_cmd(0, "renderer") == "renderer_r1" then return end
+	if not (actor_effects and actor_effects.HUD_mask) then return end
+	local ini = ini_file("plugins\\actor_effects.ltx")
+	cam_dist_max = ini and ini:r_float_ex("settings", "cam_dist") or 4
+	local orig = actor_effects.HUD_mask
+	actor_effects.HUD_mask = function(helm_hud, helm_name, helm_respi)
+		orig(helm_hud, helm_name, helm_respi)
+		show(helm_hud)
+	end
+end

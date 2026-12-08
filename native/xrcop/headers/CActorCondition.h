@@ -1,0 +1,68 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CActorCondition {
+public:
+    auto AffectDamage_InjuriousMaterialAndMonstersInfluence();
+    auto ApplyBooster(SBooster const&, shared_str const&);
+    auto ApplyBooster_script(SBooster const&, char const*);
+    auto ApplyInfluence(SMedicineInfluenceValues const&, shared_str const&);
+    auto BoostBleedingRestore(float);
+    auto BoostBurnImmunity(float);
+    auto BoostChemicalBurnImmunity(float);
+    auto BoostChemicalBurnProtection(float);
+    auto BoostExplImmunity(float);
+    auto BoostFireWoundImmunity(float);
+    auto BoostHpRestore(float);
+    auto BoostMaxWeight(float);
+    auto BoostParameters(SBooster const&);
+    auto BoostPowerRestore(float);
+    auto BoostRadiationImmunity(float);
+    auto BoostRadiationProtection(float);
+    auto BoostRadiationRestore(float);
+    auto BoostShockImmunity(float);
+    auto BoostStrikeImmunity(float);
+    auto BoostTelepaticImmunity(float);
+    auto BoostTelepaticProtection(float);
+    auto BoostWoundImmunity(float);
+    auto BoosterForEach(luabind::functor<bool> const&);
+    CActorCondition(CActor*);
+    auto ChangeAlcohol(float);
+    auto ChangeSatiety(float);
+    auto ClearAllBoosters();
+    auto ConditionHit(SHit*);
+    auto ConditionJump(float);
+    auto ConditionStand(float);
+    auto ConditionWalk(float, bool, bool);
+    auto DisableBoostParameters(SBooster const&);
+    auto DisableSprint(SHit*);
+    auto GetAlcohol();
+    auto GetInjuriousMaterialDamage();
+    auto GetPsy();
+    auto GetPsyBar() const;
+    auto GetSatiety();
+    auto GetZoneDanger() const;
+    auto GetZoneMaxPower(ALife::EHitType) const;
+    auto GetZoneMaxPower(ALife::EInfluenceType) const;
+    auto HitSlowmo(SHit*);
+    auto IsCantSprint() const;
+    auto IsCantWalk() const;
+    auto IsCantWalkWeight();
+    auto IsLimping() const;
+    auto LoadCondition(char const*);
+    auto PlayHitSound(SHit*);
+    auto PowerHit(float, bool);
+    auto SetPsyBar(float);
+    auto SetZoneDanger(float, ALife::EInfluenceType);
+    auto UpdateBoosters();
+    auto UpdateCondition();
+    auto UpdateRadiation();
+    auto UpdateSatiety();
+    auto UpdateTutorialThresholds();
+    auto WoundForEach(luabind::functor<bool> const&);
+    auto load(IReader&);
+    auto reinit();
+    auto save(NET_Packet&);
+    auto script_register(lua_State*);
+    ~CActorCondition();
+};

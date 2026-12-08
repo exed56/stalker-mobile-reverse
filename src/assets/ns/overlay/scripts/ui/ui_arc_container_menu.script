@@ -1,0 +1,813 @@
+local fly_speed = 1
+
+function attach(sm)
+    sm:subscribe({ signal = "on_use", fun = this.on_use })
+    sm:subscribe({ signal = "inv_drag_drop", fun = this.inv_drag_drop })
+end
+
+function on_use(obj, sobj)
+    local sect = obj:section()
+    if get_bool(sect, "arc_usable") then
+        show_menu(obj)
+        return true
+    end
+end
+
+local active_menu = false
+
+-- порт 26.11 (план): артефакт можно положить в контейнер не только из подсумка, но и с пояса артефактов и из
+-- надетого рюкзака. Раньше окно показывало только подсумок (iterate_ruck / is_in_ruck), а подобранный артефакт
+-- обычно сразу ложится на пояс — «Ночная звезда не лезет в контейнер», задание Сидоровича не сдать.
+-- Сюжетные и скрытые вещи — как раньше нельзя.
+local function art_can_put(item)
+    if not item:is_artefact() then return false end
+    if dsh.can_include_into_actor_items(item) then return true end
+    if not (db.actor:is_on_belt(item) or (db.actor.is_in_backpack and db.actor:is_in_backpack(item))) then
+        return false
+    end
+    local sect = item:section()
+    return not get_bool(sect, "quest_item") and not get_bool(sect, "dsh_rukzak_hide")
+        and get_u32(sect, "inv_grid_width", 0) > 0 and get_u32(sect, "inv_grid_height", 0) > 0
+end
+
+local function iterate_put_candidates(fn)
+    db.actor:iterate_ruck(fn, db.actor)
+    db.actor:iterate_belt(fn, db.actor)
+    if db.actor.iterate_backpack then
+        db.actor:iterate_backpack(fn, db.actor)
+    end
+end
+local radiation_unit = game.translate_string("ui_inv_actor_rad_unit")
+local radiation_v = get_float("actor_condition", "radiation_v")
+
+-- положить артефакт в контейнер перетаскиванием (как вещи в backpack)
+function inv_drag_drop(obj, me)
+    if obj:id() == me:id() then return end
+    if not get_bool(me:section(), "arc_usable") then return end
+    if not obj:is_artefact() then return end
+
+    local moved = false
+    if GetShift() then
+        local section = obj:section()
+        local to_move = {}
+        db.actor:iterate_ruck(
+            function(_, item)
+                if item:is_artefact()
+                    and item:section() == section
+                    and g_alife:object(item:id())
+                    and (not db.actor:marked_dropped(item))
+                    and dsh.can_include_into_actor_items(item)
+                then
+                    table.insert(to_move, item)
+                end
+            end,
+            db.actor
+        )
+        for _, art in ipairs(to_move) do
+            if not try_put_artefact(me, art) then
+                break
+            end
+            moved = true
+        end
+    else
+        moved = try_put_artefact(me, obj)
+    end
+
+    if moved then
+        if active_menu then
+            if active_menu.object:id() == me:id() then
+                active_menu:reload_artefacts()
+            end
+            active_menu.changed = true
+        end
+        jr_backpack_functions.refresh_opened_lists()
+    end
+end
+
+function try_put_artefact(box, art)
+    if not (box and art) then return false end
+    if art:id() == box:id() then return false end
+    if not get_bool(box:section(), "arc_usable") then return false end
+    if not art:is_artefact() then return false end
+    if not g_alife:object(art:id()) then return false end
+    if db.actor:marked_dropped(art) then return false end
+    if not art_can_put(art) then return false end -- порт 26.11 (план): и с пояса, и из рюкзака
+
+    local sect  = box:section()
+    local slots = get_u32(sect, "container_slots")
+    if not slots or slots < 1 then return false end
+
+    local sobj = g_alife:object(box:id())
+    if not sobj then return false end
+
+    local artefacts = arc_radiation.decode_custom_data(
+        sobj.custom_data, sobj:section_name(), slots
+    )
+
+    local dst
+    for _, t in ipairs(artefacts) do
+        if not t.section then
+            dst = t
+            break
+        end
+    end
+    if not dst then
+        if table.getn(artefacts) >= slots then
+            return false
+        end
+        dst = {}
+        table.insert(artefacts, dst)
+    end
+
+    dst.section   = art:section()
+    dst.condition = art:condition()
+    local art_sobj = g_alife:object(art:id())
+    if art_sobj.custom_data and art_sobj.custom_data ~= "" then
+        dst.custom_data = base64.enc(art_sobj.custom_data)
+    else
+        dst.custom_data = nil
+    end
+
+    sobj.custom_data = arc_radiation.encode_custom_data(
+        artefacts, sobj:section_name(), slots
+    )
+    apply_container_state(box, artefacts)
+    remove_item_from_inventory(art)
+    return true
+end
+
+function apply_container_state(box, artefacts)
+    local sect       = box:section()
+    local weight     = get_float(sect, "inv_weight")
+    local protection = get_u32(sect, "container_protection", 0)
+    if protection > 0 then
+        protection = (protection + 0.1) * radiation_v
+    end
+
+    local rad     = 0
+    local has_art = false
+    for _, t in ipairs(artefacts) do
+        if t.section then
+            has_art = true
+            weight  = weight + get_float(t.section, "inv_weight")
+            if protection > 0 and t.condition > 0 then
+                local rrs = get_float(t.section, "radiation_restore_speed", 0)
+                if rrs > protection then
+                    rad = rad + (rrs - protection)
+                end
+            end
+        end
+    end
+
+    dsh.set_inv_item_weight(box, weight)
+    local iitem = box:get_inventory_item()
+    ASSERT(
+        iitem, "[%s]: %s not an inventory_item", script_name(), box:name()
+    )
+    iitem.radiation_restore_speed = rad
+    arc_radiation.register_item(box:id(), rad)
+
+    if has_art then
+        set_item_ungroupable(box)
+    else
+        set_item_default_grouping(box)
+    end
+end
+
+function show_menu(obj)
+    local spwn  = arc_8container_menu(obj)
+    active_menu = spwn
+    level.start_stop_menu(spwn, true)
+end
+
+function possible_inv_change()
+    if active_menu then
+        active_menu.changed = true
+    end
+end
+
+class "arc_8container_menu" (CUIScriptWnd)
+function arc_8container_menu:__init(obj)
+    super()
+    self.object = obj
+    self:read_params()
+    self:load_artefacts()
+    self:load_inventory()
+    self:load_containers()
+
+    self.xml = CScriptXmlInit()
+    self.xml:ParseFile(self.xml_name)
+    self:DrawBackground()
+    self:draw_weight()
+    self:draw_artefacts()
+    self:draw_inventory()
+    self:rebind_callbacks()
+    self:subscribe_signals()
+
+    self.flying = {}
+    self.fly_it = {}
+end
+
+function arc_8container_menu:__finalize()
+end
+
+function arc_8container_menu:read_params()
+    local prefix  = "arc_ui_8container_menu."
+    local sect    = self.object:section()
+    self.xml_name = get_string(sect, prefix .. "xml")
+    self.menu_cfg = {}
+    for _, k1 in ipairs({ "put", "take" }) do
+        local prefix2 = prefix .. k1 .. "."
+        local t = {}
+        self.menu_cfg[k1] = t
+        for _, k2 in ipairs({ "row_size", "space", "x_start", "y_start" }) do
+            t[k2] = get_u32(sect, prefix2 .. k2);
+        end
+        t.space_x = get_u32(sect, prefix2 .. "space_x", t.space);
+        t.space_y = get_u32(sect, prefix2 .. "space_y", t.space);
+    end
+    self.protection = get_u32(sect, "container_protection", 0)
+    if self.protection > 0 then
+        self.protection = (self.protection + 0.1) * radiation_v
+    end
+    self.slots  = get_u32(sect, "container_slots")
+    self.weight = get_float(sect, "inv_weight")
+end
+
+function arc_8container_menu:load_artefacts()
+    local sobj = g_alife:object(self.object:id())
+    self.artefacts = arc_radiation.decode_custom_data(
+        sobj.custom_data, sobj:section_name(), self.slots
+    )
+end
+
+function arc_8container_menu:update_radiation()
+    local rad = 0
+    if self.protection > 0 then
+        for i, t in ipairs(self.artefacts) do
+            if t.section and t.condition > 0 then
+                local rrs = get_float(t.section, "radiation_restore_speed", 0)
+                if rrs > self.protection then rad = rad + (rrs - self.protection) end
+            end
+        end
+        local iitem = self.object:get_inventory_item()
+        ASSERT(
+            iitem, "[%s]: %s not an inventory_item", script_name(), self.object:name()
+        )
+        iitem.radiation_restore_speed = rad
+        arc_radiation.register_item(self.object:id(), rad)
+    end
+    return rad
+end
+
+function arc_8container_menu:update_grouping()
+    for i, t in ipairs(self.artefacts) do
+        if t.section then
+            set_item_ungroupable(self.object)
+            return
+        end
+    end
+    set_item_default_grouping(self.object)
+end
+
+function arc_8container_menu:save_artefacts()
+    local sobj = g_alife:object(self.object:id())
+    sobj.custom_data = arc_radiation.encode_custom_data(
+        self.artefacts, sobj:section_name(), self.slots
+    )
+    dsh.set_inv_item_weight(self.object, self.weight + self:draw_weight())
+    self:update_radiation()
+    self:update_grouping()
+end
+
+function arc_8container_menu:detach_button(s)
+    s.button   = nil
+    s.progress = nil
+    if s.flying then
+        for i, t in ipairs(self.flying) do
+            if s == t then
+                table.remove(self.flying, i)
+                s.flying = nil
+                break
+            end
+        end
+        ASSERT(
+            s.flying == nil,
+            "[%s]: %s not found in self.flying", script_name(), s:WindowName()
+        )
+    end
+    self.scrolled:DetachChild(s)
+end
+
+function arc_8container_menu:load_inventory()
+    local idx = {}
+    if self.inventory then
+        for _, t in ipairs(self.inventory) do
+            idx[t.id] = t
+        end
+    end
+
+    self.inventory = {}
+    local changed = false
+    iterate_put_candidates( -- порт 26.11 (план): подсумок, пояс артефактов и рюкзак
+        function(npc, obj)
+            if g_alife:object(obj:id())
+                and (not db.actor:marked_dropped(obj))
+                and obj:is_artefact()
+                and art_can_put(obj)
+            --  and get_float(obj:section(), "radiation_restore_speed", 0) > 0 -- только радиактивные арты в контейнер
+            then
+                local t     = {}
+                t.object    = obj
+                t.id        = obj:id()
+                t.section   = obj:section()
+                t.condition = obj:condition()
+                local sobj  = g_alife:object(obj:id())
+                if sobj.custom_data and sobj.custom_data ~= "" then
+                    t.custom_data = sobj.custom_data
+                end
+                table.insert(self.inventory, t)
+                if idx[obj:id()] then
+                    if t.condition < idx[obj:id()].condition then
+                        changed = true
+                    end
+                    t.button = idx[obj:id()].button
+                    idx[obj:id()] = nil
+                else
+                    changed = true
+                end
+            end
+        end
+    )
+
+    for id, t in pairs(idx) do
+        local s = t.button
+        self:detach_button(s)
+        changed = true
+    end
+
+    table.sort(
+        self.inventory,
+        function(a, b)
+            if a.section == b.section then
+                return a.condition > b.condition
+            else
+                return a.section < b.section
+            end
+        end
+    )
+
+    return changed
+end
+
+function arc_8container_menu:load_containers()
+    self.containers = {}
+    db.actor:iterate_ruck(
+        function(npc, obj)
+            if obj:section() == self.object:section()
+                and g_alife:object(obj:id())
+                and (not db.actor:marked_dropped(obj))
+            then
+                table.insert(self.containers, obj)
+            end
+        end,
+        db.actor
+    )
+    for i, obj in ipairs(self.containers) do
+        if obj:id() == self.object:id() then
+            if i == table.getn(self.containers) then
+                self.next_n = false
+            else
+                self.next_n = i + 1
+            end
+            if i == 1 then
+                self.prev_n = false
+            else
+                self.prev_n = i - 1
+            end
+            break
+        end
+    end
+end
+
+function arc_8container_menu:DrawBackground()
+    self.xml:InitWindow("main", 0, self)
+    self.xml:InitStatic("background", self)
+    self.info_wnd            = self.xml:InitStatic("info_wnd", self)
+
+    self.arts_weight         = self.xml:InitStatic("arts_weight", self)
+
+    local scroll             = self.xml:InitScrollView("scroll", self)
+    self.scrolled            = self.xml:InitStatic("scrolled", scroll)
+    self.min_scrolled_height = self.scrolled:GetHeight()
+    local art_box            = self.xml:InitStatic("art_box", self.scrolled)
+
+    self.btn_quit            = self.xml:InitButton("btn_quit", art_box)
+    self:Register(self.btn_quit, self.btn_quit:WindowName())
+
+    self.btn_prev = self.xml:InitButton("btn_prev", art_box)
+    self:Register(self.btn_prev, self.btn_prev:WindowName())
+    self.btn_prev:Show(self.prev_n and true or false)
+
+    self.btn_next = self.xml:InitButton("btn_next", art_box)
+    self:Register(self.btn_next, self.btn_next:WindowName())
+    self.btn_next:Show(self.next_n and true or false)
+end
+
+function arc_8container_menu:rebind_callbacks()
+    self:ClearCallbacks()
+
+    self:AddCallback(
+        self.btn_quit:WindowName(), ui_events.BUTTON_CLICKED,
+        self.on_quit, self
+    )
+    self:AddCallback(
+        self.btn_prev:WindowName(), ui_events.BUTTON_CLICKED,
+        self.prev_container, self
+    )
+    self:AddCallback(
+        self.btn_next:WindowName(), ui_events.BUTTON_CLICKED,
+        self.next_container, self
+    )
+
+    for i = 1, self.slots do
+        local idx = i
+        self:AddCallback(
+            "art_button_take_" .. idx, ui_events.BUTTON_CLICKED,
+            function(wnd) wnd:take_artefact(idx) end, self
+        )
+        self:AddCallback(
+            "art_button_take_" .. idx, ui_events.STATIC_FOCUS_RECEIVED,
+            function()
+                local src = self.artefacts[idx]
+                if src and src.section then
+                    self:show_art_info(self.info_wnd, src.section)
+                end
+            end
+        )
+    end
+
+    for i = 1, table.getn(self.inventory) do
+        local idx = i
+        self:AddCallback(
+            "art_button_put_" .. idx, ui_events.BUTTON_CLICKED,
+            function(wnd) wnd:put_artefact(idx) end, self
+        )
+        self:AddCallback(
+            "art_button_put_" .. idx, ui_events.STATIC_FOCUS_RECEIVED,
+            function()
+                local src = self.inventory[idx]
+                if src and src.section then
+                    self:show_art_info(self.info_wnd, src.section)
+                end
+            end
+        )
+    end
+end
+
+function arc_8container_menu:draw_weight()
+    local sum_weight = 0
+    for i, t in ipairs(self.artefacts) do
+        if t.section then
+            --log1("section="..t.section)
+            sum_weight = sum_weight + get_float(t.section, "inv_weight")
+        end
+    end
+    self.arts_weight:SetText(
+        string.format(game.translate_string("ui_inv_artifacts_weight"), sum_weight)
+    )
+    return sum_weight
+end
+
+function arc_8container_menu:make_art_button(t, act)
+    local s = self.xml:InitStatic("art_" .. act, self.scrolled)
+
+    local b = self.xml:InitButton("art_button_" .. act, s)
+    s.button = b
+    CIconParams(t.section):set_shader(b)
+    if t.condition > 0 then
+        local rad = get_float(t.section, "radiation_restore_speed", 0)
+        if rad > 0 and t.condition > 0 then
+            b:SetText(string.format("+%.0f%s", rad / radiation_v, radiation_unit))
+        end
+    end
+
+    local p = self.xml:InitProgressBar("condition_progess_bar_" .. act, s)
+
+    local button_pos = b:GetWndPos()
+    p:SetWidth(b:GetWidth() - 4)
+    p:SetWndPos(button_pos.x + 2, button_pos.y + b:GetHeight() - p:GetHeight() - 2)
+
+    s.progress = p
+    p:SetProgressPos(t.condition * 100)
+
+    return s
+end
+
+function arc_8container_menu:get_target_xy(k, pos)
+    local m = self.menu_cfg[k]
+    local x = m.x_start + (m.space_x * math.fmod(pos - 1, m.row_size))
+    local y = m.y_start + (m.space_y * math.floor((pos - 1) / m.row_size))
+    return x, y
+end
+
+function arc_8container_menu:show_art_info(wnd, section)
+    local text = ""
+
+    local inv_name = get_inv_name(section)
+    if is_developer_mode() then
+        text = inv_name .. " (" .. section .. ")\\n \\n"
+    else
+        text = inv_name .. "\\n \\n"
+    end
+
+    local af_text = ui_pda_article.get_art_info_text(section)
+    if af_text then
+        text = text .. af_text .. "\\n \\n%c[default]"
+    end
+
+    local cost = get_float(section, "cost", 0)
+    if cost ~= 0 then
+        text = text .. "\\n" .. game.translate_string("price_prefix_text") .. cost .. " RU"
+    end
+    local inv_weight = get_float(section, "inv_weight", 0)
+    if inv_weight ~= 0 then
+        text = text .. "\\n" .. string.format("%s: %.1f kg", game.translate_string("ui_inv_weight"), inv_weight)
+    end
+
+    wnd:SetText(text)
+end
+
+function arc_8container_menu:draw_artefacts()
+    for i, t in ipairs(self.artefacts) do
+        if t.section then
+            local s    = self:make_art_button(t, "take")
+            local x, y = self:get_target_xy("take", i)
+            s:SetWndPos(x, y)
+            self:Register(s.button, "art_button_take_" .. i)
+            t.button = s
+        end
+    end
+end
+
+function arc_8container_menu:take_artefact(n)
+    local src = self.artefacts[n]
+    local s   = src.button
+    if s.flying then return end
+
+    self.artefacts[n] = {}
+    self:save_artefacts()
+
+    local wpos = s:GetWndPos()
+    self:detach_button(s)
+
+    local sobj = amk.spawn_item_in_inv(src.section)
+    sobj = sobj:get_alife_object()
+    if src.custom_data then
+        sobj.custom_data = base64.dec(src.custom_data)
+    end
+    local iitem = sobj:get_inventory_item()
+    iitem.item_condition = src.condition
+
+    self.fly_it[sobj.id] = vector():set(wpos.x, wpos.y, 0)
+end
+
+function arc_8container_menu:draw_inventory()
+    local scrolled_h = self.min_scrolled_height
+    for i, t in ipairs(self.inventory) do
+        local s    = self:make_art_button(t, "put")
+        local x, y = self:get_target_xy("put", i)
+        s:SetWndPos(x, y)
+        self:Register(s.button, "art_button_put_" .. i)
+
+        t.button = s
+        local max_h = s:GetPosTop() + s:GetHeight()
+        if max_h > scrolled_h then scrolled_h = max_h end
+    end
+    if scrolled_h > self.min_scrolled_height then
+        self.scrolled:SetHeight(scrolled_h)
+    end
+end
+
+function remove_item_from_inventory(remove_item, npc)
+    if not npc then npc = db.actor end
+    if remove_item then
+        -- npc:mark_item_dropped(remove_item)
+        return amk.remove_item(remove_item)
+    end
+    return false
+end
+
+function arc_8container_menu:put_artefact(n)
+    local src = self.inventory[n]
+    if src.button.flying then return end
+
+    local dst, pos
+    for i, t in ipairs(self.artefacts) do
+        if not t.section then
+            dst = t
+            pos = i
+            break
+        end
+    end
+    if not dst then
+        if table.getn(self.artefacts) == self.slots then return end
+        dst = {}
+        table.insert(self.artefacts, dst)
+        pos = table.getn(self.artefacts)
+    end
+
+    for _, k in ipairs({ "section", "condition", "custom_data" }) do
+        dst[k] = src[k]
+    end
+    if dst.custom_data then
+        dst.custom_data = base64.enc(dst.custom_data)
+    end
+    self:save_artefacts()
+
+    local wpos = src.button:GetWndPos()
+    src.button:Show(false)
+    local s    = self:make_art_button(dst, "take")
+    local x, y = self:get_target_xy("take", pos)
+    s.flying   = {
+        progress   = 0.1,
+        start_pos  = vector():set(wpos.x, wpos.y, 0),
+        start_time = time_global(),
+        target_pos = vector():set(x, y, 0),
+    }
+    table.insert(self.flying, s)
+    s:SetWndPos(wpos.x, wpos.y)
+    self:Register(s.button, "art_button_take_" .. pos)
+    dst.button = s
+
+    remove_item_from_inventory(src.object)
+end
+
+function arc_8container_menu:subscribe_signals()
+    self.signals = {
+        { signal = "on_drop_before_all", fun = self.on_drop, self = self },
+        { signal = "on_take",            fun = self.on_take, self = self },
+    }
+    local sm = ogse_signals.get_mgr()
+    for _, s in ipairs(self.signals) do
+        sm:subscribe(s)
+    end
+end
+
+function arc_8container_menu:unsubscribe_signals()
+    local sm = ogse_signals.get_mgr()
+    for _, s in ipairs(self.signals) do
+        sm:unsubscribe(s)
+    end
+    self.signals = nil
+end
+
+function arc_8container_menu:on_drop(obj)
+    self.changed = true
+end
+
+function arc_8container_menu:on_take(obj)
+    self.changed = true
+end
+
+function arc_8container_menu:reload_inventory()
+    if not self:load_inventory() then return end
+    local scrolled_h = self.min_scrolled_height
+    for i, t in ipairs(self.inventory) do
+        local btn_name = "art_button_put_" .. i
+        local s = t.button
+        if s then
+            s.button:SetWindowName(btn_name)
+        else
+            s = self:make_art_button(t, "put")
+            self:Register(s.button, btn_name)
+            t.button = s
+        end
+        s.progress:SetProgressPos(t.condition * 100)
+        local x, y    = self:get_target_xy("put", i)
+        local fly_pos = self.fly_it[t.id]
+        if fly_pos then
+            s.flying = {
+                progress   = 0.1,
+                start_pos  = fly_pos,
+                start_time = time_global(),
+                target_pos = vector():set(x, y, 0),
+            }
+            s:SetWndPos(fly_pos.x, fly_pos.y)
+            self.fly_it[t.id] = nil
+            table.insert(self.flying, s)
+        elseif s.flying then
+            s.flying.target_pos = vector():set(x, y, 0)
+        else
+            s:SetWndPos(x, y)
+        end
+        local max_h = y + s:GetHeight()
+        if max_h > scrolled_h then scrolled_h = max_h end
+    end
+    if scrolled_h > self.min_scrolled_height then
+        self.scrolled:SetHeight(scrolled_h)
+    end
+    self:rebind_callbacks()
+end
+
+function arc_8container_menu:Update()
+    CUIScriptWnd.Update(self)
+    if self.changed then
+        self:reload_inventory()
+        self.changed = false
+    end
+    if table.getn(self.flying) then
+        self:update_flying()
+    end
+end
+
+function arc_8container_menu:update_flying()
+    for _, s in ipairs(self.flying) do
+        local t    = s.flying
+        local dt   = (time_global() - t.start_time) / 1000
+        t.progress = t.progress + dt * fly_speed
+        if t.progress > 1 then t.progress = 1 end
+        local p = vector():sub(t.target_pos, t.start_pos)
+        p:mul(t.progress)
+        p:add(t.start_pos)
+        s:SetWndPos(math.floor(p.x), math.floor(p.y))
+    end
+    for i = table.getn(self.flying), 1, -1 do
+        local s = self.flying[i]
+        if s.flying.progress == 1 then
+            table.remove(self.flying, i)
+            s.flying = nil
+        end
+    end
+end
+
+function arc_8container_menu:stop_flying()
+    for _, s in ipairs(self.flying) do
+        local t = s.flying
+        s:SetWndPos(t.target_pos.x, t.target_pos.y)
+    end
+    self.flying = {}
+end
+
+function arc_8container_menu:on_quit()
+    self:unsubscribe_signals()
+    self:GetHolder():start_stop_menu(self, true)
+    self:ClearCallbacks()
+    active_menu = false
+end
+
+function arc_8container_menu:OnKeyboard(dik, keyboard_action)
+    CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+    if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+        if dik == DIK_keys.DIK_ESCAPE then
+            self:on_quit()
+        end
+    end
+    return true
+end
+
+function arc_8container_menu:reload_artefacts()
+    self:stop_flying()
+    for _, t in ipairs(self.artefacts) do
+        if t.button then
+            self:detach_button(t.button)
+        end
+    end
+    self:load_artefacts()
+    self:draw_weight()
+    for i, t in ipairs(self.artefacts) do
+        if t.section then
+            local s = self:make_art_button(t, "take")
+            s:SetWndPos(self:get_target_xy("take", i))
+            self:Register(s.button, "art_button_take_" .. i)
+            t.button = s
+        end
+    end
+    self:rebind_callbacks()
+end
+
+function arc_8container_menu:next_container()
+    self.object = self.containers[self.next_n]
+    self.prev_n = self.next_n - 1
+    if self.next_n == table.getn(self.containers) then
+        self.next_n = false
+    else
+        self.next_n = self.next_n + 1
+    end
+    self.btn_prev:Show(true)
+    self.btn_next:Show(self.next_n and true or false)
+    self:reload_artefacts()
+end
+
+function arc_8container_menu:prev_container()
+    self.object = self.containers[self.prev_n]
+    self.next_n = self.prev_n + 1
+    if self.prev_n == 1 then
+        self.prev_n = false
+    else
+        self.prev_n = self.prev_n - 1
+    end
+    self.btn_prev:Show(self.prev_n and true or false)
+    self.btn_next:Show(true)
+    self:reload_artefacts()
+end

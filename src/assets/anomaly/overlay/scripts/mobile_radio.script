@@ -1,0 +1,50 @@
+-- –аци€ на телефоне (30.10, т. о-07): мод мен€ет частоту отпусканием Ђќгн€ї (+1) и Ђѕрицелаї (-1), когда в руке раци€
+-- и нет оружи€; ускорение Ч Shift (x10) и Alt (x50), которых на телефоне нет, а диапазон рации 30-300. ”держание кнопки
+-- листает частоту само: через 0,4 с Ч по 1, через 1,5 с Ч по 10 за шаг. ћен€ет частоту открытой функцией мода
+-- item_radio.change_freq, файлы мода не трогает.
+
+local DELAY, FAST, STEP = 400, 1500, 70
+local held, since, last
+
+function radio_in_hands()
+	local det = db.actor and db.actor:active_detector()
+	return det and det:section() == "detector_radio" and not db.actor:active_item()
+end
+
+function tick(now)
+	if not held then
+		return
+	end
+	if not radio_in_hands() then
+		held = nil
+		return
+	end
+	if now - since < DELAY or now - last < STEP then
+		return
+	end
+	last = now
+	local n = (now - since > FAST) and 10 or 1
+	item_radio.change_freq(held == DIK_keys.MOUSE_1 and n or -n)
+end
+
+function on_key_press(key)
+	if (key == DIK_keys.MOUSE_1 or key == DIK_keys.MOUSE_2) and radio_in_hands() then
+		held, since, last = key, time_global(), 0
+	end
+end
+
+function on_key_release(key)
+	if key == held then
+		held = nil
+	end
+end
+
+local function actor_on_update()
+	tick(time_global())
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("on_key_release", on_key_release)
+	RegisterScriptCallback("actor_on_update", actor_on_update)
+end

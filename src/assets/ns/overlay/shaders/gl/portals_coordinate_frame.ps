@@ -1,0 +1,64 @@
+// «Народная солянка»: portals_coordinate_frame.ps мода (DX11) перенесён на GL преобразователем port_portals.py с правками под GLSL ES
+#include "common.h"
+#define PORTALS_WORLD_INPUT
+#include "portals_visual_common.h"
+
+uniform float4 portals_coordinate_fx;
+
+portals_out portals_main(portals_v2p pin, bool is_front_face)
+{
+    portals_out pout;
+    float progress = saturate(portals_coordinate_fx.x);
+    float enabled = saturate(portals_coordinate_fx.y);
+    float2 local = pin.tc0 * 2.0 - 1.0;
+
+    float vertical_distance = abs(abs(local.x) - 0.950);
+    float horizontal_distance = abs(abs(local.y) - 0.950);
+    float vertical = portals_line_aa(vertical_distance, 0.0060)
+        * (1.0 - smoothstep(0.945, 0.970, abs(local.y)));
+    float horizontal = portals_line_aa(horizontal_distance, 0.0060)
+        * (1.0 - smoothstep(0.945, 0.970, abs(local.x)));
+
+    // Acquisition markers, then exact Y edges, then exact X edges. Because
+    // lifecycle progress is also driven backwards for closing, the geometry
+    // collapses through precisely the inverse sequence.
+    float marker_phase = smoothstep(0.025, 0.095, progress);
+    float vertical_phase = smoothstep(0.525, 0.725, progress);
+    float horizontal_phase = smoothstep(0.650, 0.835, progress);
+    float vertical_reveal = 1.0 - smoothstep(
+        vertical_phase * 0.965,
+        vertical_phase * 0.965 + 0.025,
+        abs(local.y)
+    );
+    float horizontal_reveal = 1.0 - smoothstep(
+        horizontal_phase * 0.965,
+        horizontal_phase * 0.965 + 0.025,
+        abs(local.x)
+    );
+    float edges = vertical * vertical_reveal + horizontal * horizontal_reveal;
+
+    float2 corner_delta = abs(abs(local) - 0.950);
+    float corner_vertical = portals_line_aa(corner_delta.x, 0.010)
+        * (1.0 - smoothstep(0.0, 0.135, corner_delta.y));
+    float corner_horizontal = portals_line_aa(corner_delta.y, 0.010)
+        * (1.0 - smoothstep(0.0, 0.135, corner_delta.x));
+    float corners = saturate(corner_vertical + corner_horizontal) * marker_phase;
+
+    // Sparse millimetre-like ticks keep the frame technical while preserving
+    // the intentionally straight silhouette.
+    float tick_pattern_x = 1.0 - smoothstep(0.455, 0.495, abs(frac(pin.tc0.x * 16.0) - 0.5));
+    float tick_pattern_y = 1.0 - smoothstep(0.455, 0.495, abs(frac(pin.tc0.y * 24.0) - 0.5));
+    float ticks = (horizontal * tick_pattern_x + vertical * tick_pattern_y)
+        * smoothstep(0.76, 0.94, progress) * 0.38;
+
+    float pulse = 0.94 + 0.06 * sin(timers.x * 3.6);
+    float intensity = saturate(edges + corners + ticks) * enabled;
+    float core = saturate(edges * 1.25 + corners * 1.5) * enabled;
+    float3 color = float3(0.10, 1.65, 0.52) * intensity * pulse;
+    color += float3(0.52, 2.20, 1.02) * core;
+
+    ns_clip(intensity - (1.0 / 255.0));
+    pout.main = float4(color * pin.fog * pin.fog, intensity);
+    pout.additional = float4(0.0, saturate(core), 0.0, saturate(core));
+    return pout;
+}

@@ -1,0 +1,18 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_condition.ps мода (DX11) на GL — полоса состояния оружия (m_actor_params.z)
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+uniform float4 m_affects;
+
+uniform float4 m_actor_params;
+float4 _main(v2p I)
+{
+	float4 t = tex2D(s_base, I.tc0);
+	t.a = (I.tc0.x < m_actor_params.z) ? 1.0 : 0.0;
+	t.r += (0.5 < m_actor_params.z) ? 0.0 : 0.5;
+	t.g -= (0.25 < m_actor_params.z) ? 0.0 : 0.5;
+	t.rgb += ns_noise(I.tc0 * timers.z) * m_affects.x * m_affects.x * 30.0;
+	return t;
+}

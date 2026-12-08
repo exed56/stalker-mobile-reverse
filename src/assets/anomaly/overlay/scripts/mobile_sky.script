@@ -1,0 +1,20 @@
+-- ЂЌебої в настройках лаунчера (30.10, форум 283: Ђвс€ игра мрачна€, тЄмна€ї). Ђясноеї Ч на врем€ игры погода мода
+-- чаще выбирает €сную и переменную облачность, реже тучи и дождь, без гроз и тумана. ‘айл настроек мода не мен€етс€:
+-- подмен€етс€ только ответ ui_options.get на частоту видов погоды (video/weather/<вид>_occurrence: 1 нет, 2 редко, 3 часто).
+
+local PRESET = { clear = 3, partly = 3, cloudy = 2, rain = 2, storm = 1, foggy = 1 }
+local orig_get
+
+function on_game_start()
+	if orig_get or not get_console_cmd(1, "anomaly_sky") then
+		return
+	end
+	orig_get = ui_options.get
+	ui_options.get = function(id)
+		local kind = type(id) == "string" and string.match(id, "^video/weather/(%a+)_occurrence$")
+		if kind and PRESET[kind] then
+			return PRESET[kind]
+		end
+		return orig_get(id)
+	end
+end

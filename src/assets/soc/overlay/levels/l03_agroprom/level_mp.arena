@@ -1,0 +1,27 @@
+[arena]
+points = 3
+tick = 5
+blowout_first = 420
+blowout_every = 480
+blowout_warn = 60
+blowout_len = 24
+shelter = 18
+base1 = -89.60, 4.12, -124.60
+base2 = 79.80, 0.18, 60.20
+base_radius = 32
+heart = -28.70, -0.21, -15.40
+
+[point0]
+; A Zapad
+pos = -70.00, 1.35, 14.70
+radius = 10
+
+[point1]
+; B Zavod
+pos = -4.20, -0.01, -9.80
+radius = 12
+
+[point2]
+; V Vostok
+pos = 70.00, 0.36, -60.20
+radius = 10

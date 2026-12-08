@@ -1,0 +1,64 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class game_sv_ArtefactHunt {
+public:
+    auto ArtefactSpawn_Allowed();
+    auto Artefact_MissCheck();
+    auto Artefact_NeedToRemove();
+    auto Artefact_NeedToSpawn();
+    auto Artefact_PrepareForRemove();
+    auto Artefact_PrepareForSpawn();
+    auto Assign_Artefact_RPoint(CSE_Abstract*);
+    auto CheckAlivePlayersInTeam(short);
+    auto CheckForAnyAlivePlayer();
+    auto CheckForTeamElimination();
+    auto CheckForTeamWin();
+    auto CheckRPUnblock();
+    auto Check_ForClearRun(game_PlayerState*);
+    auto ConsoleCommands_Clear();
+    auto ConsoleCommands_Create();
+    auto Create(shared_str&);
+    auto GetKillResult(game_PlayerState*, game_PlayerState*);
+    auto Get_ArtefactsCount();
+    auto Get_ArtefactsRespawnDelta();
+    auto Get_ArtefactsStayTime();
+    auto Get_BearerCantSprint();
+    auto Get_ReinforcementTime();
+    auto Get_ReturnPlayers();
+    auto Get_ShieldedBases();
+    auto LoadTeams();
+    auto MoveAllAlivePlayers();
+    auto OnArtefactOnBase(ClientID);
+    auto OnCreate(unsigned short);
+    auto OnDetach(unsigned short, unsigned short);
+    auto OnEvent(NET_Packet&, unsigned short, unsigned int, ClientID);
+    auto OnGiveBonus(KILL_RES, game_PlayerState*, game_PlayerState*, KILL_TYPE, SPECIAL_KILL_TYPE, CSE_Abstract*);
+    auto OnKillResult(KILL_RES, game_PlayerState*, game_PlayerState*);
+    auto OnObjectEnterTeamBase(unsigned short, unsigned short);
+    auto OnObjectLeaveTeamBase(unsigned short, unsigned short);
+    auto OnPlayerBuySpawn(ClientID);
+    auto OnPlayerHitPlayer(unsigned short, unsigned short, NET_Packet&);
+    auto OnPlayerHitPlayer_Case(game_PlayerState*, game_PlayerState*, SHit*);
+    auto OnPlayerKillPlayer(game_PlayerState*, game_PlayerState*, KILL_TYPE, SPECIAL_KILL_TYPE, CSE_Abstract*);
+    auto OnPlayerReady(ClientID);
+    auto OnRoundStart();
+    auto OnTimelimitExceed();
+    auto OnTouch(unsigned short, unsigned short, int);
+    auto Player_Check_Rank(game_PlayerState*);
+    auto RP_2_Use(CSE_Abstract*);
+    auto ReadOptions(shared_str&);
+    auto RemoveArtefact();
+    auto ReplicatePlayersStateToPlayer(ClientID);
+    auto RespawnAllNotAlivePlayers();
+    auto SetRP(CSE_Abstract*, RPoint*);
+    auto SpawnArtefact();
+    auto SwapTeams();
+    auto Update();
+    auto UpdatePlayersNotSendedMoveRespond();
+    auto WriteGameState(CInifile&, char const*, bool);
+    auto assign_RP(CSE_Abstract*, game_PlayerState*);
+    auto assign_rp_tmp(game_PlayerState*, std::__ndk1::vector<RPoint, xalloc<RPoint> >&, std::__ndk1::vector<unsigned int, xalloc<unsigned int> >&, std::__ndk1::vector<unsigned int, xalloc<unsigned int> >&, std::__ndk1::vector<ClientID, xalloc<ClientID> >&, bool);
+    auto check_Player_for_Invincibility(game_PlayerState*);
+    auto net_Export_State(NET_Packet&, ClientID);
+};

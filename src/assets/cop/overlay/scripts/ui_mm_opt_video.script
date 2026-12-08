@@ -1,0 +1,69 @@
+class "opt_video" (CUIWindow)
+
+function opt_video:__init() super()
+end
+
+function opt_video:__finalize()
+
+end
+
+function opt_video:InitControls(x, y, xml, handler)
+
+	self:SetWndPos(vector2():set(x,y))
+	self:SetWndSize(vector2():set(738,416))
+	self:SetAutoDelete(true)
+
+--	self.bk = xml:InitFrame			("frame", self)
+
+	local touch = is_touch_platform ~= nil and is_touch_platform()
+	local shifted = {}
+
+	table.insert(shifted, xml:InitStatic("tab_video:cap_brightness",	self))
+	table.insert(shifted, xml:InitTrackBar("tab_video:track_brightness",	self))
+
+	table.insert(shifted, xml:InitStatic("tab_video:cap_contrast",		self))
+	table.insert(shifted, xml:InitTrackBar("tab_video:track_contrast",	self))
+
+	table.insert(shifted, xml:InitStatic("tab_video:cap_gamma",			self))
+	table.insert(shifted, xml:InitTrackBar("tab_video:track_gamma",		self))
+
+	if not touch then
+		xml:InitStatic				("tab_video:cap_window_mode",		self)
+		xml:InitComboBox			("tab_video:list_window_mode",		self)
+
+		xml:InitStatic				("tab_video:cap_resolution",		self)
+		xml:InitComboBox			("tab_video:list_resolution",		self)
+	end
+
+	local cap_preset				= xml:InitStatic("tab_video:cap_preset",			self)
+	handler.combo_preset			= xml:InitComboBox("tab_video:list_presets",	self)
+	handler:Register				(handler.combo_preset,				"combo_preset")
+
+	local cap_renderer				= xml:InitStatic("tab_video:cap_renderer",			self)
+	handler.combo_renderer			= xml:InitComboBox("tab_video:list_renderer",		self)
+	handler:Register				(handler.combo_renderer, "combo_renderer")
+
+	btn		= xml:Init3tButton		("tab_video:btn_advanced",	self)
+	handler:Register				(btn, "btn_advanced_graphic")
+
+	-- Disable `combo_renderer` combobox control if `renderer` command locked
+	local _enable = true
+    if renderer_allow_override ~= nil then
+        _enable = renderer_allow_override()
+    end
+	handler.combo_renderer:Enable(_enable)
+	if touch then
+		cap_renderer:Show(false)
+		handler.combo_renderer:Show(false)
+		handler.combo_renderer:Enable(false)
+		local function lift(ctl, dy)
+			local p = ctl:GetWndPos()
+			ctl:SetWndPos(vector2():set(p.x, p.y - dy))
+		end
+		lift(cap_preset, 30)
+		lift(handler.combo_preset, 30)
+		for _, ctl in ipairs(shifted) do
+			lift(ctl, 90)
+		end
+	end
+end

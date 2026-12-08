@@ -1,0 +1,10 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_distort;
+
+void main()
+{
+	float4	distort	= tex2D(s_distort,v_t0.xy);
+	float	factor	= distort.a * dot(v_c0.rgb,float3(0.33));
+	SV_Target	= r1_out(float4(distort.rgb,factor));
+}

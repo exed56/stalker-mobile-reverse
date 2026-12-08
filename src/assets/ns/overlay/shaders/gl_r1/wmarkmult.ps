@@ -1,0 +1,9 @@
+#include "common.h"
+#include "r1_ps.h"
+
+void main()
+{
+	float4	res	= tex2D(s_base,v_t0.xy);
+	res.rgb	= lerp(float3(0.5), res.rgb, v_c0.a*v_t4.x);
+	SV_Target	= r1_aref(res);
+}

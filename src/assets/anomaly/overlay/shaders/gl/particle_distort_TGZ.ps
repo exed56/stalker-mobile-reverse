@@ -1,0 +1,11 @@
+// Преломление частиц BaS (TGZ): смещение берётся из s_distort, сила — альфа × средняя яркость цвета вершины.
+#include "common.h"
+#include "iostructs\p_particle.h"
+
+Texture2D	s_distort;
+
+float4 _main ( v2p I )
+{
+	float4	d	= tex2D(s_distort, I.tc0);
+	return float4(d.rgb, d.a * dot(I.c.rgb, float3(0.33)));
+}

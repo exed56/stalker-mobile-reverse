@@ -1,0 +1,11 @@
+#include "common.h"
+#include "r1_ps.h"
+uniform sampler2D s_clouds0;
+uniform sampler2D s_clouds1;
+
+void main()
+{
+	float4	s0	= tex2D(s_clouds0,v_t0.xy);
+	float4	s1	= tex2D(s_clouds1,v_t1.xy);
+	SV_Target	= v_c0*(s0+s1);
+}

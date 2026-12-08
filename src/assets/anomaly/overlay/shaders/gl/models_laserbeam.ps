@@ -1,0 +1,12 @@
+// Луч лазерного целеуказателя BaS (пиксельный). Яркость луча — shader_param_5.x,
+// его выставляет сценарий сборки командой консоли «shader_param_5 1|0» (вкл./выкл.).
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+uniform float4	shader_param_5;	// x — включён ли лазер (используется только x)
+
+float4 _main ( v2p I )
+{
+	float4	beam	= tex2D(s_base, I.tc0) * shader_param_5.x;
+	return float4(beam.rgb, beam.a * I.c0.a);
+}

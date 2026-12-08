@@ -1,0 +1,15 @@
+#include "common.h"
+#include "iostructs\p_postpr.h"
+
+// «Народная солянка»: маска неба для экранных лучей солнца — 1 там, где за точкой нет геометрии (три выборки)
+uniform float4 ns_fx7;	// ширина/высота, 1/ширина, 1/высота
+
+float ns_sky(float2 uv) { return tex2D(s_position, uv).z > 0.01 ? 0.0 : 1.0; }
+
+float4 _main(p_postpr I)
+{
+	float2 tc = I.Tex0;
+	float2 px = float2(ns_fx7.y, ns_fx7.z);
+	float m = (ns_sky(tc + float2(0.0, px.y)) + ns_sky(tc + float2(px.x, -0.65 * px.y)) + ns_sky(tc + float2(-px.x, -0.65 * px.y))) / 3.0;
+	return float4(m, m, m, 1.0);
+}

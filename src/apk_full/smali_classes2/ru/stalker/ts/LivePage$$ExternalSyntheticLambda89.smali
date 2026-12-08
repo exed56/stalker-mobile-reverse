@@ -1,0 +1,36 @@
+.class public final synthetic Lru/stalker/ts/LivePage$$ExternalSyntheticLambda89;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lru/stalker/ts/LivePage;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lru/stalker/ts/LivePage;)V
+    .locals 0
+
+    .line 0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lru/stalker/ts/LivePage$$ExternalSyntheticLambda89;->f$0:Lru/stalker/ts/LivePage;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .locals 1
+
+    .line 0
+    iget-object v0, p0, Lru/stalker/ts/LivePage$$ExternalSyntheticLambda89;->f$0:Lru/stalker/ts/LivePage;
+
+    invoke-static {v0}, Lru/stalker/ts/LivePage;->$r8$lambda$WIDgNnxCpeQSHiXKGhbyP8oGa68(Lru/stalker/ts/LivePage;)V
+
+    return-void
+.end method

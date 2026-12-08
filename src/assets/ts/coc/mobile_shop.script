@@ -1,0 +1,20 @@
+-- CoC 1.4.22: тайники заполняются coc_treasure_manager и хранятся в .scoc.
+-- Открываем только ещё не отмеченные непустые тайники текущей локации.
+function stashes()
+    if not db.actor or not coc_treasure_manager or not coc_treasure_manager.caches then return 0 end
+    local sim = alife()
+    local graph = game_graph()
+    local here = graph:vertex(db.actor:game_vertex_id()):level_id()
+    local n = 0
+    for id, contents in pairs(coc_treasure_manager.caches) do
+        if contents and level.map_has_object_spot(id, "treasure") == 0 then
+            local se = sim:object(id)
+            if se and graph:vertex(se.m_game_vertex_id):level_id() == here then
+                level.map_add_object_spot_ser(id, "treasure", "")
+                n = n + 1
+            end
+        end
+    end
+    if n > 0 then news_manager.send_treasure(0) end
+    return n
+end

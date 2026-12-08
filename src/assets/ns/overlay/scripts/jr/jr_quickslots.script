@@ -1,0 +1,310 @@
+function attach(sm)
+    sm:subscribe({ signal = "on_item_to_beltUsable", fun = this.on_item_to_beltUsable })
+
+    sm:subscribe({ signal = "on_item_to_ruck", fun = this.check_item_drop })
+    sm:subscribe({ signal = "on_item_to_backpack", fun = check_item_drop })
+    sm:subscribe({ signal = "on_drop", fun = this.check_item_drop })
+    sm:subscribe({ signal = "on_drop_before_all", fun = this.check_item_drop })
+
+    sm:subscribe({ signal = "on_key_down", fun = on_key_down })
+    sm:subscribe({ signal = "on_select_item", fun = this.on_select_item })
+    -- 26.11 (план): быструю клавишу можно назначить из обычного меню предмета.
+    sm:subscribe({ signal = "on_item_menu", fun = this.on_item_menu })
+    sm:subscribe({ signal = "on_item_menu_execute", fun = this.on_item_menu_execute })
+    sm:subscribe({ signal = "on_inventory_hide", fun = this.reset })
+
+    sm:subscribe({ signal = "on_spawn", fun = this.on_spawn })
+
+    sm:subscribe({ signal = "on_update", fun = show_hud })
+    sm:subscribe({ signal = "on_first_update", fun = init_hud })
+end
+
+local hotkeys = {
+    -- ["bread"] = DIK_keys.DIK_F1
+}
+
+local need_update_icon = false
+
+function on_spawn()
+    hotkeys = ogse.load_var_safe("jr_quickslots") or {}
+end
+
+function on_item_to_beltUsable(obj)
+    --log1("add useable item")
+    update_item_text(obj)
+    need_update_icon = true
+end
+
+function check_item_drop(obj)
+    if not level.is_removing_objects() and get_bool(obj:section(), "beltUsable") then
+        --log1("remove usable item")
+        update_item_text(obj)
+        need_update_icon = true
+    end
+end
+
+function update_item_text(obj)
+    local section = obj:section()
+    local inv_item = obj:get_inventory_item()
+    if hotkeys[section] and db.actor:is_on_beltUsable(obj) then
+        inv_item.custom_text = dik_to_local_keyname(hotkeys[section])
+    else
+        inv_item.custom_text = ""
+    end
+end
+
+local last_selected_id = nil
+
+function on_select_item(obj)
+    --log1("on_select_item id = ".. obj:id())
+    last_selected_id = obj:id()
+end
+
+function reset()
+    last_selected_id = nil
+end
+
+-- Есть ли предмет быстрого доступа на заданной клавише (F1-F10) и в наличии на поясе.
+function has_quickslot_item(key)
+    if not (key >= DIK_keys.DIK_F1 and key <= DIK_keys.DIK_F10) then
+        return false
+    end
+    for k, v in pairs(hotkeys) do
+        if v == key then
+            local found = false
+            db.actor:iterate_beltUsable(function(dummy, obj)
+                if obj:section() == k then
+                    found = true
+                    return true
+                end
+            end)
+            if found then return true end
+        end
+    end
+    return false
+end
+
+local function set_hotkey(obj, key)
+    local section = obj:section()
+    if hotkeys[section] == key then
+        hotkeys[section] = nil
+    else
+        for name, assigned in pairs(hotkeys) do
+            if assigned == key then hotkeys[name] = nil end
+        end
+        hotkeys[section] = key
+    end
+    db.actor:iterate_beltUsable(function(_, item) update_item_text(item) end)
+    need_update_icon = true
+    ogse.save_var("jr_quickslots", hotkeys)
+end
+
+local mobile_quickslot_tag = 22000
+local function can_bind_item(obj)
+    return obj and db.actor and level.main_input_receiver() == level.get_inventory_wnd()
+        and db.actor:is_on_beltUsable(obj)
+end
+
+function on_item_menu(menu, obj)
+    if not can_bind_item(obj) then return end
+    local bound = hotkeys[obj:section()]
+    local used = {}
+    for _, key in pairs(hotkeys) do used[key] = true end
+    if bound then
+        menu:AddItem(string.format(game.translate_string("mobile_ns_slot_unbind"), dik_to_local_keyname(bound)), mobile_quickslot_tag)
+    end
+    for slot = 1, 4 do
+        local key = DIK_keys["DIK_F" .. slot]
+        if key and not used[key] then
+            menu:AddItem(string.format(game.translate_string("mobile_ns_slot_bind"), dik_to_local_keyname(key)), mobile_quickslot_tag + slot)
+            return
+        end
+    end
+end
+
+function on_item_menu_execute(tag, obj)
+    if tag < mobile_quickslot_tag or tag > mobile_quickslot_tag + 10 or not can_bind_item(obj) then return end
+    local slot = tag - mobile_quickslot_tag
+    local key = slot == 0 and hotkeys[obj:section()] or DIK_keys["DIK_F" .. slot]
+    if key then set_hotkey(obj, key) end
+end
+
+function on_key_down(key, bind)
+    if not (key >= DIK_keys.DIK_F1 and key <= DIK_keys.DIK_F10) then
+        return
+    end
+
+    if not level.main_input_receiver()
+        and not GetControl()
+        and not GetShift()
+        and not GetAlt()
+    then
+
+        if not db.actor:alive()
+            or db.actor:zoom_mode()
+            or not jr_actor_animation.allow_animation()
+            or jr_actor_animation.is_animation()
+            or (laucer_items_anims and laucer_items_anims.is_using and laucer_items_anims.is_using())
+        then
+            return
+        end
+
+        local item = nil
+
+        for k, v in pairs(hotkeys) do
+            if v == key then
+                db.actor:iterate_beltUsable(function(dummy, obj)
+                    if obj:section() == k then
+                        item = obj
+                        return true
+                    end
+                end)
+            end
+        end
+
+        if item then
+            db.actor:eat(item)
+        end
+
+        return
+    end
+
+    if level.main_input_receiver() ~= level.get_inventory_wnd() then
+        return
+    end
+
+    if last_selected_id then -- and GetControl() and GetShift()  ???
+        --log1("bind...")
+
+        local obj = level.object_by_id(last_selected_id)
+        if not (obj and db.actor:is_on_beltUsable(obj)) then
+            --log1("not on belt!...")
+            if not obj then
+                --log1("lost obj ?")
+                last_selected_id = nil
+            end
+            return
+        end
+
+        set_hotkey(obj, key)
+    end
+end
+
+local hud_wnd_icons = {}
+local hud_wnd_values = {}
+local hud_wnd_hotkeys = {}
+
+function init_hud()
+    hud_wnd_icons = {}
+    hud_wnd_values = {}
+    hud_wnd_hotkeys = {}
+
+    local hud = g_hud
+
+    local icons = {
+        "quick_slot_1",
+        "quick_slot_2",
+        "quick_slot_3",
+        "quick_slot_4",
+        "quick_slot_5",
+
+        "quick_slot_6",
+        "quick_slot_7",
+        "quick_slot_8",
+        "quick_slot_9",
+        "quick_slot_10",
+    }
+
+    for k, v in ipairs(icons) do
+        hud:AddCustomStatic(v, true)
+
+        local _wnd_icon = hud:GetCustomStatic(v):wnd()
+
+        table.insert(hud_wnd_icons, _wnd_icon)
+
+        local _wnd_value = CUIStatic()
+        _wnd_value:SetAutoDelete(true)
+        _wnd_value:Init(1, 1, 16, 16)
+
+        _wnd_icon:AttachChild(_wnd_value)
+
+        table.insert(hud_wnd_values, _wnd_value)
+
+        local _wnd_key = CUIStatic()
+        _wnd_key:SetAutoDelete(true)
+        _wnd_key:Init(1, _wnd_icon:GetHeight() - 10, 16, 16)
+        _wnd_key:SetTextColorEx(GetColorDef("yellow"))
+
+        _wnd_icon:AttachChild(_wnd_key)
+
+        table.insert(hud_wnd_hotkeys, _wnd_key)
+    end
+
+    need_update_icon = true
+end
+
+function show_hud()
+    if not need_update_icon then
+        return
+    end
+
+    --log1("update hud")
+
+    need_update_icon = false
+
+    for i = 1, table.getn(hud_wnd_values) do
+        hud_wnd_icons[i]:TextureOff()
+        hud_wnd_hotkeys[i]:SetText("")
+        hud_wnd_values[i]:SetText("")
+    end
+
+    local items = {}
+    local items_cnt = {}
+
+    --    db.actor:iterate_beltUsable(function(dummy, obj)
+    --        if not items_cnt[obj:section()] then
+    --            items_cnt[obj:section()] = 0
+    --        end
+    --
+    --        items_cnt[obj:section()] = items_cnt[obj:section()] + 1
+    --    end)
+    --
+    --    for a = DIK_keys.DIK_F1, DIK_keys.DIK_F10 do
+    --        for k, v in pairs(hotkeys) do
+    --            if v == a then
+    --                if items_cnt[k] then
+    --                    table.insert(items, k)
+    --                end
+    --            end
+    --        end
+    --    end
+
+    for a = DIK_keys.DIK_F1, DIK_keys.DIK_F10 do
+        for k, v in pairs(hotkeys) do
+            if v == a then
+                table.insert(items, k)
+                if not items_cnt[k] then
+                    items_cnt[k] = 0
+                end
+            end
+        end
+    end
+    db.actor:iterate_beltUsable(function(dummy, obj)
+        if items_cnt[obj:section()] then
+            items_cnt[obj:section()] = items_cnt[obj:section()] + 1
+        end
+    end)
+
+    local d = 10 - #items -- заполнять будем так что б выровнять по правому краю, панель артов будет выровняна по левому
+
+    for k, v in ipairs(items) do
+        local section = v
+        local num = k + d
+
+        hud_wnd_icons[num]:TextureOn()
+        CIconParams(section):set_shader(hud_wnd_icons[num])
+
+        hud_wnd_values[num]:SetText("x" .. items_cnt[section])
+        hud_wnd_hotkeys[num]:SetText(hotkeys[section] and dik_to_local_keyname(hotkeys[section]) or "")
+    end
+end

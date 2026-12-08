@@ -1,0 +1,63 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class CMainMenu {
+public:
+    auto Activate(bool);
+    CMainMenu();
+    auto CanSkipSceneRendering();
+    auto CancelDownload();
+    auto CheckForErrorDlg();
+    auto DestroyInternal(bool);
+    auto FillDebugTree(CUIDebugState const&);
+    auto GetAccountMngr();
+    auto GetCDKeyFromRegistry();
+    auto GetDemoInfo(char const*);
+    auto GetGSVer();
+    auto GetLoginMngr();
+    auto GetPatchProgress();
+    auto GetPlayerName();
+    auto GetProfileStore();
+    auto Hide_CTMS_Dialog();
+    auto IR_OnActivate();
+    auto IR_OnControllerHold(int, ControllerAxisState const&);
+    auto IR_OnControllerPress(int, ControllerAxisState const&);
+    auto IR_OnControllerRelease(int, ControllerAxisState const&);
+    auto IR_OnDeactivate();
+    auto IR_OnKeyboardHold(int);
+    auto IR_OnKeyboardPress(int);
+    auto IR_OnKeyboardRelease(int);
+    auto IR_OnMouseHold(int);
+    auto IR_OnMouseMove(int, int);
+    auto IR_OnMousePress(int);
+    auto IR_OnMouseRelease(int);
+    auto IR_OnMouseWheel(float, float);
+    auto IR_OnTextInput(char const*);
+    auto IsActive() const;
+    auto IsCDKeyIsValid();
+    auto OnDeviceCreate();
+    auto OnDeviceReset();
+    auto OnDownloadMPMap(CUIWindow*, void*);
+    auto OnDownloadMPMap_CopyURL(CUIWindow*, void*);
+    auto OnFrame();
+    auto OnLoadError(char const*);
+    auto OnPatchCheck(bool);
+    auto OnRender();
+    auto OnRenderPPUI_PP();
+    auto OnRenderPPUI_main();
+    auto OnRenderPPUI_query();
+    auto OnSessionTerminate(char const*);
+    auto OnUIReset();
+    auto RegisterPPDraw(CUIWindow*);
+    auto ReloadUI();
+    auto Screenshot(IRender::ScreenshotMode, char const*);
+    auto SetErrorDialog(CMainMenu::EErrorDlg);
+    auto SetNeedVidRestart();
+    auto Show_CTMS_Dialog();
+    auto Show_DownloadMPMap(char const*, char const*);
+    auto SwitchToMultiplayerMenu();
+    auto UnregisterPPDraw(CUIWindow*);
+    auto ValidateCDKey();
+    auto script_register(lua_State*);
+    ~CMainMenu();
+};

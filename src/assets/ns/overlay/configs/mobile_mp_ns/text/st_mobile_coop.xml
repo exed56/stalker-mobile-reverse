@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="mobile_coop_revived">
+		<text>Тяжёлое ранение — напарник вытащил вас. Держитесь рядом с отрядом</text>
+	</string>
+	<string id="mobile_coop_mate_down">
+		<text>Напарник тяжело ранен и вернулся к вам</text>
+	</string>
+	<string id="mobile_coop_joined">
+		<text>В отряд вступил</text>
+	</string>
+	<string id="mobile_coop_left">
+		<text>Отряд покинул</text>
+	</string>
+	<string id="mobile_coop_chat_old">
+		<text>У командира старая версия игры — чат отряда заработает, когда он обновится</text>
+	</string>
+	<string id="mobile_coop_talk_refused">
+		<text>Сейчас не хочет разговаривать</text>
+	</string>
+	<string id="mobile_coop_talk_busy">
+		<text>Командир сейчас сам разговаривает — попробуйте чуть позже</text>
+	</string>
+	<string id="mobile_coop_talk_host">
+		<text>Переговоры ведёт командир отряда</text>
+	</string>
+	<string id="mobile_coop_quest_item">
+		<text>Сюжетные вещи берёт командир отряда</text>
+	</string>
+	<string id="mobile_coop_host_dead">
+		<text>Командир погиб — ждём, пока он загрузит сохранение</text>
+	</string>
+	<string id="mobile_coop_downed">
+		<text>Вы тяжело ранены! Напарник поднимет вас, если подойдёт вплотную. Осталось секунд:</text>
+	</string>
+	<string id="mobile_coop_raising">
+		<text>Напарник рядом — поднимаемся… Осталось секунд:</text>
+	</string>
+	<string id="mobile_coop_raised">
+		<text>Напарник поднял вас на ноги</text>
+	</string>
+	<string id="mobile_coop_died">
+		<text>Вы погибли. Снаряжение осталось на теле</text>
+	</string>
+	<string id="mobile_coop_host_quit">
+		<text>Командир вышел из игры — отряд распущен</text>
+	</string>
+	<string id="mobile_coop_rejoin">
+		<text>Связь с отрядом восстановилась — вы снова рядом с командиром</text>
+	</string>
+	<string id="mobile_coop_surge_warn">
+		<text>Выброс! Срочно в укрытие — в открытой Зоне не выжить</text>
+	</string>
+	<string id="mobile_coop_died_wait">
+		<text>Вы погибли. Снаряжение осталось на теле — скоро вернётесь в строй рядом с командиром</text>
+	</string>
+</string_table>

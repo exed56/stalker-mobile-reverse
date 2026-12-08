@@ -1,0 +1,11 @@
+// Луч лазерного целеуказателя BaS (статика, пиксельный). shader_param_5.x — вкл./выкл. из сценария сборки.
+#include "common.h"
+#include "r1_ps.h"
+
+uniform float4	shader_param_5;
+
+void main()
+{
+	float4	beam	= tex2D(s_base, v_t0.xy) * shader_param_5.x;
+	SV_Target	= r1_out(float4(beam.rgb, beam.a * v_c0.a));
+}

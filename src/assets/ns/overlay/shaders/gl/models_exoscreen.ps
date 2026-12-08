@@ -1,0 +1,14 @@
+#include "common.h"
+#include "iostructs\p_lplanes.h"
+
+// «Народная солянка»: models_exoscreen.ps мода (DX11) на GL — экран экзоскелета, шум при выбросе
+float ns_rand(float2 p) { return frac(cos(dot(p, float2(23.14069263277926, 2.665144142690225))) * 12345.6789); }
+float ns_noise(float2 co) { return frac(sin(dot(co, float2(12.9898, 78.233))) * 43758.5453) * 0.5; }
+uniform float4 m_affects;
+
+float4 _main(v2p I)
+{
+	float4 t = tex2D(s_base, I.tc0);
+	t.rgb += ns_noise(I.tc0 * timers.z) * m_affects.x * 2.0;
+	return float4(t.rgb, t.a * I.c0.a);
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- 26.11 (план): лента показывает имя перехода погоды при выходе из тумана. -->
+    <string id="st_weather_cloudy_from_foggy">
+        <rus>Туман рассеивается, облачно</rus>
+    </string>
+</string_table>

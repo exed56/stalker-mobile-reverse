@@ -1,0 +1,1161 @@
+<game_information_portions>
+
+    <!-- ОТЛАДКА -->
+    <info_portion id="nemrude_spawn">
+        <action>nemrude.nemrude_spawn</action>
+    </info_portion>
+    <info_portion id="nemrude_dell">
+        <action>nemrude.nemrude_dell</action>
+    </info_portion>
+    <info_portion id="nemrude_spawn_test">
+        <action>nemrude.nemrude_spawn_test</action>
+    </info_portion>
+
+    <!-- Тайник Пули -->
+    <info_portion id="info_taynik_pulya_generators">
+        <article>taynik_pulya_generators</article>
+    </info_portion>
+    <info_portion id="info_taynik_pulya_zombi">
+        <article>taynik_pulya_zombi</article>
+    </info_portion>
+    <info_portion id="info_taynik_pulya_trailer">
+        <article>taynik_pulya_trailer</article>
+    </info_portion>
+
+    <!-- Лесник, квест с грибами -->
+    <info_portion id="forest_lesnik_mushroom_start_info">
+        <task>forest_lesnik_mushroom</task>
+    </info_portion>
+    <info_portion id="forest_lesnik_mushroom_have_info"></info_portion>
+    <info_portion id="forest_lesnik_mushroom_done_info"></info_portion>
+
+    <!-- Тайник Лесника -->
+    <info_portion id="info_taynik_lesnik_shahta">
+        <article>taynik_lesnik_shahta</article>
+    </info_portion>
+    <info_portion id="info_taynik_lesnik_blockpost">
+        <article>taynik_lesnik_blockpost</article>
+    </info_portion>
+    <info_portion id="info_taynik_lesnik_height">
+        <article>taynik_lesnik_height</article>
+    </info_portion>
+
+    <!-- Фанат, квест с бандитами и общаком -->
+    <info_portion id="fanat_del_quest_start">
+        <task>fanat_del_quest</task>
+    </info_portion>
+    <info_portion id="fanat_del_quest_gain"></info_portion>
+    <info_portion id="fanat_del_quest_have"></info_portion>
+    <info_portion id="fanat_del_quest_done"></info_portion>
+
+    <!-- Тайники Пиночета -->
+    <info_portion id="info_pinochet_taynik">
+        <article>pinochet_taynik</article>
+    </info_portion>
+
+    <!-- Тайник Кости на ЧАЭС-2 -->
+    <info_portion id="stancia2_kostya_taynik1_start1">
+        <task>stancia2_taynik1</task>
+    </info_portion>
+    <info_portion id="stancia2_kostya_taynik1_start2">
+        <task>stancia2_taynik2</task>
+    </info_portion>
+    <info_portion id="stancia2_kostya_taynik1_start3">
+        <task>stancia2_taynik3</task>
+    </info_portion>
+    <info_portion id="stancia2_kostya_taynik1_start4">
+        <task>stancia2_taynik4</task>
+    </info_portion>
+    <info_portion id="kostya_stancia2_pda_have"></info_portion>
+    <info_portion id="kostya_stancia2_pda_done"></info_portion>
+    <info_portion id="kostya_stancia2_taynik_start"></info_portion>
+
+    <!-- Серый, квест на артмод -->
+    <info_portion id="gar_seriy_artmod_start_info">
+        <task>gar_seriy_artmod</task> 
+    </info_portion>
+    <info_portion id="gar_seriy_artmod_have_info"></info_portion>
+    <info_portion id="gar_seriy_artmod_done_info"></info_portion>
+
+    <!-- Инфа с ПДА Паука в ПДА Стрелка -->
+    <info_portion id="payk_pda_info">
+        <article>payk_pda</article>
+        <article>mutant_spider_general</article>
+    </info_portion>
+
+    <!-- Бром, квест на Протекту -->
+    <info_portion id="del_brom_abakan_start_info">
+        <task>del_brom_abakan</task>
+    </info_portion>
+    <info_portion id="del_brom_abakan_have_info"></info_portion>
+    <info_portion id="del_brom_abakan_done_info"></info_portion>
+
+    <!-- Кальтер, линейка квестов с складом контейнеров -->
+    <info_portion id="jup_kalter_newstory_start_info">
+        <task>jup_kalter_newstory</task>
+        <action>nemrude.stalker_conductors_spawn</action>
+    </info_portion>
+    <info_portion id="jup_kalter_newstory_done_info"></info_portion>
+
+    <info_portion id="jup_kalter_ammunition_start_info">
+        <task>jup_kalter_ammunition</task>
+        <action>nemrude.military_kalter_task</action>
+        <action>nemrude.kalter_quest_spawn</action>
+    </info_portion>
+    <info_portion id="jup_kalter_ammunition_have_info"></info_portion>
+    <info_portion id="jup_kalter_ammunition_gain_info"></info_portion>
+    <info_portion id="jup_kalter_ammunition_done_info"></info_portion>
+    <info_portion id="jup_kalter_brdm_failed"></info_portion>
+
+    <info_portion id="jup_kalter_monsters_start_info">
+        <task>jup_kalter_monsters</task>
+    </info_portion>
+    <info_portion id="jup_kalter_monsters_have_info"></info_portion>
+    <info_portion id="jup_kalter_monsters_have2_info"></info_portion>
+    <info_portion id="jup_kalter_monsters_have3_info"></info_portion>
+    <info_portion id="jup_kalter_monsters_have4_info"></info_portion>
+    <info_portion id="jup_kalter_monsters_done_info"></info_portion>
+
+    <info_portion id="jup_kalter_shturm_start_info">
+        <task>jup_kalter_shturm</task>
+        <action>nemrude.stalkers_spawn_quest</action>
+    </info_portion>
+    <info_portion id="jup_kalter_shturm_have_info"></info_portion>
+    <info_portion id="jup_kalter_shturm_have2_info"></info_portion>
+    <info_portion id="jup_kalter_shturm_have3_info"></info_portion>
+    <info_portion id="jup_kalter_shturm_done_info"></info_portion>
+    <info_portion id="zloy_dima_attack"></info_portion>
+    <info_portion id="zloy_dima_dead"></info_portion>
+
+    <!-- Новые тайники Кости -->
+    <info_portion id="kostya_news_tayniki_info"></info_portion>
+    <info_portion id="kostya_news_tayniki_start_info">
+        <task>kostya_news_tayniki</task>
+    </info_portion>
+    <info_portion id="kostya_news_tayniki_have_info"></info_portion>
+    <info_portion id="kostya_news_tayniki_done_info"></info_portion>
+
+    <info_portion id="sklad_code_door_unlocked"></info_portion>
+    <info_portion id="pda_voyak_est"></info_portion>
+    <info_portion id="kostya_pda_voyak_out"></info_portion>
+    <info_portion id="pda_voyak_repair">
+        <task>kostya_news_tayniki_sms</task>
+    </info_portion>
+
+    <info_portion id="kostya_poisk_start">
+        <task>kostya_poisk_start</task>
+    </info_portion>
+    <info_portion id="kostya_poisk_finish"></info_portion>
+
+    <info_portion id="kostya_poisk_taynik_start">
+        <task>kostya_poisk_taynik</task>
+    </info_portion>
+    <info_portion id="kostya_poisk_taynik_finish"></info_portion>
+
+    <info_portion id="kostya_poisk_taynik2_start">
+        <task>kostya_poisk_taynik2</task>
+    </info_portion>
+    <info_portion id="kostya_poisk_taynik2_finish"></info_portion>
+
+    <info_portion id="kostya_poisk_taynik3_start">
+        <task>kostya_poisk_taynik3</task>
+    </info_portion>
+    <info_portion id="kostya_poisk_taynik3_finish"></info_portion>
+
+    <info_portion id="poisk_taynik_voyak">
+        <task>poisk_taynik_voyak</task>
+    </info_portion>
+    <info_portion id="poisk_taynik_voyak_finish"></info_portion>
+    <info_portion id="poisk_taynik_voyak1"></info_portion>
+
+    <!-- БТР по квестам Кости -->
+    <info_portion id="btr82_key_have_info">
+        <article>key_btr82</article>
+    </info_portion>
+
+    <!-- Диалог с Кузей по поводу Шерстюка -->
+    <info_portion id="kuznecov_about_sherstuk_info">
+        <article>storyline_kuznecov_about_sherstuk</article>
+    </info_portion>
+
+    <!-- Квест от Захара с кровососом -->
+    <info_portion id="zahar_krovosos_quest_start_info">
+        <task>zahar_krovosos_quest</task>
+    </info_portion>
+    <info_portion id="zahar_krovosos_quest_gain_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_gain2_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_gain3_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_gain4_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_gain5_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_have_info"></info_portion>
+    <info_portion id="zahar_krovosos_quest_done_info"></info_portion>
+
+
+    <!-- Квест от Фаната с тайником -->
+    <info_portion id="fanat_taynik_quest_start_info">
+        <task>fanat_taynik_quest</task>
+    </info_portion>
+    <info_portion id="fanat_taynik_quest_have_info"></info_portion>
+    <info_portion id="fanat_taynik_quest_done_info"></info_portion>
+    <info_portion id="fanat_taynik_quest_done2_info"></info_portion>
+
+    <!-- Квест от Дэна на ножи -->
+    <info_portion id="den_knifes_quest_start_info">
+        <task>den_knifes_quest</task>
+    </info_portion>
+    <info_portion id="den_knifes_quest_done_info"></info_portion>
+    <info_portion id="find_knifes_info"></info_portion>
+
+    <!-- Квест от Макса на кейс и вертолёты -->
+    <info_portion id="max_helicopters_quest_start_info">
+        <task>max_helicopters_quest</task>
+    </info_portion>
+    <info_portion id="have_flight_log">
+        <article>flight_log</article>
+    </info_portion>
+    <info_portion id="marsh_quest_heli_spawn">
+        <action>nemrude.spawn_marsh_heli</action>
+    </info_portion>
+    <info_portion id="max_helicopters_quest_gain_info"></info_portion>
+    <info_portion id="max_helicopters_quest_gain2_info"></info_portion>
+    <info_portion id="max_helicopters_quest_gain3_info"></info_portion>
+    <info_portion id="max_helicopters_quest_done_info"></info_portion>
+    <info_portion id="nemrude_bandits_can_attack"></info_portion>
+    <info_portion id="helicopter_case_opened_info"></info_portion>
+
+    <!-- Квест для первого диалога с Дэном -->
+    <info_portion id="dan_meeting_marsh_info">
+        <task>dan_meeting_marsh</task>
+    </info_portion>
+
+    <!-- Тайники Волкодава -->
+    <info_portion id="info_artmod_fireball_buzz">
+        <article>enc_artmod_fireball_buzz</article>
+        <article>volkodav_taynik</article>
+        <action>nemrude.volkodav_taynik_spawn</action>
+    </info_portion>
+
+<!-- Квест от Фримена на его дигл -->
+    <info_portion id="freeman_plant_quest_start_info">
+        <task>freeman_plant_quest</task>
+    </info_portion>
+    <info_portion id="freeman_plant_quest_done_info"></info_portion>
+    <info_portion id="jup_plant_touched_info"></info_portion>
+
+<!-- Квест от Толика на семейную реликвию -->
+    <info_portion id="tolik_chasy_start_info">
+        <task>tolik_chasy_quest</task>
+    </info_portion>
+    <info_portion id="tolik_chasy_done_info"></info_portion>
+    <info_portion id="tolik_chasy_failure_info"></info_portion>
+
+<!-- Погоня в Лощине. Переводим логику вертолёта в атаку ГГ -->
+    <info_portion id="del_heli_ambush_attack"></info_portion>
+
+<!-- Инфо для перехода на ЧАЭС -->
+    <info_portion id="give_chaes_perexod">
+    <article>lc_35</article>
+    </info_portion>
+
+<!-- Обмен брони у Ворона -->
+    <info_portion id="price_voron_exchange_outfit"></info_portion>
+
+<!-- Сцена с Рябым -->
+    <info_portion id="barmen_about_ryaboy_info">
+        <action>nemrude.bar_ryaboy_spawn</action>
+        <action>nemrude.ros_bandit_strangers_spawn</action>
+    </info_portion>
+    <info_portion id="ryaboy_quest_start_info">
+        <task>bar_ryaboy_quest</task>
+    </info_portion>
+    <info_portion id="suicide_ryaboy_info">
+        <action>nemrude.bar_ryaboy_suicide</action>
+    </info_portion>
+    <info_portion id="ryaboy_nopain_info"></info_portion>
+    <info_portion id="ryaboy_pain_info"></info_portion>
+    <info_portion id="barman_need_give_medkit_info"></info_portion>
+    <info_portion id="barman_give_medkit_info"></info_portion>
+    <info_portion id="ryaboy_about_lisiy_info"></info_portion>
+    <info_portion id="actor_talk_lisiy_done"></info_portion>
+    <info_portion id="ryaboy_gonna_suicide_info"></info_portion>
+    <info_portion id="actor_give_ryaboy_art_info"></info_portion>
+    <info_portion id="actor_killed_ryaboy_info"></info_portion>
+    <info_portion id="gorbun_pda_info">
+        <article>pda_gorbun</article>
+    </info_portion>
+
+<!-- Сцена с бандитами на ДТ -->
+    <info_portion id="ros_banditst_say_to_actor">
+        <action>nemrude.rostok_fake_art_metka_have</action>
+    </info_portion>
+    <info_portion id="ros_banditst_krovosos_spawn">
+        <action>nemrude.ros_krovosos_art_str_spawn</action>
+    </info_portion>
+    <info_portion id="actor_bandits_can_attack"></info_portion>
+    <info_portion id="ros_bandit_kamp"></info_portion>
+    <info_portion id="ros_bandits_play_smeh"></info_portion>
+    <info_portion id="ros_bandit_strangers_laughter_stop">
+        <action>nemrude.ros_bandit_strangers_laughter_stop</action>
+    </info_portion>
+
+<!-- Квест от Седого на бутылки ликёра и белого вина -->
+    <info_portion id="sedoy_talking_start_info">
+        <task>sedoy_talking_start</task>
+    </info_portion>
+    <info_portion id="tushkano_cocoon_job_start_info">
+        <task>tushkano_cocoon_job</task>
+    </info_portion>
+    <info_portion id="tushkano_cocoon_job_have_info">
+        <action>nemrude.removal_beloe_baileys_out</action>
+        <action>nemrude.use_baileys</action>
+    </info_portion>
+    <info_portion id="info_baileys_use">
+        <action>nemrude.spawn_cactus</action>
+    </info_portion>
+    <info_portion id="info_white_wine_use">
+        <action>nemrude.spawn_jar_of_cucumbers</action>
+    </info_portion>
+    <info_portion id="sedoy_talking_done_info"></info_portion>
+    <info_portion id="tushkano_cocoon_job_done_info"></info_portion>
+    <info_portion id="tushkano_cocoon_job_fail_info"></info_portion>
+    <info_portion id="actor_in_marsh_zone_info"></info_portion>
+
+<!-- Новые заказы от Учёных на Юпитере -->
+    <info_portion id="nayka_nabor_new_start_info">
+        <task>nayka_nabor_new</task>
+    </info_portion>
+    <info_portion id="nayka_nabor_new_done_info">
+        <article>taynik_svyaznoy</article>
+    </info_portion>
+
+<!-- Новые заказы Матвея Кулинара -->
+    <info_portion id="new_matvei_zakaz_start_info">
+        <task>new_matvei_zakaz8</task>
+        <task>new_matvei_zakaz9</task>
+        <task>new_matvei_zakaz10</task>
+        <task>new_matvei_zakaz11</task>
+        <task>new_matvei_zakaz12</task>
+        <task>new_matvei_zakaz13</task>
+        <task>new_matvei_zakaz14</task>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz8_done">
+        <article>matvei_infa8</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz9_done">
+        <article>matvei_infa9</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz10_done">
+        <article>matvei_infa10</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz11_done">
+        <article>matvei_infa11</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz12_done">
+        <article>matvei_infa12</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz13_done">
+        <article>matvei_infa13</article>
+    </info_portion>
+    <info_portion id="new_matvei_zakaz14_done">
+        <article>matvei_infa14</article>
+    </info_portion>
+
+<!-- Вырезанная сценка с сталкером и кабаном на Кордоне -->
+    <info_portion id="esc_spawn_boar_strong"></info_portion>
+
+<!-- Сцена со светом в Х-18 -->
+    <info_portion id="x18_lights_task_start_info">
+        <task>x18_lights_task</task>
+        <action>nemrude.spawn_x18_generator_restrictor</action>
+        <action>nemrude.spawn_x18_electrical_panel_restrictor</action>
+    </info_portion>
+    <info_portion id="x18_lights_task_gain_info">
+        <action>nemrude.items_for_generator_spawn</action>
+    </info_portion>
+    <info_portion id="x18_lights_task_have_info"></info_portion>
+    <info_portion id="generator_filled_with_fuel_info"></info_portion>
+    <info_portion id="generator_filled_with_oil_info"></info_portion>
+    <info_portion id="candle_inserted_in_generator_info"></info_portion>
+    <info_portion id="generator_started_info">
+        <action>nemrude.start_x18_sms_about_electrical_panel</action>
+    </info_portion>
+    <info_portion id="need_to_turn_on_the_light_info"></info_portion>
+    <info_portion id="x18_lights_task_done_info">
+        <action>nemrude.start_x18_mechenyy_about_burers_sms</action>
+    </info_portion>
+    <info_portion id="generator_after_filled_with_fuel_info"></info_portion>
+    <info_portion id="generator_after_filled_with_oil_info"></info_portion>
+    <info_portion id="candle_after_inserted_in_generator_info"></info_portion>
+
+<!-- Сценка с уничтожением О-Сознания -->
+    <info_portion id="road_to_killing_osoznanie_start">
+        <task>road_to_killing_osoznanie</task>
+        <action>nemrude.pripyat_stalker_conductor_spawn</action>
+    </info_portion>
+    <info_portion id="road_to_killing_osoznanie_have"></info_portion>
+    <info_portion id="road_to_killing_osoznanie_done">
+        <action>nemrude.del_as2_teleport_17_zone</action>
+        <action>nemrude.del_heli_aes</action>
+    </info_portion>
+
+<!-- Таск для сценки с Пещерой, Мухой, и вертолётом на НЗ -->
+    <info_portion id="peshera_naydena_task_start">
+        <task>peshera_naydena_new_task</task>
+    </info_portion>
+    <info_portion id="peshera_naydena_kluk_talked"></info_portion>
+    <info_portion id="peshera_naydena_task_gain"></info_portion>
+    <info_portion id="peshera_naydena_muha_talked"></info_portion>
+    <info_portion id="peshera_naydena_helicopter_arrived"></info_portion>
+    <info_portion id="peshera_naydena_pantera_talked"></info_portion>
+    <info_portion id="peshera_naydena_kluk_talked2"></info_portion>
+    <info_portion id="peshera_naydena_task_have"></info_portion>
+    <info_portion id="peshera_naydena_task_done"></info_portion>
+
+<!-- Обмен у Михи Техника в ТД баллон с газом на огнесмесь для огнемёта -->
+    <info_portion id="dark_miha_exchange_start_info">
+        <article>dark_miha_exchange</article>
+    </info_portion>
+    <info_portion id="dark_miha_exchange_have_info"></info_portion>
+
+<!-- Квест и сценка с новым техником на Кордоне -->
+    <info_portion id="help_for_esc_mechanic_task_start">
+        <task>help_for_esc_mechanic_task</task>
+    </info_portion>
+    <info_portion id="help_for_esc_mechanic_task_have">
+        <action>nemrude.replacement_furniture_house_mechanic</action>
+    </info_portion>
+    <info_portion id="help_for_esc_mechanic_task_done"></info_portion>
+    <info_portion id="actor_doesnt_want_to_help_esc_mechanic"></info_portion>
+    <info_portion id="actor_can_ask_about_esc_mechanic"></info_portion>
+    <info_portion id="esc_mechanic_can_talk_info"></info_portion>
+
+<!-- Андрей Механик в ДН. Квест на материалы -->
+    <info_portion id="esc_mechanic_materials_task_start">
+        <task>esc_mechanic_materials_task</task>
+    </info_portion>
+    <info_portion id="esc_mechanic_materials_task_done"></info_portion>
+    <info_portion id="esc_mechanic_about_materials_info"></info_portion>
+
+<!-- Секретный квест от Воронина на уник. M4A1 -->
+    <info_portion id="voronin_secret_task_start_info">
+        <task>voronin_secret_task</task>
+    </info_portion>
+    <info_portion id="voronin_secret_task_gain_info">
+        <action>nemrude.merk_pri_meeting_spawn1</action>
+    </info_portion>
+    <info_portion id="main_merks_pri_meeting_can_go_info">
+        <action>nemrude.merk_pri_meeting_spawn2</action>
+        <action>nemrude.merk_pri_meeting_spawn3</action>
+    </info_portion>
+    <info_portion id="merks_pri_can_leave_info"></info_portion>
+    <info_portion id="main_merks_pri_can_leave_info"></info_portion>
+    <info_portion id="merk1_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk2_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk3_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk4_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk5_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk6_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk7_pri_meeting_delete_info"></info_portion>
+    <info_portion id="ecolog1_pri_meeting_delete_info"></info_portion>
+    <info_portion id="ecolog2_pri_meeting_delete_info"></info_portion>
+    <info_portion id="ecolog3_pri_meeting_delete_info"></info_portion>
+    <info_portion id="merk_main_pri_meeting_delete_info"></info_portion>
+    <info_portion id="actor_killed_merk_info"></info_portion>
+    <info_portion id="actor_killed_scientist_info"></info_portion>
+    <info_portion id="vor_merk_ambush_restrictor_del"></info_portion>
+    <info_portion id="voronin_secret_task_fail_info"></info_portion>
+    <info_portion id="voronin_secret_task_have_info"></info_portion>
+    <info_portion id="voronin_secret_task_done_info"></info_portion>
+
+<!-- Таск на сборку Москвича на Кордоне -->
+    <info_portion id="moskvich_assembly_task_start">
+        <task>moskvich_assembly_task</task>
+        <action>nemrude.esc_vehicle_items_spawn</action>
+    </info_portion>
+    <info_portion id="moskvich_assembly_task_done"></info_portion>
+    <info_portion id="moskvich_filled_with_fuel_info"></info_portion>
+    <info_portion id="candle_inserted_in_moskvich_info"></info_portion>
+    <info_portion id="battery_inserted_in_moskvich_info"></info_portion>
+    <info_portion id="wheels_inserted_in_moskvich_info"></info_portion>
+    <info_portion id="esc_mechanic_gave_wheel_wrench_info"></info_portion>
+    <info_portion id="esc_mechanic_can_talk_about_wrench_info"></info_portion>
+    <info_portion id="battery_after_inserted_in_moskvich_info"></info_portion>
+    <info_portion id="candle_after_inserted_in_moskvich_info"></info_portion>
+    <info_portion id="moskvich_after_filled_with_fuel_info"></info_portion>
+
+<!-- Квест-напоминание, что нужно идти к учёным на Янтарь для продолжения ветки по поиску Призрака -->
+    <info_portion id="request_from_ecolog_start">
+        <task>request_from_ecolog</task>
+    </info_portion>
+    <info_portion id="request_from_ecolog_done"></info_portion>
+
+<!-- Закрытый КамАЗ на АТП -->
+    <info_portion id="atp_vehicle_kamaz_open"></info_portion>
+    <info_portion id="atp_vehicle_kamaz_will_be_open"></info_portion>
+
+<!-- Сценка с взломом двери в ДН -->
+    <info_portion id="esc_door_house_will_be_open"></info_portion>
+    <info_portion id="info_wpn_crowbar_actor_has">
+        <action>nemrude.spawn_break_open_house_doors_restrictor</action>
+    </info_portion>
+
+<!-- Закрытый Урал на Юпитере -->
+    <info_portion id="jup_vehicle_ural_open"></info_portion>
+    <info_portion id="jup_vehicle_ural_will_be_open"></info_portion>
+
+<!-- Переделка сюжета по линии поиски ЧД в Лиманске -->
+<!-- Стартовый квест, выдаётся после получения перехода в КЛ -->
+    <info_portion id="road_to_the_hospital_start_info">
+        <task>road_to_the_hospital</task>
+    </info_portion>
+    <info_portion id="road_to_the_hospital_gain1_info"></info_portion>
+    <info_portion id="road_to_the_hospital_gain2_info"></info_portion>
+    <info_portion id="road_to_the_hospital_done_info"></info_portion>
+
+<!-- Таск для того, чтоб игрока сразу вести за ручку к Борману -->
+    <info_portion id="borman_meet_task_start_info">
+        <task>borman_meet_task</task>
+    </info_portion>
+    <info_portion id="borman_meet_task_done_info"></info_portion>
+
+<!-- Сюжетный таск на ретранслятор и отключение телепорта -->
+    <info_portion id="borman_retranslator_task_start_info">
+        <task>borman_retranslator_task</task>
+    </info_portion>
+    <info_portion id="retranslator_was_found_info"></info_portion>
+    <info_portion id="retranslator_give_to_shurup_info"></info_portion>
+    <info_portion id="dont_give_retranslator_to_shurup_info"></info_portion>
+    <info_portion id="borman_retranslator_task_have_info"></info_portion>
+    <info_portion id="retranslator_was_returned_back_info">
+        <action>nemrude.del_lim_teleport</action>
+    </info_portion>
+    <info_portion id="borman_retranslator_task_done_info"></info_portion>
+    <info_portion id="borman_sniper_have">
+        <action>nemrude.start_speech_saharov_sms_timer</action>
+    </info_portion>
+    <info_portion id="borman_sniper_death1"></info_portion>
+    <info_portion id="borman_sniper_death2"></info_portion>
+    <info_portion id="borman_glushitel_restr"></info_portion>
+
+<!-- Доп. квесты от Бормана -->
+    <info_portion id="borman_zakaz_start_info">
+        <task>borman_kill_the_bandits_task</task>
+        <task>borman_find_food_task</task>
+        <task>borman_find_mg_task</task>
+    </info_portion>
+    <info_portion id="borman_kill_the_bandits_have_info"></info_portion>
+    <info_portion id="borman_kill_the_bandits_done_info"></info_portion>
+    <info_portion id="borman_find_food_task_have_info"></info_portion>
+    <info_portion id="borman_find_food_task_done_info"></info_portion>
+    <info_portion id="borman_find_mg_task_done_info"></info_portion>
+
+<!-- Квест на отключение установки "Рубеж" в Х-18 -->
+    <info_portion id="rubezh_task_start_info">
+        <task>rubezh_task</task>
+    </info_portion>
+    <info_portion id="rubezh_task_gain_info">
+        <action>nemrude.rubezh_note</action>
+    </info_portion>
+    <info_portion id="rubezh_task_gain2_info"></info_portion>
+    <info_portion id="rubezh_task_have_info">
+        <action>nemrude.rubezh_second_note</action>
+    </info_portion>
+    <info_portion id="rubezh_will_be_disabled">
+        <action>nemrude.disabled_rubezh</action>
+    </info_portion>
+    <info_portion id="rubezh_task_done_info"></info_portion>
+
+<!-- Новый переход с Затона в обе стороны -->
+    <info_portion id="new_perehod_zaton"></info_portion>
+
+<!-- Квест на пушку для Неумехи -->
+    <info_portion id="neumeha_gun_start_info">
+        <task>neumeha_gun</task>
+    </info_portion>
+    <info_portion id="neumeha_gun_done_info"></info_portion>
+    <info_portion id="stalker_novice_neumeha_died"></info_portion>
+
+<!-- Таск-заглушка от Сахарова по ветке Клыка -->
+    <info_portion id="ask_voronin_about_klyk_start">
+        <task>ask_voronin_about_klyk</task>
+    </info_portion>
+
+<!-- Новый квест на Скат-15 -->
+    <info_portion id="skat_task_new_done"></info_portion>
+
+<!-- Старовый квест в МГ -->
+    <info_portion id="trap_task_start">
+        <task>trap_task</task>
+    </info_portion>
+
+<!-- ГГ про новую охрану учёных -->
+    <info_portion id="actor_ask_about_security_done"></info_portion>
+
+<!-- Тест пистолетов из ОП-2 -->
+    <info_portion id="arny_test_guns_start_info">
+        <task>arny_test_guns</task>
+    </info_portion>
+    <info_portion id="arny_test_guns_have_info"></info_portion>
+    <info_portion id="arny_test_guns_done_info"></info_portion>
+    <info_portion id="arny_test_pm_info"></info_portion>
+    <info_portion id="arny_test_pb_info"></info_portion>
+    <info_portion id="arny_test_fort_info"></info_portion>
+    <info_portion id="arny_test_tt_info"></info_portion>
+    <info_portion id="arny_test_mp443_info"></info_portion>
+    <info_portion id="arny_test_beretta_info"></info_portion>
+    <info_portion id="arny_test_usp_info"></info_portion>
+    <info_portion id="arny_test_sig_info"></info_portion>
+    <info_portion id="arny_test_walther_info"></info_portion>
+    <info_portion id="arny_test_hpsa_info"></info_portion>
+    <info_portion id="arny_test_fiveseven_info"></info_portion>
+    <info_portion id="arny_test_glock_info"></info_portion>
+    <info_portion id="arny_test_colt_info"></info_portion>
+    <info_portion id="arny_test_sr1m_info"></info_portion>
+    <info_portion id="arny_test_desert_eagle_info"></info_portion>
+    <info_portion id="arny_test_raging_bull_info"></info_portion>
+
+    <!-- Квест на БТР для Барьера от Лукаша -->
+    <info_portion id="lukash_btr_task_start_info">
+        <task>lukash_btr_task</task>
+    </info_portion>
+    <info_portion id="lukash_btr_task_have_info"></info_portion>
+    <info_portion id="lukash_btr_task_done_info"></info_portion>
+    <info_portion id="shurup_btr_task_start_info"></info_portion>
+    <info_portion id="shurup_btr_task_have_info"></info_portion>
+    <info_portion id="shurup_btr_task_done_info"></info_portion>
+    <info_portion id="lukash_btr_works_info"></info_portion>
+    <info_portion id="lukash_btr_task_sms_sent"></info_portion>
+    <info_portion id="first_car_searched_info"></info_portion>
+    <info_portion id="second_car_searched_info"></info_portion>
+    <info_portion id="third_car_searched_info"></info_portion>
+    <info_portion id="fourth_car_searched_info"></info_portion>
+    <info_portion id="fifth_car_searched_info"></info_portion>
+    <info_portion id="sixth_car_searched_info"></info_portion>
+    <info_portion id="seventh_car_searched_info"></info_portion>
+    <info_portion id="garbage_battery_car_found_info"></info_portion>
+    <info_portion id="lukash_btr_respawn_info"></info_portion>
+
+    <!-- Транспорт с ключами -->
+  <info_portion id="kostya_btr82_unlocked"></info_portion>
+  <info_portion id="uaz_commander_unlocked"></info_portion>
+  <info_portion id="darkscape_lada_unlocked"></info_portion>
+
+<!-- Истории -->
+    <info_portion id="esc_mechanic_story_done_info"></info_portion>
+    <info_portion id="esc_mechanic_story_2_done_info"></info_portion>
+    <info_portion id="esc_neumeha_story_done_info"></info_portion>
+
+<!-- Проверочные поршни на посещение локаций для проводников -->
+    <info_portion id="info_escape_guide_unlocked"></info_portion>
+    <info_portion id="info_garbage_guide_unlocked"></info_portion>
+    <info_portion id="info_agroprom_guide_unlocked"></info_portion>
+    <info_portion id="info_darkvalley_guide_unlocked"></info_portion>
+    <info_portion id="info_bar_guide_unlocked"></info_portion>
+    <info_portion id="info_darkscape_guide_unlocked"></info_portion>
+    <info_portion id="info_marsh_guide_unlocked"></info_portion>
+    <info_portion id="info_atp_guide_unlocked"></info_portion>
+    <info_portion id="info_yantar_guide_unlocked"></info_portion>
+    <info_portion id="info_military_guide_unlocked"></info_portion>
+    <info_portion id="info_l11_pripyat_guide_unlocked">
+        <action>nemrude.pripyat_stalker_conductor_spawn</action>
+    </info_portion>
+    <info_portion id="info_puzir_guide_unlocked"></info_portion>
+    <info_portion id="info_aver_guide_unlocked"></info_portion>
+    <info_portion id="info_red_forest_guide_unlocked"></info_portion>
+    <info_portion id="info_limansk_guide_unlocked"></info_portion>
+    <info_portion id="info_pripyat_guide_unlocked"></info_portion>
+    <info_portion id="info_jupiter_guide_unlocked"></info_portion>
+    <info_portion id="info_zaton_guide_unlocked"></info_portion>
+    <info_portion id="info_generators_guide_unlocked"></info_portion>
+    <info_portion id="info_lost_village_guide_unlocked"></info_portion>
+    <info_portion id="info_rostok_unlocked"></info_portion>
+    <info_portion id="info_av_peshera_unlocked"></info_portion>
+    <info_portion id="info_stancia_unlocked"></info_portion>
+    <info_portion id="info_stancia2_unlocked"></info_portion>
+
+<!-- Диалоги с наводками на проводников -->
+    <info_portion id="sidor_about_guider_info"></info_portion>
+    <info_portion id="barman_about_guider_info"></info_portion>
+    <info_portion id="sveeblov_about_guider_info"></info_portion>
+    <info_portion id="zoneguard_about_guider_info"></info_portion>
+    <info_portion id="prapor_about_guider_info"></info_portion>
+    <info_portion id="saharov_about_guider_info"></info_portion>
+
+<!-- Спец. предложения -->
+    <info_portion id="akim_obmen_fnsnip_info"></info_portion>
+    <info_portion id="akim_obmen_zamok_info"></info_portion>
+    <info_portion id="esc_car_price_info">
+        <article>car_price_sidor</article>
+    </info_portion>
+    <info_portion id="price_zahar_info">
+        <article>price_zahar</article>
+    </info_portion>
+    <info_portion id="price_dan_info">
+        <article>price_dan</article>
+    </info_portion>
+
+<!-- Спец. предложения Вэла -->
+    <info_portion id="vell_price_dialog_start_info">
+        <article>vell_price</article>
+    </info_portion>
+    <info_portion id="vell_price_exchange1_done_info"></info_portion>
+    <info_portion id="vell_price_exchange2_done_info"></info_portion>
+    <info_portion id="vell_price_exchange3_done_info"></info_portion>
+    <info_portion id="vell_price_exchange4_done_info"></info_portion>
+    <info_portion id="vell_price_exchange5_done_info"></info_portion>
+    <info_portion id="vell_price_exchange6_done_info"></info_portion>
+    <info_portion id="vell_price_exchange7_done_info"></info_portion>
+    <info_portion id="vell_price_exchange8_done_info"></info_portion>
+
+<!-- Укрытия от выброса. Апгрейд -->
+    <info_portion id="info_hideout_l01_escape"></info_portion>
+    <info_portion id="info_hideout_l02_garbage"></info_portion>
+    <info_portion id="info_hideout_l03_agroprom"></info_portion>
+    <info_portion id="info_hideout_l04_darkvalley"></info_portion>
+    <info_portion id="info_hideout_l05_bar"></info_portion>
+    <info_portion id="info_hideout_l06_rostok"></info_portion>
+    <info_portion id="info_hideout_l08_yantar"></info_portion>
+    <info_portion id="info_hideout_l07_military"></info_portion>
+    <info_portion id="info_hideout_l10_radar"></info_portion>
+    <info_portion id="info_hideout_l11_pripyat"></info_portion>
+    <info_portion id="info_hideout_l12_stancia_2"></info_portion>
+    <info_portion id="info_hideout_atp_for_test22"></info_portion>
+    <info_portion id="info_hideout_aver"></info_portion>
+    <info_portion id="info_hideout_puzir"></info_portion>
+    <info_portion id="info_hideout_limansk"></info_portion>
+    <info_portion id="info_hideout_hospital"></info_portion>
+    <info_portion id="info_hideout_generators"></info_portion>
+    <info_portion id="info_hideout_red_forest"></info_portion>
+    <info_portion id="info_hideout_lost_village"></info_portion>
+    <info_portion id="info_hideout_marsh"></info_portion>
+    <info_portion id="info_hideout_dead_city"></info_portion>
+    <info_portion id="info_hideout_zaton"></info_portion>
+    <info_portion id="info_hideout_jupiter"></info_portion>
+    <info_portion id="info_hideout_pripyat"></info_portion>
+    <info_portion id="info_hideout_la15_darkscape"></info_portion>
+    <info_portion id="info_osvedomitel_about_hideout">
+        <article>enc_pda_upgrade_blowout</article>
+    </info_portion>
+    <info_portion id="info_hideout_have_all_for_osvedomitel"></info_portion>
+
+<!-- Квест на поиск нанокостюма -->
+    <info_portion id="red_bloodsuckers_spawn_info"></info_portion>
+    <info_portion id="pri_codelock_unlock"></info_portion>
+    <info_portion id="pri_codelock_can_unlock"></info_portion>
+
+<!-- Дверь в Х-10 -->
+    <info_portion id="codedoor_bunker_unlock"></info_portion>
+
+<!-- Тест пистолетов из ОП-2 -->
+    <info_portion id="arny_michaeljackson_task_start_info">
+        <task>arny_michaeljackson_task</task>
+    </info_portion>
+    <info_portion id="arny_michaeljackson_task_have_info"></info_portion>
+    <info_portion id="arny_michaeljackson_task_done_info"></info_portion>
+
+<!-- Проводник на Радаре -->
+  <info_portion id="rad_provodnik_meet_done"></info_portion>
+  <info_portion id="rad_provodnik_spawn"></info_portion>
+
+<!-- Для Рыжика на Тёмной Базе -->
+    <info_portion id="dark_kitty_purr_cooldown_info"></info_portion>
+
+<!-- Спавн кровососа на заправке в ТД -->
+    <info_portion id="val_bloodsucker_restrictor_info"></info_portion>
+
+    <!-- НОВЫЙ СЮЖЕТ НА ЗП ЛОКАЦИЯХ -->
+<!-- -- Знакомство с Шуриком Фростом -->
+    <info_portion id="jup_mechanic_talked_info"></info_portion>
+    <info_portion id="mechanic_yanov_story_done"></info_portion>
+
+<!-- -- Квест на инструменты для Шурика Фроста -->
+    <info_portion id="actor_has_key_for_door"></info_portion>
+    <info_portion id="pri_b303_kill_pseudodog"></info_portion>
+    <info_portion id="pri_b303_screaming_played"></info_portion>
+    <info_portion id="jup_mechanic_toolkits_start_info">
+        <task>jup_mechanic_toolkits_task</task>
+    </info_portion>
+    <info_portion id="jup_mechanic_toolkits_done_info"></info_portion>
+
+<!-- Квест-сцена с контролёрами -->
+    <info_portion id="jup_tunnel_trap_can_start_info">
+        <action>nemrude.jup_tunnel_trup_spawn</action>
+    </info_portion>
+    <info_portion id="jup_tunnel_trap_start_info">
+        <task>jup_tunnel_trap_task</task>
+    </info_portion>
+    <info_portion id="jup_tunnel_trap_done_info"></info_portion>
+
+<!-- Первая встреча с Зверобоем -->
+    <info_portion id="zveroboy_need_help_start_info">
+        <task>zveroboy_need_help_task</task>
+        <!-- порт: было nemrude.nemrude.jup_zveroboy_wounded_spawn (модуль дважды) — раненый Зверобой не появлялся -->
+        <action>nemrude.jup_zveroboy_wounded_spawn</action>
+    </info_portion>
+    <info_portion id="zveroboy_need_help_done_info"></info_portion>
+    <info_portion id="zveroboy_need_didnt_help_info"></info_portion>
+
+<!-- Квест на сканнер от Зверобоя -->
+    <info_portion id="zveroboy_monster_scaner_start_info">
+        <task>monster_scaner_start</task>
+    </info_portion>
+    <info_portion id="zveroboy_monster_scaner_done_info"></info_portion>
+    <info_portion id="scaner_taken_info"></info_portion>
+    <info_portion id="scanner_droped_info">
+        <action>nemrude.jup_zveroboy_wounded_dell</action>
+    </info_portion>
+    <info_portion id="scaner_can_take_info"></info_portion>
+    <info_portion id="scaner_taken_info2"></info_portion>
+    <info_portion id="jup_b209_create_snork_squad"></info_portion>
+    <info_portion id="jup_b209_snork_1_death"></info_portion>
+    <info_portion id="jup_b209_snork_2_death"></info_portion>
+    <info_portion id="jup_b209_snork_3_death"></info_portion>
+    <info_portion id="jup_b209_snork_4_death"></info_portion>
+    <info_portion id="jup_b209_snork_5_death"></info_portion>
+    <info_portion id="jup_b209_snork_6_death"></info_portion>
+    <info_portion id="jup_b209_snork_7_death"></info_portion>
+    <info_portion id="jup_b209_pseudodogs_spawned"></info_portion>
+    <info_portion id="jup_b209_bloodsuckers_rest_spawned"></info_portion>
+    <info_portion id="jup_b209_chimera_spawned"></info_portion>
+
+<!-- Весточка от Зверобоя -->
+    <info_portion id="zveroboy_wants_talk_start_info">
+        <task>zveroboy_wants_talk</task>
+    </info_portion>
+
+<!-- Квест учёных с Юпитера на контролёра в Копачах -->
+    <info_portion id="kudasov_controller_task_start">
+        <task>kudasov_controller_task</task>
+    </info_portion>
+    <info_portion id="kudasov_controller_can_attack"></info_portion>
+    <info_portion id="kudasov_zombied_can_attack"></info_portion>
+    <info_portion id="kudasov_controller_task_done"></info_portion>
+
+<!-- Костоправ и его квест на мед. сумку -->
+    <info_portion id="bonesetter_spawn_info">
+        <action>nemrude.jup_bonesetter_spawn</action>
+    </info_portion>
+    <info_portion id="bonesetter_task_start_info">
+        <task>bonesetter_task</task>
+    </info_portion>
+    <info_portion id="bonesetter_task_done_info"></info_portion>
+    <info_portion id="bonesetter_can_talk_info"></info_portion>
+
+<!-- Костоправ, обмен -->
+    <info_portion id="price_jup_bonesetter">
+        <article>price_jup_bonesetter</article>
+    </info_portion>
+
+    <!-- Квест на сканнеры от Кудасова -->
+    <info_portion id="anomal_scanner_task_start_info">
+        <task>kudasov_anomal_scaner_task</task>
+    </info_portion>
+    <info_portion id="jup_first_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="jup_second_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="jup_third_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="jup_fourth_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="jup_fifth_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="jup_anomal_scanner_task_done_info"></info_portion>
+
+    <info_portion id="anomal_scanner_second_task_start_info">
+        <task>kudasov_anomal_scaner_second_task</task>
+    </info_portion>
+    <info_portion id="first_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="second_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="third_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="fourth_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="fifth_anomal_scanner_droped_info"></info_portion>
+    <info_portion id="anomal_scanner_task_done_info"></info_portion>
+
+    <info_portion id="kudrasov_can_talk_about_inferno_info">
+        <task>kudasov_need_meet_task</task>
+    </info_portion>
+    <info_portion id="inferno_task_start_info">
+        <task>inferno_task_start</task>
+    </info_portion>
+    <info_portion id="inferno_task_gain_info"></info_portion>
+    <info_portion id="inferno_task_have_info"></info_portion>
+    <info_portion id="inferno_task_done_info"></info_portion>
+
+<!-- Цепочка тайников Нормана -->
+    <info_portion id="norman_note_spawn_info">
+        <action>nemrude.norman_note_spawn</action>
+    </info_portion>
+    <info_portion id="norman_stashes_start_info">
+        <task>norman_stashes_chain</task>
+        <action>nemrude.norman_box_spawn1</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note2_info">
+        <action>nemrude.norman_box_spawn2</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note3_info">
+        <action>nemrude.norman_box_spawn3</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note4_info">
+        <action>nemrude.norman_box_spawn4</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note5_info">
+        <action>nemrude.norman_box_spawn5</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note6_info">
+        <action>nemrude.norman_box_spawn6</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note7_info">
+        <action>nemrude.norman_box_spawn7</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note8_info">
+        <action>nemrude.norman_box_spawn8</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note9_info">
+        <action>nemrude.norman_box_spawn9</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note10_info">
+        <action>nemrude.norman_box_spawn10</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note11_info">
+        <action>nemrude.norman_box_spawn11</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note12_info">
+        <action>nemrude.norman_box_spawn12</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note13_info">
+        <action>nemrude.norman_box_spawn13</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note14_info">
+        <action>nemrude.norman_box_spawn14</action>
+    </info_portion>
+    <info_portion id="norman_stashes_note15_info">
+        <action>nemrude.norman_box_spawn15</action>
+    </info_portion>
+    <info_portion id="norman_stashes_done_info"></info_portion>
+
+    <!-- Квесты Зверобоя -->
+    <info_portion id="zveroboy_first_task_start_info">
+        <task>zveroboy_first_task</task>
+    </info_portion>
+    <info_portion id="jup_snork_zveroboy_target_check_info"></info_portion>
+    <info_portion id="jup_pseudodog_zveroboy_target_check_info"></info_portion>
+    <info_portion id="jup_gigant_zveroboy_target_check_info"></info_portion>
+    <info_portion id="zveroboy_first_task_done_info"></info_portion>
+
+    <info_portion id="zveroboy_second_task_start_info">
+        <task>zveroboy_second_task</task>
+    </info_portion>
+    <info_portion id="jup_deathclaw_zveroboy_target_check_info">
+        <action>nemrude.hide_zveroboy</action>
+    </info_portion>
+    <info_portion id="zveroboy_second_task_done_info"></info_portion>
+
+<!-- Крафт-Обмен магазинов на уник. пушки -->
+    <info_portion id="craft_mags_exchange_start_info">
+        <article>craft_mags_exchange</article>
+    </info_portion>
+    <info_portion id="craft_mags_exchange_info"></info_portion>
+
+<!-- Диалог с Осведомителем о маск. экзе -->
+    <info_portion id="bar_informer_gave_treasure_info"></info_portion>
+
+<!-- Квест на секретные документы для Ярцева -->
+    <info_portion id="yarsev_gauss_docs_task_start_info">
+        <task>yarsev_gauss_docs_task</task>
+    </info_portion>
+    <info_portion id="yarsev_gauss_docs_task_done_info">
+        <article>price_gauss_charge</article>
+    </info_portion>
+    <info_portion id="yarsev_gauss_docs_task_gain_info"></info_portion>
+    <info_portion id="yarsev_about_gauss_docs_can_talk_info"></info_portion>
+
+  <!--Квест на гитару для сталкера-->
+    <info_portion id="old_guitar_task_start_info">
+        <task>old_guitar_task</task>
+    </info_portion>
+    <info_portion id="old_guitar_task_done_info"></info_portion>
+
+  <!--Квест на поиск сталкерши Маши-->
+    <info_portion id="ms_zhenya_spawn_info">
+        <action>nemrude.ms_zhenya_spawn</action>
+    </info_portion>
+    <info_portion id="ms_task_start_info">
+        <task>missing_sister_task</task>
+    </info_portion>
+    <info_portion id="ms_plotnikov_dialog_info"></info_portion>
+    <info_portion id="ms_note_info"></info_portion>
+    <info_portion id="ms_saharov_dialog_info"></info_portion>
+    <info_portion id="ms_masha_dialog_info"></info_portion>
+    <info_portion id="ms_masha_can_talk_info"></info_portion>
+    <info_portion id="ms_masha_dialog2_info"></info_portion>
+    <info_portion id="ms_masha_dialog3_info"></info_portion>
+    <info_portion id="ms_disappeared_info"></info_portion>
+    <info_portion id="ms_plotnikov_dialog2_info"></info_portion>
+    <info_portion id="ms_reached_to_prometheus_info"></info_portion>
+    <info_portion id="ms_masha_dialog4_info"></info_portion>
+    <info_portion id="ms_masha_can_talk2_info"></info_portion>
+    <info_portion id="ms_masha_dialog5_info"></info_portion>
+    <info_portion id="ms_task_done_info"></info_portion>
+
+  <!--Квест на пиво для Маши-->
+    <info_portion id="beer_for_masha_task_start_info">
+        <task>beer_for_masha_task</task>
+    </info_portion>
+    <info_portion id="beer_for_masha_task_done_info"></info_portion>
+
+  <!--Обустройство мастерской на базе ЧН-->
+    <info_portion id="sedoy_workshop_start_info">
+        <task>sedoy_workshop</task>
+        <action>oksana_spawn.postscoring_8</action>
+    </info_portion>
+    <info_portion id="machine_tool_have_info">
+        <action>oksana_spawn.final_task_2</action>
+    </info_portion>
+    <info_portion id="sedoy_workshop_have_info">
+        <action>nemrude.sedoy_workshop_center</action>
+    </info_portion>
+    <info_portion id="sedoy_workshop_done_info">
+        <action>nemrude.sedoy_workshop_drop</action>
+        <action>nemrude.sedoy_workshop_1</action>
+        <action>oksana_spawn.postscoring_8</action>
+        <action>xr_effects.vizov_efect_1</action>
+    </info_portion>
+
+  <!--Квест на Серёгу Снорка и его сейф-->
+    <info_portion id="locked_safe_task_start_info">
+        <task>locked_safe_task</task>
+    </info_portion>
+    <info_portion id="locked_safe_task_gain_info"></info_portion>
+    <info_portion id="locked_safe_task_have_info">
+        <article>locked_safe_code_door</article>
+    </info_portion>
+    <info_portion id="locked_safe_task_done_info"></info_portion>
+    <info_portion id="locked_safe_fanat_told_info"></info_portion>
+
+  <!--Квест Ярцева на три ПК-->
+    <info_portion id="yarsev_terminals_start_info">
+        <task>yarsev_terminals</task>
+    </info_portion>
+    <info_portion id="yarsev_terminals_no_hacker_start_info">
+        <task>yarsev_terminals_no_hacker</task>
+    </info_portion>
+    <info_portion id="yarsev_terminals_hacker_need_talk_info"></info_portion>
+    <info_portion id="yarsev_terminals_hacker_needed_info"></info_portion>
+    <info_portion id="psy_emission_materials_info"></info_portion>
+    <info_portion id="energy_department_archive_info"></info_portion>
+    <info_portion id="yarsev_terminals_can_take_hdd_info"></info_portion>
+    <info_portion id="yarsev_terminal_hdd_broken_info"></info_portion>
+    <info_portion id="yarsev_terminal_gave_hdd_info"></info_portion>
+    <info_portion id="hacker_about_hdd_extract_info"></info_portion>
+    <info_portion id="yarsev_terminal_flash_return_info"></info_portion>
+    <info_portion id="yarsev_terminals_done_info">
+        <article>lc_64</article>
+    </info_portion>
+
+  <!--Квест на альтернативную концовку-->
+    <info_portion id="final_leave_zone_start_info">
+        <task>final_leave_zone</task>
+    </info_portion>
+    <info_portion id="final_leave_zone_done_info"></info_portion>
+
+  <!--Квест на сборку ПК для своего дома-->
+    <info_portion id="home_pc_task_start_info">
+        <task>home_pc</task>
+    </info_portion>
+    <info_portion id="radar_antenna_search_info">
+        <task>home_pc_antenna</task>
+    </info_portion>
+    <info_portion id="radar_antenna_box_59_destroyed_info"></info_portion>
+    <info_portion id="radar_antenna_box_60_destroyed_info"></info_portion>
+    <info_portion id="radar_antenna_boxes_destroyed_info"></info_portion>
+    <info_portion id="radar_antenna_installed_info"></info_portion>
+    <info_portion id="home_pc_task_have_info">
+        <action>nemrude.home_pc_drop_rest_spawn</action>
+    </info_portion>
+    <info_portion id="home_pc_task_done_info"></info_portion>
+
+  <!--Финал ветки квестов Зверобоя-->
+    <info_portion id="zveroboy_need_meet_info"></info_portion>
+    <info_portion id="strange_business_start_info">
+        <task>zveroboy_caravan</task>
+    </info_portion>
+    <info_portion id="sms_zveroboy_about_caravan_done"></info_portion>
+    <info_portion id="zveroboy_destroyed_caravan_watches1_info"></info_portion>
+    <info_portion id="zveroboy_destroyed_caravan_watches2_info"></info_portion>
+    <info_portion id="zveroboy_destroyed_caravan_watches3_info"></info_portion>
+    <info_portion id="stalker_caravan_wounded_need_help_info"></info_portion>
+    <info_portion id="zveroboy_destroyed_caravan_info"></info_portion>
+    <info_portion id="stalker_caravan_wounded_need_talk_info"></info_portion>
+    <info_portion id="stalker_caravan_wounded_start_info"></info_portion>
+    <info_portion id="stalker_caravan_wounded_talked_info"></info_portion>
+    <info_portion id="zveroboy_about_stalker_wounded_info"></info_portion>
+    <info_portion id="zveroboy_yanov_return_info"></info_portion>
+    <info_portion id="zveroboy_caravan_return_info"></info_portion>
+    <info_portion id="zahar_about_unknown_mutant_info"></info_portion>
+    <info_portion id="strange_business_done_info">
+        <task>thermal_imager_find</task>
+    </info_portion>
+    <info_portion id="docent_thermal_imager_start_info">
+        <task>docent_computer</task>
+    </info_portion>
+    <info_portion id="docent_thermal_imager_done_info"></info_portion>
+    <info_portion id="final_touches_start_info">
+        <task>thermal_imager_found</task>
+    </info_portion>
+    <info_portion id="zveroboy_chimera_start_info">
+        <task>zveroboy_chimera</task>
+        <action>nemrude.jup_chimera_invis_spawn</action>
+    </info_portion>
+    <info_portion id="zveroboy_chimera_have_info"></info_portion>
+    <info_portion id="zveroboy_chimera_done_info">
+        <action>nemrude.ziferio_illness_sms_timer</action>
+    </info_portion>
+    <info_portion id="jup_chimera_invis_spawned_info"></info_portion>
+    <info_portion id="jup_stalker_zveroboy_logic_fix_info"></info_portion>
+    <info_portion id="jup_ziferio_death_info"></info_portion>
+
+  <!--Квест на сталкера и двух духов-->
+    <info_portion id="stepan_zaitsev_spawn_info">
+        <action>nemrude.stepan_zaitsev_spawn</action>
+    </info_portion>
+    <info_portion id="troubled_souls_start_info">
+        <task>troubled_souls</task>
+    </info_portion>
+    <info_portion id="troubled_souls_have_info"></info_portion>
+    <info_portion id="troubled_souls_done_info">
+        <task>difficult_choice</task>
+    </info_portion>
+    <info_portion id="difficult_choice_done_info"></info_portion>
+    <info_portion id="last_rest_start_info">
+        <task>last_rest</task>
+    </info_portion>
+    <info_portion id="jup_skelets_took_info"></info_portion>
+    <info_portion id="last_rest_have_info"></info_portion>
+    <info_portion id="last_rest_done_info"></info_portion>
+    <info_portion id="retribution_start_info">
+        <task>retribution</task>
+    </info_portion>
+    <info_portion id="retribution_done_info">
+        <action>nemrude.play_smex</action>
+    </info_portion>
+    <info_portion id="rad_stepan_zaitsev_death"></info_portion>
+
+  <!--Болезнь Славика после химеры-->
+    <info_portion id="ziferio_illness_sms_info">
+        <task>ziferio_illness</task>
+    </info_portion>
+    <info_portion id="ziferio_illness_talk_yarsev_info"></info_portion>
+    <info_portion id="ziferio_illness_talk_doctor_info">
+        <action>nemrude.ziferio_illness_flower_spawn</action>
+        <article>ziferio_doktor_ingredients_note</article>
+    </info_portion>
+    <info_portion id="gar_alenkiy_touched_info"></info_portion>
+    <info_portion id="ziferio_illness_brewing_info">
+        <action>nemrude.ziferio_illness_brew_timer</action>
+    </info_portion>
+    <info_portion id="ziferio_illness_herbs_ready_info"></info_portion>
+    <info_portion id="ziferio_illness_medicine_have_info"></info_portion>
+    <info_portion id="ziferio_illness_done_info">
+        <action>nemrude.ziferio_illness_recover_timer</action>
+    </info_portion>
+    <info_portion id="yarsev_ziferio_exam_done_info"></info_portion>
+    <info_portion id="ziferio_illness_recovered_info"></info_portion>
+    <info_portion id="ziferio_health_talked_info"></info_portion>
+
+</game_information_portions>

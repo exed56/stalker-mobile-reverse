@@ -1,0 +1,9 @@
+// Reconstructed from exported symbol table (OpenXRay build, AArch64).
+// Return types are not present in symbols; "auto" is a placeholder.
+
+class non-virtual thunk to CAdvancedDetector {
+public:
+    auto on_a_hud_attach();
+    auto on_b_hud_detach();
+    ~CAdvancedDetector();
+};

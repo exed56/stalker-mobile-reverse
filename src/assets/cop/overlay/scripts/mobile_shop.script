@@ -1,0 +1,30 @@
+-- Магазин лаунчера: «Карта тайников» (svc:stash, mobile_shop_service.cpp). «Зов Припяти»: тайники — secrets.ltx,
+-- предметы в них лежат с начала игры, выдача тайника = метка на карте (как give_treasure, но без новости на каждый).
+-- Возвращает число отмеченных тайников текущего уровня.
+local function level_of(gvid)
+	return game_graph():vertex(gvid):level_id()
+end
+
+function stashes()
+	local tm = treasure_manager.get_treasure_manager()
+	if not tm or not tm.secrets or not db.actor then
+		return 0
+	end
+	local here = level_of(db.actor:game_vertex_id())
+	local n = 0
+	for id, v in pairs(tm.secrets) do
+		local rid = tm.secret_restrs[id]
+		if rid and not v.given and (v.to_find > 0 or v.empty) then
+			local se = alife():object(rid)
+			if se and level_of(se.m_game_vertex_id) == here then
+				level.map_add_object_spot_ser(rid, "treasure", "")
+				v.given = true
+				n = n + 1
+			end
+		end
+	end
+	if n > 0 then
+		news_manager.send_treasure(0)
+	end
+	return n
+end

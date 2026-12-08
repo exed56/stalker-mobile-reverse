@@ -1,0 +1,1237 @@
+--[[
+
+File:  amk_mod .script
+copyright © AMK TEAM 2007-2008
+
+добавлена  fenechka by TAG
+
+--]]
+
+--'*******************************************************************************
+local translate = game.translate_string
+
+--'   **   **   **   **   **    **   **   **      QUEST_AF_STAR        **   **   **   **    **   **   **   **
+--'*******************************************************************************
+local points = {
+    {
+        position = { x = -24.2727108001709, y = -12.1660995483398, z = -100.200202941895 },
+        gv = 0,
+        lv = 73868
+    },
+    {
+        position = { x = 159.56, y = 4.72, z = 88.60 },
+        gv = 155,
+        lv = 463808
+    },
+    {
+        position = { x = -4.11, y = 2.90, z = 108.09 },
+        gv = 85,
+        lv = 272619
+    }
+}
+
+function spawn_star(actor, npc, p1, p2)
+    local n = math_random(#points)
+    local a = points[n]
+    local obj = amk.alife_create("af_night_star", "l01_escape", vector():set(a.position.x, a.position.y, a.position.z))
+    local m_where
+
+    if news_main then
+        m_where = news_main.get_point_description("l01_escape", vector():set(a.position.x, a.position.y, a.position.z))
+    else
+        m_where = translate("where_escape_text")
+    end
+
+    db.actor:give_talk_message(m_where .. translate("search_hint_suffix_text"), "ui\\ui_iconstotal", Frect():set(0, 0, 10, 10), "simple_answer_item")
+
+    local task = CGameTask()
+    task:load("esc_test_art_task")
+
+    local objective = task:get_objective(0)
+    objective:set_article_id("esc_test_art_task_" .. n)
+    db.actor:give_task(task, -1, true)
+end
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **        FIRST_RUN          **   **   **   **   **    **   **   **   **
+--'*******************************************************************************
+
+local function on_new_game()
+    amk.alife_create("m_teleport_final_truba", "l03_agroprom", vector():set(23.220762252808, 20.705589294434, 24.913581848145))
+    amk.alife_create("m_teleport_limansk_antena", "limansk", vector():set(163.12547302246, 16.26244354248, 236.60681152344))
+    amk.alife_create("m_teleport_vnutri_norm_taynik", "l03_agroprom", vector():set(-36.638717651367, -3.8879518508911, 37.493068695068))
+    amk.alife_create("m_teleport_izkanalii_dcity", "dead_city", vector():set(-152.27732849121, -1.6294522285461, 44.664749145508))
+    amk.alife_create("m_inventory_box39", "hospital", vector():set(-85.708, 38.329, 617.077))
+
+
+    amk.alife_create("amk_zapiska", "marsh",  vector():set(100.34, 0.83, -103.87))
+    amk.alife_create("amk_zapiska", "l08u_brainlab",  vector():set(78.50, 5.57, -24.51))
+
+    amk.alife_create("garbage_pda", "l02_garbage",  vector():set(-216.01, -8.07, -128.73))    -- ПДА в лагере бандитов на свалке
+    amk.alife_create("rad_pda", "l10_radar",  vector():set(532.64, -49.13, -255.86))      -- ПДА в домике со снайпером на Радаре
+
+    amk.alife_create("sak_document", "l10_radar",  vector():set(-7.878, 0.890, -57.681)) -- документ в доме на радаре
+    amk.alife_create("rad_document6", "l10_radar",  vector():set(597.943, -49.065, 14.383)) -- дело в вагончике на радаре
+    amk.alife_create("sak_document2", "l01_escape",  vector():set(-81.22, -1.10, 157.01))   -- документ для Волка
+    amk.alife_create("rad_document6", "l03_agroprom",  vector():set(-165.92, 3.03, -154.40))   -- дело в казарме Агропрома
+
+    amk.alife_create("playboy3", "l01_escape",  vector():set(-213.25, -22.52, -125.92))
+    amk.alife_create("playboy2", "l01_escape",  vector():set(112.87, -1.84, 1.6))
+    amk.alife_create("playboy1", "l05_bar",  vector():set(138.57, -3.4, 22.0))
+    amk.alife_create("playboy4", "l03_agroprom",  vector():set(-156.23, 1.54, -162.05))
+    amk.alife_create("playboy5", "l07_military",  vector():set(-19.52, -3.12, -19.91))
+    amk.alife_create("playboy6", "l07_military",  vector():set(-52.11, -10.42, 35.31))
+    amk.alife_create("playboy7", "l04_darkvalley",  vector():set(41.4, 5.55, -84.15))
+    amk.alife_create("playboy8", "l04_darkvalley",  vector():set(-135.57, 1.39, -523.72))
+    amk.alife_create("playboy9", "l11_pripyat",  vector():set(-6.19, -4.11, 201.42))
+    amk.alife_create("playboy11", "l10_radar",  vector():set(30.92, -2.36, -41.34))
+
+    amk.alife_create("uaz_commander_key", "l03_agroprom",  vector():set(-149.81, 10.91, -201.23))    -- ключ от УАЗа на 3-м этаже на НИИ
+
+    spawn_fuel()
+
+    ex_hoard.hoard_restrictor()
+
+    dsh.get_next_random("death_manager.rnd.outfit", 100)
+
+    dsh.get_next_random("xr_box.rnd.spawn", 100)
+
+    dsh.get_next_random("treasure_manager.rnd.origin", 100)
+    dsh.get_next_random("treasure_manager.rnd.use", 100)
+    dsh.get_next_random("treasure_manager.rnd.dialog", 100)
+    dsh.get_next_random("treasure_manager.rnd.origin", 100)
+
+    dsh.get_next_random("random_task_reward:generate_art", 100)
+    dsh.get_next_random("random_task_reward:generate_weapon", 100)
+    dsh.get_next_random("random_task_reward:generate_device", 100)
+    dsh.get_next_random("random_task_reward:generate_outfit", 100)
+    dsh.get_next_random("random_task_reward:generate_ammo", 100)
+    dsh.get_next_random("random_task_reward:generate_other", 100)
+
+    dsh.get_next_random("random_task_reward:get_addon_to_weapon", 100)
+
+    salt_nagrad.init()
+
+    lc_control.clear_all_lc() -- удаление олспавновых переходов при НИ.
+
+    braad_test.spawn_prohod_lim()
+    braad_test.spawn_prohod_hos()
+end
+
+local function check_first_run()
+    game_options.new_game = false
+
+    if amk.load_variable("x_first_run", 1) == 1 then
+        amk.save_variable("x_first_run", 0)
+
+        game_options.new_game = true
+
+        log1("on new game")
+
+        db.actor:give_info_portion("new_game_start")
+
+        on_new_game()
+    end
+end
+
+local function show_bad_obj_vertex_error(obj, status)
+    if not (db and db.actor) then
+        return
+    end
+
+    local obj_name = (obj and obj.name and obj:name()) or "unknown"
+    local msg = string.format(
+        "%%c[255,160,160,160]СИСТЕМА:\n%%c[255,255,96,96]Ошибка AI-сетки: объект '%s' имеет битый vertex. %s\nСрочно сбросьте разработчикам лог из _appdata_/logs.",
+        obj_name,
+        status
+    )
+    amk.send_tip(msg, "ОШИБКА", 0, 30)
+end
+
+local function try_fix_bad_obj_vertex(obj)
+    if not obj or not (IsStalker(obj) or IsMonster(obj)) then
+        return false
+    end
+
+    local level_name = object_level_name(obj)
+    local pos = obj.position
+    if not level_name or not pos then
+        return false
+    end
+
+    local lv, gv = amk.get_lv_gv(level_name, pos)
+    if not lv or not gv or gv == INVALID_ID then
+        return false
+    end
+
+    log1(string.format(
+        "%s %s %s %s %s %s",
+        "load ~ex_all.dell_bad_obj:",
+        "ИСПРАВЛЕН объект:",
+        obj:name(),
+        "lvid/gvid =>",
+        tostring(lv),
+        tostring(gv)
+    ))
+
+    g_alife:teleport_object(obj.id, pos, lv, gv)
+    show_bad_obj_vertex_error(obj, "Объект перепривязан к ближайшему валидному vertex.")
+    return true
+end
+
+local function dell_bad_obj(obj)
+    local dell_obj = false
+    local obj_lvl
+    local obj_lname
+
+    if obj
+        and obj:clsid() ~= clsid.phantom
+    then
+        local gg = g_game_graph
+        local obj_gv = obj.m_game_vertex_id
+        if not gg:valid_vertex_id(obj_gv) then
+            dell_obj = true
+        else
+            obj_lvl = gg:vertex(obj_gv):level_id()
+            obj_lname = g_alife:level_name(obj_lvl)
+
+            if obj.parent_id == INVALID_ID then
+                local obj_lv = obj.m_level_vertex_id
+
+                if obj_lv > ex_level.vertex_setting[obj_lvl][3] and obj_lv < INVALID_STORY_ID then
+                    dell_obj = true
+                end
+            end
+
+        end
+
+        -- only for alive
+        if ( IsStalker(obj) or IsMonster(obj) ) then
+            if dell_obj then
+                if try_fix_bad_obj_vertex(obj) then
+                    return false, obj_lvl, obj_lname
+                end
+
+                local obj_ini = xr_logic.get_customdata_or_ini_file(obj, "<customdata>")
+                if obj_ini and obj_ini:section_exist("logic") then
+                    log1(string.format("%s %s %s %s %s%s", "load ~ex_all.dell_bad_obj:", "объект с ЛОГИКОЙ:", obj:name(), "имеет неверный левел_вертекс для", obj_level, "-й локации"))
+                    show_bad_obj_vertex_error(obj, "Автоисправление не выполнено, у объекта есть логика.")
+                else
+                    log1(string.format("%s %s %s %s", "load ~ex_all.dell_bad_obj:", "УДАЛЕН объект:", obj:name(), "с невалидным вертексом"))
+                    show_bad_obj_vertex_error(obj, "Автоисправление не удалось, объект будет удален.")
+                    se_smart_terrain.unregister_npc(obj)
+                    g_alife:release(obj, true)
+                end
+
+            end
+        end
+    end
+
+    return dell_obj, obj_lvl, obj_lname
+end
+
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **        CHECK_SPAWN          **   **   **   **   **    **   **   **
+--'*******************************************************************************
+function check_spawn()
+    check_first_run()
+
+    amk.g_start_timer("show_news", 0, 0, 10)
+
+    game_profles.init(game_options.new_game)
+
+    -- Фикс по смарту бандитов в ангаре --
+    if amk.load_variable("sol_fix_angar", 0) ~= 1 then
+        local sobj = g_alife:object("svalka_bandosu_angar")
+        if sobj and level.name() ~= "l02_garbage" then
+            sobj:remove_gulag()
+            amk.save_variable("sol_fix_angar", 1)
+        end
+    end
+
+    -- переменные --------------------------------------------------------------------
+    local lname = level.name()
+    local sname = amk.load_variable("level_on_save", "")
+
+    local gg = g_game_graph
+
+    local newLevel = lname ~= sname and sname ~= ""
+    local clid = 1
+
+    local validActorGV = gg:valid_vertex_id(db.actor:game_vertex_id())
+    if validActorGV then
+        clid = gg:vertex(db.actor:game_vertex_id()):level_id()
+    end
+
+    meceniy_work.main()
+
+    --- запуск проверок и загрузка таблиц --------------------------------------------
+
+    if amk.load_variable("freeplay", 0) == 1 then amk.save_variable("freeplay", 0) end --проверка на фриплей
+
+    --сообщения при переходе на уровень.
+    if newLevel then
+        if (news_main.isIsolatedLevel(lname) == true and news_main.isIsolatedLevel(sname) == false) then     -- спустились под землю.
+            --            news_main.on_disconnect()
+        elseif (news_main.isIsolatedLevel(lname) == false and news_main.isIsolatedLevel(sname) == true) then -- выбрались из-под земли.
+            --            news_main.on_connect()
+        end
+
+        local visited = amk.load_table("art_limit")
+        local new_level = visited[clid]
+        if not new_level then
+            amk.update_table("art_limit", clid, true)
+        end
+    end
+
+    amk_anoms.init_0()       --загрузка таблицы "anti_spawn_zones"
+    amk_offline_alife.init() --строим таблицу неписей, монстров и оружия
+    news_main.init()         --инициализация новостей
+
+    --уборщик
+    sak_off_corpses.off_corpses_0()
+
+    for i = 1, INVALID_ID - 1 do
+        local sobj = g_alife:object(i)
+        if sobj then
+            --удаление кривых объектов(по game_vertex и level_vertex)
+            local sobj_deleted, lvl, lvl_name = dell_bad_obj(sobj)
+            if not sobj_deleted then
+                local sect = sobj:section_name()
+                -- предварительная работа уборщика(составляем таблицы всего всего
+                -- (а если что то удалится последующими скриптами, до срабатывания Уборщика?
+                -- ничего из того, что удаляется уборщиком последующими скриптами не удаляется)
+                sak_off_corpses.off_corpses_single(sobj, clid, lvl)
+                -- собираем информацию о взрывчатке (сейчас - только мины)
+                babah.collectBombs_single(sobj, sect)
+                -- обновляем список закрытых замком тайников
+                zamok.restore_single(sobj, sect)
+            end
+        end
+    end
+
+    --тоже с перебором. обновление таблицы "off_npcs"; иначе нельзя, а то неписи не поймут, какие тайники под замком, а какие нет
+    --amk_offline_alife.update_npc_tables()  --отсюда вызов уберем, тк функция в вызываемом скрипте будет вызыватьяся сама по сигналу
+    --- перебор объектов и запуск функций с ним связанных  ------------------ end ----
+
+    --- спавн удаление и т.д. --------------------------------------------------------
+    --собственно - Уборщик
+    sak_off_corpses.off_corpses_2()
+    sak_off_corpses.purge()
+
+    amk_anoms.init_2()           --спавн аномалий
+    kamp_lighting.collect_kamp_fire_on_level()
+
+    amk.save_variable("level_on_save", lname)
+end
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **         FREEPLAY           **   **   **   **   **    **   **   **   **
+--'*******************************************************************************
+function freeplay()
+    amk.save_variable("freeplay", 1)
+end
+
+--[[--------------------------------- lsclon -----------------------------------]]
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **      NEWS_AMK          **   **   **   **   **    **   **   **   **
+--'*******************************************************************************
+function show_news()
+    -- эта же хрень вызывается через news_check ?
+    --[[if (news_main and news_main.on_news) then
+        news_main.on_news()
+    end]]
+    local id = news_main.news_id()
+    
+    if not isIndoor() then
+        if math_random() > 0.2 then
+            if math_random() > 0.875 then
+                if amk_dolg and math_random() > 0.5 then
+                    local dolg_news = amk_dolg.get_strings()
+                    amk.send_tip(dolg_news, "", 0, 15, "dolg", nil, id)
+                elseif amk_freedom then
+                    local freedom_news = amk_freedom.get_strings()
+                    amk.send_tip(freedom_news, "", 0, 15, "freedom", nil, id)
+                end
+            end
+        else
+            if amk_uniq_news_lists and math_random() > 0.5 then
+                local uniq = amk_uniq_news_lists.get_strings()
+                local name, sname = amk_names_lists.get_strings()
+                amk.send_tip(uniq, real_npc.non_quest(), 0, 15, "common_channel", nil, id)
+            elseif amk_modders then
+                local mod_news = amk_modders.get_strings()
+                amk.send_tip(mod_news, real_npc.non_quest(), 1, 15, "common_channel", nil, id)
+            end
+        end
+    end
+end
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **      ITEM_TRANSFORM         **   **   **   **   **    **   **   **
+--'*******************************************************************************
+
+local tramsform_items = {
+    ["af_globus_izomorf"] = { info_has = { "kaktus_izo_resept" }, result = { "af_babka_3", "af_spirit_4", "bloodsucker_sky", "af_rattle", "mutant_krovosos_cocoon" } },
+    ["af_deokristall_izomorf"] = { info_has = { "kaktus_izo_resept" }, result = { "af_spirit_3", "af_babka_2", "wpn_m4a1" } },
+
+    ["af_plastilin_izomorf"] = { info_has = { "molniya_plastilin_ok_start" }, result = { "korobka_sigars", "ammo_5.45x39_izomorf", "ammo_9x18_izomorf", "ammo_12x70_izomorf" } },
+
+    ["korobka_sigars"] = { info_has = { "kluch_poluchen" }, result = { "ammo_9x39_izomorf", "ammo_9x39_izomorf", "ammo_9x39_izomorf", "ammo_9x39_izomorf" } },
+    ["primanka_1"] = { info_has = { "mozhno_kidat" }, info_give = { "primanka_zakinuta" }, result = { "primanka_2" } }
+}
+
+-- проверка на упавший предмет/артефакт
+function check_for_item_drop(obj)
+    local obj_sect = obj:section()
+
+    -- Специальная защита от дублирования korobka_sigars
+    if obj_sect == "af_plastilin_izomorf" then
+        if db.actor:has_info("portal_lima_idu") or amk.load_variable("korobka_sigars_spawned", 0) == 1 then
+            -- Уже получили или уже заспавнили коробку - ничего не делаем
+            return
+        end
+    end
+
+    function actor_has_all_info(info)
+        local result = true
+
+        for i = 1, #info do
+            if db.actor:dont_has_info(info[i]) then
+                result = false
+                break
+            end
+        end
+        return result
+    end
+
+    if tramsform_items[obj_sect] and actor_has_all_info(tramsform_items[obj_sect].info_has) then
+        local lv = obj:level_vertex_id()
+        local gv = obj:game_vertex_id()
+        if gv == INVALID_ID then gv = db.actor:game_vertex_id() end
+        if gv == INVALID_ID then return end -- похоже, что рядом нету вертекса
+
+        -- предмет подходит - отправляем его на экспертизу
+        -- узнаем не съели ли его или выложили в нычку
+        local tbl     = {}
+        tbl.obj_id    = obj:id()
+        tbl.lv        = lv
+        tbl.gv        = gv
+        tbl.info_give = tramsform_items[obj_sect].info_give
+        amk.start_timer("timer_drop_obj_transform", 0.2, tbl)
+    end
+end
+
+function item_transform(tbl)
+    local obj = level.object_by_id(tbl.obj_id)
+    if obj then
+        level.add_pp_effector("teleport.ppe", 1524, false)
+        local result = tramsform_items[obj:section()].result
+        local position = obj:position()
+        local spawned_korobka_sigars = false
+        for i = 1, #result do
+            if result[i] == "korobka_sigars" then
+                spawned_korobka_sigars = true
+            end
+            local sobj = g_alife:create(result[i], position, tbl.lv, tbl.gv)
+            sobj = sobj:get_alife_object()
+            sobj:used_ai_locations(false)
+            sobj:junk(false)
+        end
+        if spawned_korobka_sigars then
+            amk.save_variable("korobka_sigars_spawned", 1)
+        end
+        if tbl.info_give then
+            for i = 1, #tbl.info_give do db.actor:give_info_portion(tbl.info_give[i]) end
+        end
+        amk.remove_item(obj)
+    end
+end
+
+--'*****************************************************************************
+--'   **   **   **   **   **    **   **   **      AF_TRANSFORM
+--'*****************************************************************************
+
+local anom_recept_komp = amk_mod_data.anom_recept_komp
+
+-- список компонентов
+-- автоматическое заполнение таблицы
+local afs = {}
+
+-- ===== ЗАЩИТА ОТ ДЮПА ВАРКИ =====
+-- Проблема: когда выбрасывается несколько одинаковых артефактов в аномалию,
+-- каждый запускает свой таймер, и все они запускают check_af_transform одновременно.
+-- Это приводит к тому что один и тот же рецепт может сработать несколько раз.
+-- Решение: добавляем cooldown для каждой аномалии
+local active_transforms = {}
+local TRANSFORM_COOLDOWN = 200 -- минимум времени между обработками (миллисекунды)
+
+function is_transform_active(anomaly_id)
+    if active_transforms[anomaly_id] then
+        local elapsed = time_global() - active_transforms[anomaly_id]
+        if elapsed < TRANSFORM_COOLDOWN then
+            return true
+        end
+    end
+    return false
+end
+
+function mark_transform_active(anomaly_id)
+    active_transforms[anomaly_id] = time_global()
+end
+
+function collect(t)
+    if t then
+        for sect, _ in pairs(t) do
+            afs[sect] = true
+        end
+    end
+end
+
+function collect_recept(recept)
+    if recept then
+        collect(recept.cel)
+        collect(recept.komp)
+        collect(recept.virogd)
+    end
+end
+
+collect_recept(anom_recept_komp.default)
+
+for anom_sect, anom_info in pairs(anom_recept_komp.anomalii) do
+    collect_recept(anom_info.default)
+    if anom_info.recepti then
+        for recept_name, recept_info in pairs(anom_info.recepti) do
+            collect_recept(recept_info)
+        end
+    end
+end
+
+-- создание таблиц для компактной работы с таймерами - name_id, id_name
+local afs_name_id = {}
+local afs_id_name = {}
+
+for k, v in pairs(afs) do
+    table_insert(afs_id_name, k)
+end
+
+table.sort(afs_id_name)
+
+for i = 1, #afs_id_name do
+    afs_name_id[afs_id_name[i]] = i
+end
+
+-- проверка: является ли компонентом для варки(для трансмутатора)
+function is_komponent(sec)
+    return afs[sec]
+end
+
+-- получаем полный набор рецептов для аномалии(для трансмутатора)
+function fill_recepti_est(anom_sect)
+
+    local recepti_est = {}
+    local anom_name = nil
+    local aAa = {}
+
+    for anom, recepti in pairs(anom_recept_komp.anomalii) do
+        --нашли в списке аномалию.
+        if string_find(anom_sect, anom) then
+            anom_name = game.translate_string(anom_recept_komp.anomalii[anom].name)
+            aAa = recepti
+            if anom_recept_komp.anomalii[anom].recepti then
+                for recipe_id, recept in pairs(anom_recept_komp.anomalii[anom].recepti) do
+                    local unlock_info = recept.unlock_info or recipe_id
+                    -- у ГГ есть такой рецепт: заносим в таблицу
+                    if not recept.not_for_mutator and db.actor:has_info(unlock_info) then
+                        recepti_est[recipe_id] = {}
+                        for k, v in pairs(recept) do
+                            if isTable(v) then
+                                recepti_est[recipe_id][k] = {}
+                                for i, j in pairs(v) do
+                                    recepti_est[recipe_id][k][i] = j
+                                end
+                            else
+                                recepti_est[recipe_id][k] = v
+                            end
+                        end
+                        recepti_est[recipe_id].unlock_info = unlock_info
+                    end
+                end
+            end
+        end
+    end
+
+    return recepti_est, anom_name, aAa
+end
+
+-- получаем полный набор рецептов для аномалии(для трансмутатора)
+function fill_all_recepti()
+
+    local recepti_est = {}
+
+    for anom, recepti in pairs(anom_recept_komp.anomalii) do
+        if anom_recept_komp.anomalii[anom].recepti then
+            for info, recept in pairs(anom_recept_komp.anomalii[anom].recepti) do
+                -- у ГГ есть такой рецепт: заносим в таблицу
+                recepti_est[info] = {}
+                for k, v in pairs(recept) do
+                    recepti_est[info][k] = v
+                end
+            end
+        end
+    end
+    return recepti_est
+end
+
+-- проверка на упавший предмет/артефакт
+function check_for_af_drop(obj)
+    local obj_sect = obj:section()
+    local eff_radius = 0
+
+    local obj_cond = obj:condition()
+
+
+    -- проверка не один ли это из компонентов
+    if afs[obj_sect] then
+
+        local anom_id, anom_pos, anom_radius, dist = amk_anoms.get_nearest_anomaly(obj)
+        -- порт: 03.12 (варка: «кинул в аномалию — ничего»): брошенная вещь появляется у ног героя. Если движок отдал
+        -- сценарию её прежнее место (вещь в рюкзаке не обновляет положение), ближайшая аномалия искалась там, где вещь
+        -- когда-то подобрали. Берём ту из двух точек (вещь или герой), что ближе к аномалии
+        if db.actor then
+            local a_id, a_pos, a_radius, a_dist = amk_anoms.get_nearest_anomaly(db.actor)
+            if a_id and (not anom_id or a_dist < dist) then
+                anom_id, anom_pos, anom_radius, dist = a_id, a_pos, a_radius, a_dist
+            end
+        end
+        if anom_radius then
+            eff_radius = anom_radius + 0.65
+        end
+        -- порт: 03.12: одна строка в журнал на брошенный рядом с аномалией компонент — для проверки варки на телефоне
+        if anom_id and dist < 20 then
+            local an = level.object_by_id(anom_id)
+            log1(string.format("* ns varka: drop [%s] near [%s], %.1f m to edge, radius %.1f%s", obj_sect,
+                an and an:section() or tostring(anom_id), dist, anom_radius,
+                (anom_radius - dist > -eff_radius) and "" or " - too far"))
+        end
+        if anom_id and anom_radius - dist > -eff_radius then
+            local lv = db.actor:level_vertex_id()
+            local gv = db.actor:game_vertex_id()
+            local pos = db.actor:position()
+            local lAnom = level.object_by_id(anom_id)
+            if lAnom then
+                pos = vector():set(0, 0, 0)
+                pos.x = lAnom:position().x + math.random(-50, 50) / 100
+                pos.z = lAnom:position().z + math.random(-50, 50) / 100
+                pos.y = lAnom:position().y + math.random(30, 50) / 100
+                lv = lAnom:level_vertex_id()
+                gv = lAnom:game_vertex_id()
+            end
+            -- предмет подходит - отправляем его на экспертизу
+            -- узнаем не съели ли его или вvложили в нvчку
+            local tbl       = {}
+            tbl.obj_id      = obj:id()
+            tbl.anom_id     = anom_id
+            tbl.anom_radius = anom_radius
+            tbl.lv          = lv
+            tbl.gv          = gv
+            tbl.obj_cond    = obj_cond
+            amk.start_timer("timer_drop_obj_varka", 0.2, tbl)
+        end
+    end
+end
+
+-- возвращает значение, возможно из умолчаний
+-- испоьзуется еще и в ui_transmutator.script
+function get_af_transform_param(name, recept, recepti)
+    if recept[name] ~= nil then
+        return recept[name]
+    elseif recepti.default and recepti.default[name] ~= nil then
+        return recepti.default[name]
+    elseif anom_recept_komp.default and anom_recept_komp.default[name] ~= nil then
+        return anom_recept_komp.default[name]
+    else
+        --нет информации!!!
+        --log1("нет информации для " .. name .. "!", "варка артефактов", 0, 15, "gen_info")
+    end
+    return nil
+end
+
+
+-- порт: 03.12 (варка на телефоне): подсказки игроку. Компонент известного рецепта (рецепт прочитан) лежит в аномалии,
+-- а остальных компонентов рядом нет — сказать, чего не хватает; варка пошла — сказать, сколько ждать. Раньше игрок
+-- видел только вспышку экрана или вообще ничего и считал, что варка не работает
+local function ns_names(t)
+    local names = {}
+    if type(t) == "table" then
+        for sect, _ in pairs(t) do
+            names[#names + 1] = get_inv_name(sect) or sect
+        end
+    end
+    table.sort(names)
+    return table.concat(names, ", ")
+end
+
+-- рецепт «известен»: прочитан, или это проба Осведомителя (рецепт «Изумрудного булыжника» выдаётся только после варки)
+local function ns_known_recipe(recipe_id, recept)
+    if db.actor:has_info(recept.unlock_info or recipe_id) then return true end
+    return recipe_id == "info_amk_recipt_buliz_izumrud" and db.actor:has_info("bar_osvedomitel_transmut_start")
+end
+
+local function ns_tell_missing(recepti_est, af_sect)
+    if not db.actor then return end
+    local told = 0
+    for recipe_id, recept in pairs(recepti_est) do
+        if told >= 2 then break end
+        if recept.cel and recept.count and recept.count > 0 and ns_known_recipe(recipe_id, recept) then
+            local missing = {}
+            for sect, v in pairs(recept.komp) do
+                if v == true then missing[sect] = true end
+            end
+            if missing[af_sect] then
+                -- сам брошенный компонент не долетел до аномалии
+                amk.send_tip("%c[255,255,200,0]Варка: «" .. (get_inv_name(af_sect) or af_sect)
+                    .. "» лежит слишком далеко от аномалии — бросьте его, стоя у самого края", nil, nil, "system_message")
+                return
+            end
+            if next(missing) then
+                told = told + 1
+                amk.send_tip("%c[255,255,200,0]Варка: для «" .. ns_names(recept.cel) .. "» в этой аномалии не хватает: "
+                    .. ns_names(missing), nil, nil, "system_message")
+            end
+        end
+    end
+end
+
+local function ns_tell_started(vremya, remove_anomaly)
+    if remove_anomaly or type(vremya) ~= "table" then return end
+    local mins = math.floor((vremya[1] or 0) * 1440 + (vremya[2] or 0) * 60 + (vremya[3] or 0) + 0.5)
+    amk.send_tip("%c[255,255,200,0]Аномалия приняла компоненты. Варка займёт около " .. mins
+        .. " мин. игрового времени", nil, nil, "system_message")
+end
+
+-- проверяет рецепты и компонеты
+-- если все в порядке - запускает варку/мутацию
+function check_af_transform(af, anomaly_id, anom_sect, anom_pos, anom_radius, lv, gv, obj_cond)
+
+    local af_sect = af:section()
+    local pos = af:position()
+
+    local recepti_est = {}
+    local recept_podhodit = false
+
+    -- порт: 03.12: брошенная вещь падает у ног героя, а встать вплотную к маленькой аномалии трудно — ищем компоненты
+    -- до 2 м за краем (было 15 % радиуса: у «Холодца» радиусом 1 м — 15 см, вещь у ног героя в метре от края не
+    -- находилась, и варка не начиналась)
+    local eff_radius = math.max(anom_radius * 1.15, 2.0)
+
+    -- поиск по аномалиям
+    local finish = false -- флаг для вvхода из циклов
+    for anom, recepti in pairs(anom_recept_komp.anomalii) do
+
+        -- нашли в списке аномалию, возле которой стоим
+        if string_find(anom_sect, anom) then
+            recept_podhodit = false
+            -- собираем рецепты, в которых участвует данный компонент
+            -- порт: 03.12: у «Жара», «Монолита», «Лифта» рецептов нет — pairs(nil) обрывал проверку ошибкой
+            for recipe_id, recept in pairs(recepti.recepti or {}) do
+                local unlock_info = recept.unlock_info or recipe_id
+                --есть рецепт и этот компонент в нем участвует
+                if recept.komp[af_sect] then
+                    -- копируем рецепт
+                    recepti_est[recipe_id] = {}
+                    for k, v in pairs(recept) do
+                        if isTable(v) then
+                            recepti_est[recipe_id][k] = {}
+                            for i, j in pairs(v) do
+                                recepti_est[recipe_id][k][i] = j
+                            end
+                        else
+                            recepti_est[recipe_id][k] = v
+                        end
+                    end
+                    recepti_est[recipe_id].unlock_info = unlock_info
+                    -- так как table.getn() как и оператор # не работают с таблицами, у которых не целочисленные индексы,
+                    -- то считаем количество в ручнуі
+                    local count = 0
+                    for k, v in pairs(recepti_est[recipe_id]["komp"]) do
+                        count = count + 1
+                    end
+                    recepti_est[recipe_id]["count"] = count
+
+                    if db.actor:has_info(unlock_info) then
+                        eff_radius = eff_radius + 1
+                    end
+
+                    recept_podhodit = true
+                end
+            end
+
+            -- если нашли хоть один имеющийся подходящий рецепт
+            if recept_podhodit then
+                log1("recept_podhodit recepti_est="..inspect(recepti_est))
+                --ищем рядом другие компоненты
+                --если находим их в выбраннvх рецептах, то удаляем их из рецептов
+                --как только какой-то рецепт остается без компонентов - рецепт сработал
+
+                for i = 1, INVALID_ID - 1 do
+                    local obj = level.object_by_id(i)
+                    if obj then
+                        local obj_sect = obj:section()
+                        local dist = obj:position():distance_to(anom_pos)
+                        if not obj:parent() and (anom_radius - dist > -eff_radius) then
+                            log1("check obj:section()="..obj:section())
+                            --проверяем отобранные рецепты
+                            for recipe_id, recept in pairs(recepti_est) do
+                                -- если компонент есть в рецепте
+                                if recepti_est[recipe_id].komp[obj_sect] then
+                                    -- добавляем L- компонента для будущего удаления из игры
+                                    recepti_est[recipe_id].komp[obj_sect] = obj:id()
+                                    -- уменьшаем количество компонентов в рецепте
+                                    recepti_est[recipe_id].count = recepti_est[recipe_id].count - 1
+
+                                    -- если рецепт пуст, то он сработал
+                                    if recepti_est[recipe_id].count == 0 then
+                                        log1("start here")
+
+                                        -- ===== ЗАЩИТА ОТ ДЮПА =====
+                                        -- Отмечаем что варка для этой аномалии начата, чтобы другие таймеры не пытались обработать
+                                        mark_transform_active(anomaly_id)
+                                        -- ==============================
+
+                                        -- устанавливаем все параметрv для рецепта, возможно из умолчаний
+                                        local unlock_info       = recepti_est[recipe_id].unlock_info or recipe_id
+                                        local cel               = get_af_transform_param("cel", recepti_est[recipe_id], recepti)
+                                        local v_udachi          = get_af_transform_param("v_udachi", recepti_est[recipe_id], recepti)
+                                        local v_virogd          = get_af_transform_param("v_virogd", recepti_est[recipe_id], recepti)
+                                        local virogd            = get_af_transform_param("virogd", recepti_est[recipe_id], recepti)
+                                        local vremya            = get_af_transform_param("vremya", recepti_est[recipe_id], recepti)
+                                        local remove_anomaly    = get_af_transform_param("remove_anomaly", recepti_est[recipe_id], recepti)
+
+                                        local uplevel = get_af_transform_param("uplevel", recepti_est[recipe_id], recepti)
+                                        if uplevel then
+                                            v_udachi = math.floor(obj_cond ^ 1.6 * math.random(80, 100)) -- что бы не было всегда 100% даже с нулёвым артом
+                                            if db.actor:dont_has_info(unlock_info) then
+                                                v_udachi = v_udachi / 2
+                                            end
+                                        --  v_virogd = 100 - v_udachi
+                                            log3("~~ " .. obj_sect .. " , condition - " .. obj_cond .. " , v_udachi - " .. v_udachi)
+                                        end
+
+                                        if (not cel and remove_anomaly == false) or remove_anomaly == nil
+                                            or not v_udachi or not v_virogd or not virogd or not vremya
+                                            or v_udachi + v_virogd > 100
+                                        then
+                                            log1("wrong recipe!!!")
+                                            -- кривой рецепт  - выходим
+                                            finish = true
+                                            break
+                                        end
+
+                                        local komp       = recepti_est[recipe_id].komp
+
+                                        local result, udacha = af_select_result(v_udachi, v_virogd, cel, virogd, komp)
+                                        local info_portion   = recepti_est[recipe_id].info
+
+                                        local cond = 1 -- удачная варка - нулёвый артефакт
+                                        -- неудача
+                                        if not udacha then
+                                            remove_anomaly = false
+                                            info_portion = nil
+
+                                            local damage = dsh.get_next_random("af_damage", 20) / 100
+                                            log3("af_damage - " .. damage)
+                                            if obj_cond > 0 and damage < obj_cond then
+                                                cond = obj_cond - damage
+                                            else
+                                                cond = 0
+                                            end
+                                        end
+
+                                        level.add_pp_effector("teleport.ppe", 1524, false)
+                                        -- запускаем варку/мутацию
+                                        as_start_universal_transform_timer(result, anom_pos, vremya, gv, lv, info_portion, recipe_id, remove_anomaly, anomaly_id, cond)
+                                        ns_tell_started(vremya, remove_anomaly) -- порт: 03.12
+
+                                        -- удаляем из игры компоненты рецепта
+                                        local released_objects = {}
+                                        for k, v in pairs(komp) do
+                                            -- проверяем, что v это ID (число), объект существует и не был удален ранее
+                                            if type(v) == "number" and not released_objects[v] then
+                                                local obj = g_alife:object(v)
+                                                if obj then
+                                                    g_alife:release(obj)
+                                                    released_objects[v] = true
+                                                end
+                                            end
+                                        end
+                                        -- выходим
+                                        finish = true
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if finish then
+                        break
+                    end
+                end
+                -- порт: 03.12: варка не началась — подсказать, каких компонентов известного рецепта нет рядом
+                if not finish then
+                    ns_tell_missing(recepti_est, af_sect)
+                end
+            end
+
+            -- аномалия с рецептами найдена, все дела сделаны - выходим
+            break
+        end
+    end
+end
+
+-- случайно выбирает результат, возвращает таблицу с секциями результатов
+function af_select_result(v_udachi, v_virogd, cel, virogd, komp)
+--  local rnd = math_random(0, 100)
+    local rnd = dsh.get_next_random("af_transform_fail", 100) -- с перезагрузки уже не выбьешь, придётся варить заново
+    log3("af_transform_fail - " .. rnd)
+
+    if rnd > v_udachi then
+        --неудача
+        if rnd > v_virogd + v_udachi then
+            return komp, false -- отторжение
+
+        else
+            return virogd, false -- вырождение
+        end
+    else
+        -- удача
+        return cel, true
+    end
+end
+
+-- запускаем трансофрмацию
+-- результаты могут быть многочисленны (несколько целей, полное отторжение компонентов, несколько вырождений)
+function as_start_universal_transform_timer(result, pos, vremya, gv, lv, give_info, recipe_info, remove_anomaly, anomaly_id, cond)
+    -- преобразовываем имена в ID
+    local resultIds = {}
+    if result then
+        for sect, _ in pairs(result) do
+            table_insert(resultIds, afs_name_id[sect])
+        end
+    end
+
+    -- сохраняемые данные
+    local t = {}
+    table_insert(t, resultIds)
+    table_insert(t, pos.x)
+    table_insert(t, pos.y)
+    table_insert(t, pos.z)
+    table_insert(t, gv)
+    table_insert(t, lv)
+    table_insert(t, give_info or false)
+    table_insert(t, recipe_info or false)
+
+    table_insert(t, remove_anomaly or false)
+    table_insert(t, anomaly_id or false)
+
+    table_insert(t, cond)
+
+    if not vremya then
+        amk.g_start_timer("af_transform_universal", 0, 0, 0.5, t)
+    else
+        amk.g_start_timer("af_transform_universal", vremya[1], vremya[2], vremya[3], t)
+    end
+end
+
+local FIRST_COOK_RECIPE_INFO_EXCEPTIONS = {
+    ["info_amk_recipt_buliz_izumrud"] = true
+}
+
+-- завершаем варку/мутацию
+-- может быть много результатов
+function af_transform_universal_end(params)
+    -- если есть результаты
+    if #params[1] > 0 then
+        local resultIds = params[1]
+        local anom_pos = vector():set(params[2], params[3] + 1, params[4])
+
+        for i = 1, #resultIds do
+            local sobj = g_alife:create(afs_id_name[resultIds[i]], anom_pos, params[6], params[5])
+
+            sobj = sobj:get_alife_object()
+            sobj:used_ai_locations(false)
+            sobj:junk(false)
+            sobj.first_online = true
+
+            sobj.item_condition = params[11]
+
+            if not params[9] then -- remove_anomaly flag
+                local from_komp = game.translate_string("trans_finished_title") .. " %c[255,255,0,0]" .. get_inv_name(afs_id_name[resultIds[i]])
+                amk.add_spot_on_map(sobj.id, "red_location", from_komp)
+                amk.send_tip(from_komp, nil, nil, "system_message")
+            end
+
+        end
+    end
+    -- даем инфопорцию награды, если есть
+    local give_info = params[7]
+    if give_info and db.actor:dont_has_info(give_info) then
+        db.actor:give_info_portion(give_info)
+    end
+
+    -- params[8] зарезервирован под рецепт в уже сохраненных таймерах.
+    -- Обычно после варки рецепт больше не добавляем в ПДА автоматически,
+    -- но для отдельных рецептов оставляем исключение на первое успешное получение.
+    local recipe_info = params[8]
+    if FIRST_COOK_RECIPE_INFO_EXCEPTIONS[recipe_info] and db.actor:dont_has_info(recipe_info) then
+        db.actor:give_info_portion(recipe_info)
+    end
+
+    -- удаляем аномалию
+    if params[9] then -- remove_anomaly flag
+        local sobj = g_alife:object(params[10]) -- anomaly_id
+        if sobj and sobj.m_story_id == INVALID_STORY_ID then
+            amk_anoms.anom_release(sobj)
+        end
+    end
+end
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **   **      BLOWOUT        **   **   **   **   **    **   **   **   **
+--'*******************************************************************************
+
+---- *** Выброс *** ----
+--[[    Таблицы:
+blow_types - тип локации: 0 - в полном объеме, 1 - частичные эффекты, 2 - нет выброса
+--]]
+
+local blow_types = {
+    l01_escape = 0,
+    l02_garbage = 0,
+    l03_agroprom = 0,
+    l03u_agr_underground = 1,
+    l04_darkvalley = 0,
+    l04u_labx18 = 1,
+    l05_bar = 0,
+    l06_rostok = 0,
+    l07_military = 0,
+    l08_yantar = 0,
+    l08u_brainlab = 1,
+    l10_radar = 0,
+    l10u_bunker = 1,
+    l11_pripyat = 0,
+    l12_stancia = 2,
+    l12_stancia_2 = 2,
+    l12u_control_monolith = 2,
+    l12u_sarcofag = 2,
+    atp_for_test22 = 0,
+    av_peshera = 1,
+    aver = 0,
+    dead_city = 0,
+    generators = 0,
+    hospital = 0,
+    jupiter = 0,
+    jupiter_underground = 1,
+    labx8 = 1,
+    limansk = 0,
+    lost_village = 0,
+    marsh = 0,
+    peshera = 1,
+    pripyat = 0,
+    puzir = 1,
+    red_forest = 0,
+    warlab = 1,
+    zaton = 0,
+    mine = 1,
+    la15_darkscape = 0
+}
+
+function blowout_type()
+    return blow_types[level.name()] or 2
+end
+
+function check_npc_in_hideout(npc, hide)
+    local in_zone = false
+    if hide and hide.zone then
+        for k, v in pairs(hide.zone) do
+            if v.p3 then
+                in_zone = amk.check_npc_in_box(npc, vector():set(unpack(v.p1)), vector():set(unpack(v.p2)), vector():set(unpack(v.p3)))
+            else
+                in_zone = amk.check_npc_in_box(npc, vector():set(unpack(v.p1)), vector():set(unpack(v.p2)))
+            end
+            if in_zone then
+                break
+            end
+        end
+    end
+    return in_zone
+end
+
+--'   **   **   **   **   **    **   **   **     SPAWN_OBJ        **   **   **   **   **    **   **   **   **
+
+function spawn_fuel()
+    local ballons = {
+        { "l02_garbage", -92.21,  -1.18,  -212.66 },
+        { "l02_garbage", -74.17,  1.80,   8.45 },
+        { "l03_agroprom", 3.18,    1.24,  42.48 },
+        { "l03_agroprom", 14.43,   1.39,  24.91, },
+        { "l03_agroprom", 79.31,   2.88,  -108.94, },
+        { "l03_agroprom", -145.54, 1.396, -199.61, },
+        { "l03_agroprom", -134.54, 5.99,  -198.73, },
+        { "l03_agroprom", -176.12, 1.396,  -179.89, },
+        { "l04_darkvalley", 37.28,   1.02,   -49.90 },
+        { "l10_radar", 476.68,  -46.94, -0.23 },
+        { "l10_radar", 76.80,   -2.54,  -23.93 },
+        { "l08_yantar", 94.78,   0.03,   -6.88 },
+        { "l08_yantar", -3.24,   -11.75, -263.07 },
+        -- Новый спавн by NEMRUDE
+        { "l03u_agr_underground", -44.268, -16.463, -40.428 },
+        { "l04_darkvalley", -105.426, 0.975, -521.699 },
+        { "l06_rostok", -249.411, 0.462, 19.089 },
+        { "l06_rostok", -255.535, -5.891, 89.940 },
+        { "l07_military", 75.466, -10.860, 367.128 },
+        { "l10_radar", -27.416, -1.034, 86.423 },
+        { "l10u_bunker", -33.551, -22.469, -20.013 },
+        { "atp_for_test22", 211.063, -7.475, 17.960 },
+        { "marsh", -8.081, 3.418, 9.993 },
+        { "la15_darkscape", -9.482, 41.782, 325.014 },
+        { "la15_darkscape", -258.021, 19.400, -88.117 },
+        { "jupiter", 361.397, 29.257, -314.553 },
+        { "generators", -42.268, 29.083, -423.298 }
+    }
+    local kanisters = {
+        { "l02_garbage",   -69.94,  0.97,   6.51 },
+        { "l02_garbage",   64.01,   0.60,   148.46 },
+        { "l03_agroprom",  -26.20,  5.40,   -3.36, },
+        { "l03_agroprom", -28.52,  -1.04,  -181.84 },
+        { "l04_darkvalley", 2.93,    -1.88,  -13.30 },
+        { "l04_darkvalley", 41.71,   4.54,   -86.36 },
+        { "l04_darkvalley", 7.90,    1.41,   -71.93 },
+        { "l04_darkvalley", 158.71,  -0.76,  -259.73 },
+        { "l07_military", -342.92, -13.60, 390.01 },
+        { "l10_radar", 305.22,  -36.99, -24.40 },
+        { "l08_yantar", 55.02,   1.17,   40.35 },
+        { "l06_rostok", -114.14, -0.00,  121.75 },
+        { "l08u_brainlab", 31.33,   5.60,   -13.51} ,
+        -- Новый спавн by NEMRUDE
+        { "l03u_agr_underground", -79.550, -6.878, -85.623 },
+        { "l05_bar", 190.420, 0.098, 59.255 },
+        { "l05_bar", 194.867, -0.001, 126.535 },
+        { "l06_rostok", -238.972, -0.000, 141.637 },
+        { "l08_yantar", -0.073, 9.352, -8.141 },
+        { "l07_military", -196.29, -13.009, 37.422 },
+        { "l07_military", -45.327, -6.887, -13.619 },
+        { "l10_radar", 610.615, -51.937, -317.203 },
+        { "l10_radar", 616.587, -48.738, -28.303 },
+        { "l11_pripyat", -48.185, -2.221, -101.127 },
+        { "l11_pripyat", 71.381, -7.414, 9.855 },
+        { "l11_pripyat", 33.801, 0.858, 248.770 },
+        { "l10u_bunker", -1.512, -9.130, -33.417 },
+        { "atp_for_test22", 129.756, -7.507, -9.444 },
+        { "atp_for_test22", 113.834, -6.973, -40.332 },
+        { "atp_for_test22", 141.165, -7.158, 19.985 },
+        { "marsh", 491.309, 3.308, -175.728 },
+        { "marsh", -165.757, 1.212, 404.184 },
+        { "marsh", 397.955, 3.512, 257.526 },
+        { "marsh", 603.378, 3.196, 424.600 },
+        { "la15_darkscape", -400.462, 16.353, 526.914 },
+        { "la15_darkscape", 452.385, 17.947, -299.751 },
+        { "la15_darkscape", -191.231, 14.385, -390.051 },
+        { "red_forest", 11.615, -0.001, 24.477 },
+        { "red_forest", -145.733, 2.178, -29.507 },
+        { "pripyat", 189.498, -0.294, -194.385 },
+        { "pripyat", 258.232, 0.164, 312.347 },
+        { "pripyat", 2.311, 0.854, -341.396 },
+        { "jupiter", 50.674, 24.162, -174.491 },
+        { "jupiter", 197.935, 28.423, -483.531 },
+        { "jupiter", 413.598, 27.703, -434.950 },
+        { "jupiter", -331.132, 7.856, -34.573 },
+        { "mine", -8.023, 2.177, -7.345 }
+    }
+
+    for k, v in pairs(ballons) do
+        if #v == 4 then
+            amk.alife_create("amk_ballon", v[1], vector():set(v[2], v[3], v[4]))
+        end
+    end
+    for k, v in pairs(kanisters) do
+        if #v == 4 then
+            amk.alife_create("amk_kanistra", v[1], vector():set(v[2], v[3], v[4]))
+        end
+    end
+end
+
+
+--'*******************************************************************************
+--'   **   **   **   **   **    **   **   **   **          OTHER        **   **   **   **   **    **   **   **   **
+--'*******************************************************************************
+
+function firebated(obj, amount, local_direction, who, bone_index)
+    if bone_index > 0 and who and IAmAStalker[who:clsid()] then --false для отключения
+        local weapon = who:active_item()
+        if not weapon or weapon:section() ~= "wpn_flame" then return end
+        if string_find(obj:section(), "zomb") and obj.health < 0.2 then obj:kill(obj) end
+    end
+end
+
+function zomby_blow(obj)
+    local zombi_skeletons = {
+        "physics\\dead_body\\skelet_combine_pose_03",
+        "physics\\dead_body\\skelet_combine_pose_04",
+        "physics\\dead_body\\skelet_combine_pose_05",
+        "physics\\dead_body\\skelet_torso"
+    }
+
+    if obj:object("wpn_flame") then
+        amk_particle.amk_particle({
+            particle = "explosions\\explosion_fuelcan",
+            pos = obj:position(),
+            sound = [[weapons\t_rgd5_explosion]]
+        })
+        local dist = db.actor:position():distance_to(obj:position())
+        if dist < 5 and db.actor:see(obj) then
+            local h = hit()
+            h.impulse = 0
+            h.draftsman = db.actor
+            h.direction = vector():set(0, 0, 0)
+            h:bone("bip01_spine") -- чтобы учитывалась броня
+            h.power = 1 / dist
+            h.type = hit.strike   --chemical_burn
+            db.actor:hit(h)
+            h.power = 5 / dist
+            h.type = hit.chemical_burn
+            db.actor:hit(h)
+        end
+        amk.remove_item(obj)
+        return
+    end
+
+    if obj:section() == "zombie_blow" then
+        amk_particle.amk_particle({
+            particle = "amk\\zomb_explode",
+            pos = obj:position(),
+            sound = [[anomaly\anomaly_body_tear_1]]
+        })
+        local dist = db.actor:position():distance_to(obj:position())
+        if dist < 7 and db.actor:see(obj) then
+            local h = hit()
+            h.impulse = 0
+            h.draftsman = db.actor
+            h.direction = vector():set(0, 0, 0)
+            h:bone("bip01_spine") -- чтобы учитывалась броня
+            h.power = 1 / dist
+            h.type = hit.strike   --chemical_burn
+            db.actor:hit(h)
+            h.power = 5 / dist
+            h.type = hit.chemical_burn
+            db.actor:hit(h)
+        end
+        local skel = amk.spawn_item_at("breakable_object", obj)
+        skel = skel:get_alife_object()
+        skel:get_visual().visual_name = zombi_skeletons[math_random(#zombi_skeletons)]
+
+        amk.remove_item(obj)
+        return
+    end
+end
