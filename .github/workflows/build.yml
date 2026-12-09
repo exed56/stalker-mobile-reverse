@@ -41,7 +41,7 @@ jobs:
           ls -la dexes
           ANDROID_JAR="$(ls -d "$ANDROID_HOME"/platforms/android-3* | sort -V | tail -1)/android.jar"
           CP="$ANDROID_JAR:$(ls dexes/*.jar | tr '\n' ':')"
-          mkdir newcls
+          mkdir newcls d8out
           javac --release 8 -encoding UTF-8 -nowarn -cp "$CP" -d newcls Theme.java CsHome.java
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "BT=$BT" >> "$GITHUB_ENV"
