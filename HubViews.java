@@ -211,13 +211,17 @@ final class HubPlayButton extends View {
             });
         }
 
-        /* renamed from: lambda$new$0$ru-stalker-hub-HubActivity$PlayButton, reason: not valid java name */
+        /* renamed: lambda$new$0$ru-stalker-hub-HubActivity$PlayButton, reason: not valid java name */
         /* synthetic */ boolean m5715lambda$new$0$rustalkerhubHubActivity$PlayButton(View view, MotionEvent motionEvent) {
             int actionMasked = motionEvent.getActionMasked();
             if (actionMasked == 0) {
                 this.down = true;
+                animate().cancel();
+                animate().scaleX(0.96f).scaleY(0.96f).setDuration(110L).start();
             } else if (actionMasked == 1 || actionMasked == 3) {
                 this.down = false;
+                animate().cancel();
+                animate().scaleX(1.0f).scaleY(1.0f).setDuration(140L).start();
             }
             invalidate();
             return false;
