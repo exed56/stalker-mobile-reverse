@@ -35,30 +35,76 @@ jobs:
         run: |
           java -jar "$HOME/t/apktool.jar" b src/apk_full -o base.apk --use-aapt2
 
-      - name: Скомпилировать новые CsHome и визуальные классы хаба
+      - name: Скомпилировать новую страницу настроек и классы хаба
         run: |
-          mkdir dexes && cd dexes && unzip -q ../base.apk 'classes*.dex' && cd ..
+          set -euo pipefail
+
+          echo "=== EXTRACT ORIGINAL DEX ==="
+          mkdir -p dexes
+          cd dexes
+          unzip -q ../base.apk 'classes*.dex'
+          cd ..
+
           for d in dexes/*.dex; do
             bash "$HOME/t/dex-tools-v2.4/d2j-dex2jar.sh" -f "$d" -o "$d.jar" || true
           done
-          ls -la dexes
+
+          echo "=== BUILD JAVA CLASSPATH ==="
           ANDROID_JAR="$(ls -d "$ANDROID_HOME"/platforms/android-3* | sort -V | tail -1)/android.jar"
           CP="$ANDROID_JAR:$(ls dexes/*.jar | tr '\n' ':')"
-          echo "=== SETTINGS PAGE ISOLATED COMPILE TEST ==="
-          mkdir -p settings_test_classes
-          if javac --release 8 -encoding UTF-8 -nowarn -proc:none -cp "$CP" -d settings_test_classes src/java/ru/stalker/anomaly/SettingsPage.java; then
-            echo "SETTINGS_PAGE_COMPILE=SUCCESS"
-          else
-            echo "SETTINGS_PAGE_COMPILE=FAILED"
-          fi
-          mkdir newcls d8out
-          javac --release 8 -encoding UTF-8 -nowarn -cp "$CP" -d newcls Theme.java CsHome.java HubTheme.java HubViews.java
+
+          echo "=== COMPILE HUB AND SETTINGS PAGE ==="
+          mkdir -p newcls d8out
+
+          javac --release 8 -encoding UTF-8 -nowarn -proc:none \
+            -cp "$CP" -d newcls \
+            Theme.java CsHome.java HubTheme.java HubViews.java \
+            src/java/ru/stalker/anomaly/SettingsPage.java
+
+          echo "=== VERIFY SETTINGS PAGE CLASSES ==="
+          find newcls -type f -name 'SettingsPage*.class' -print
+
+          echo "=== CONVERT JAVA CLASSES TO DEX ==="
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "BT=$BT" >> "$GITHUB_ENV"
-          "$BT/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output d8out $(find newcls -name '*.class')
-          N=$(ls dexes/*.dex | wc -l)
-          cp d8out/classes.dex "classes$((N+1)).dex"
-          zip -q base.apk "classes$((N+1)).dex"
+
+          "$BT/d8" --release --min-api 26 \
+            --lib "$ANDROID_JAR" \
+            --output d8out \
+            $(find newcls -name '*.class')
+
+          echo "=== REMOVE OLD SETTINGS PAGE SMALI ==="
+          find src/apk_full -type f \
+            -path '*/ru/stalker/anomaly/SettingsPage*.smali' \
+            -delete
+
+          if find src/apk_full -type f \
+            -path '*/ru/stalker/anomaly/SettingsPage*.smali' | grep -q .; then
+            echo "ERROR: Old SettingsPage Smali still exists"
+            exit 1
+          fi
+
+          echo "=== REBUILD APK WITHOUT OLD SETTINGS PAGE ==="
+          rm -f base.apk
+          java -jar "$HOME/t/apktool.jar" b src/apk_full -o base.apk --use-aapt2
+
+          echo "=== COUNT REMAINING DEX FILES ==="
+          mkdir -p final_dexes
+          cd final_dexes
+          unzip -q ../base.apk 'classes*.dex'
+          cd ..
+
+          N=$(find final_dexes -maxdepth 1 -type f -name 'classes*.dex' | wc -l)
+          NEW_DEX="classes$((N+1)).dex"
+
+          echo "Existing DEX files: $N"
+          echo "Adding: $NEW_DEX"
+
+          cp d8out/classes.dex "$NEW_DEX"
+          zip -q base.apk "$NEW_DEX"
+
+          echo "=== FINAL DEX CHECK ==="
+          unzip -l base.apk | grep -E 'classes[0-9]*\.dex$'
 
       - name: Выровнять и подписать
         env:
