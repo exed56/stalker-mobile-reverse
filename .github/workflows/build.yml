@@ -44,6 +44,13 @@ jobs:
           ls -la dexes
           ANDROID_JAR="$(ls -d "$ANDROID_HOME"/platforms/android-3* | sort -V | tail -1)/android.jar"
           CP="$ANDROID_JAR:$(ls dexes/*.jar | tr '\n' ':')"
+          echo "=== SETTINGS PAGE ISOLATED COMPILE TEST ==="
+          mkdir -p settings_test_classes
+          if javac --release 8 -encoding UTF-8 -nowarn -proc:none -cp "$CP" -d settings_test_classes src/java/ru/stalker/anomaly/SettingsPage.java; then
+            echo "SETTINGS_PAGE_COMPILE=SUCCESS"
+          else
+            echo "SETTINGS_PAGE_COMPILE=FAILED"
+          fi
           mkdir newcls d8out
           javac --release 8 -encoding UTF-8 -nowarn -cp "$CP" -d newcls Theme.java CsHome.java HubTheme.java HubViews.java
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
