@@ -144,6 +144,7 @@ final class CsHome {
             if (this.bmp == null) {
                 return;
             }
+            float r7 = (SystemClock.uptimeMillis() - this.t0) / 1000.0f;
             float sin = (((float) Math.sin(2.6f * r7)) * 0.5f) + 0.5f;
             float width = getWidth();
             float height = getHeight();
@@ -234,7 +235,7 @@ final class CsHome {
         int i3 = i >>> 24;
         int i4 = (i >> 16) & 255;
         int i5 = (i >> 8) & 255;
-        return Math.round((i & 255) + (((i2 & 255) - r7) * max)) | (Math.round(i3 + (((i2 >>> 24) - i3) * max)) << 24) | (Math.round(i4 + ((((i2 >> 16) & 255) - i4) * max)) << 16) | (Math.round(i5 + ((((i2 >> 8) & 255) - i5) * max)) << 8);
+        return Math.round((i & 255) + (((i2 & 255) - (i & 255)) * max)) | (Math.round(i3 + (((i2 >>> 24) - i3) * max)) << 24) | (Math.round(i4 + ((((i2 >> 16) & 255) - i4) * max)) << 16) | (Math.round(i5 + ((((i2 >> 8) & 255) - i5) * max)) << 8);
     }
 
     static GlowButton socialButton(Context context, String str, Drawable drawable) {
@@ -1308,8 +1309,9 @@ final class CsHome {
             layoutParams2.bottomMargin = Math.round(dp(activity, 6.0f));
             neonBox.addView(label2, layoutParams2);
         }
-        final int i = 0;
-        while (i < strArr.length) {
+        int idx = 0;
+        while (idx < strArr.length) {
+            final int i = idx;
             final boolean z = i == strArr.length - 1;
             GlowLink glowLink = new GlowLink(activity, strArr[i]);
             glowLink.setTextSize(2, z ? 12.0f : 13.5f);
@@ -1323,7 +1325,7 @@ final class CsHome {
                 }
             });
             neonBox.addView(glowLink, new LinearLayout.LayoutParams(-1, Math.round(dp(activity, z ? 34.0f : 40.0f))));
-            i++;
+            idx++;
         }
         Lang.watch(neonBox);
         dialog.setContentView(neonBox);
@@ -1404,13 +1406,13 @@ final class CsHome {
         linearLayout5.setGravity(16);
         if (str4 != null) {
             linearLayout2 = linearLayout4;
-            boolean z2 = i;
+            boolean z2 = i != 0;
             dialog = dialog2;
             addDialogAction(linearLayout5, dialog, str4, null, false, z2);
             z = z2;
         } else {
             linearLayout2 = linearLayout4;
-            z = i;
+            z = i != 0;
             dialog = dialog2;
         }
         if (str3 != null) {
