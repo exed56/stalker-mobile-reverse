@@ -43,10 +43,43 @@ print("удалено старых smali вложенных классов:", re
 
 text = smali_path.read_text(encoding="utf-8")
 
-# строки списка MemberClasses (одиночный дескриптор в строке) убираем, чтобы не ссылаться на несуществующие вложенные классы
-for old in VIEWS:
-    text, n = re.subn(r"^[ \t]+Lru/stalker/hub/HubActivity\$%s;[ \t]*\n" % old, "", text, flags=re.M)
-    print("MemberClasses %-10s удалено строк: %d" % (old, n))
+
+# Удаляем визуальные классы из MemberClasses.
+# Корректно пересобираем список и запятые.
+member_re = re.compile(
+    r'(\.annotation system Ldalvik/annotation/MemberClasses;\s*value\s*=\s*\{)(.*?)(\n[ \t]*\})',
+    re.S
+)
+
+def clean_member_classes(m):
+    body = m.group(2)
+    entries = re.findall(r'L[^,\s}]+;', body)
+
+    visual_classes = {
+        "Lru/stalker/hub/HubActivity$%s;" % old
+        for old in VIEWS
+    }
+
+    kept = [entry for entry in entries if entry not in visual_classes]
+
+    print("MemberClasses: удалено:", len(entries) - len(kept))
+    print("MemberClasses: осталось:", len(kept))
+
+    indent = "        "
+    lines = [
+        indent + entry + ("," if i < len(kept) - 1 else "")
+        for i, entry in enumerate(kept)
+    ]
+
+    return m.group(1) + "\n" + "\n".join(lines) + m.group(3)
+
+
+text, annotation_count = member_re.subn(
+    clean_member_classes, text, count=1
+)
+
+if annotation_count != 1:
+    sys.exit("ОШИБКА: MemberClasses не найден")
 
 for old, new in VIEWS.items():
     n = text.count("Lru/stalker/hub/HubActivity$%s;" % old)
