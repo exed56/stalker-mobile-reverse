@@ -162,17 +162,18 @@ final class SettingsPage {
         this.dirText = text("", 13.0f, -2300697, false);
         LinearLayout linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(0);
+        linearLayout.setBackgroundColor(0xFF111613);
         View view = new View(context);
-        view.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{723720, -1073018104, -267711736}));
+        view.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF35483B, 0xFF26352B, 0xFF171F1A}));
         linearLayout.addView(view, new LinearLayout.LayoutParams(px(34.0f), -1));
         LinearLayout linearLayout2 = new LinearLayout(context);
         linearLayout2.setOrientation(0);
-        linearLayout2.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{-703788023, -435681274}));
+        linearLayout2.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF121815, 0xFF1B241E}));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(0, -1, 1.0f));
         LinearLayout linearLayout3 = new LinearLayout(context);
         linearLayout3.setOrientation(1);
         linearLayout3.setPadding(0, px(10.0f), 0, px(10.0f));
-        linearLayout3.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{-16185081, -15856374}));
+        linearLayout3.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1A221D, 0xFF202A23}));
         LinearLayout linearLayout4 = new LinearLayout(context);
         linearLayout4.setOrientation(0);
         linearLayout4.setGravity(16);
@@ -228,7 +229,7 @@ final class SettingsPage {
         linearLayout3.addView(slat, layoutParams3);
         linearLayout2.addView(linearLayout3, new LinearLayout.LayoutParams(px(172.0f), -1));
         View view3 = new View(context);
-        view3.setBackgroundColor(-14409190);
+        view3.setBackgroundColor(0xFF354238);
         linearLayout2.addView(view3, new LinearLayout.LayoutParams(px(1.0f), -1));
         LinearLayout linearLayout6 = new LinearLayout(context);
         linearLayout6.setOrientation(1);
@@ -517,12 +518,12 @@ final class SettingsPage {
         bound.dot = new View(this.ctx);
         GradientDrawable gradientDrawable = new GradientDrawable();
         gradientDrawable.setShape(1);
-        gradientDrawable.setColor(-1270178);
+        gradientDrawable.setColor(SettingsWidgets.ACCENT_HI);
         bound.dot.setBackground(gradientDrawable);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(px(6.0f), px(6.0f));
         layoutParams.rightMargin = px(6.0f);
         linearLayout.addView(bound.dot, layoutParams);
-        TextView text = text(opt.label, 14.5f, -1449235, true);
+        TextView text = text(opt.label, 14.5f, SettingsWidgets.TEXT, true);
         text.setMaxLines(1);
         text.setEllipsize(TextUtils.TruncateAt.END);
         linearLayout.addView(text, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -548,11 +549,11 @@ final class SettingsPage {
                 }
             });
         } else if (opt.kind == GameSettings.Kind.SLIDER) {
-            bound.value = text("", 14.0f, -1270178, true);
+            bound.value = text("", 14.0f, SettingsWidgets.ACCENT_HI, true);
             linearLayout.addView(bound.value);
         }
         tile.addView(linearLayout);
-        TextView text2 = text(opt.hint, 11.5f, -7497055, false);
+        TextView text2 = text(opt.hint, 11.5f, SettingsWidgets.DIM, false);
         text2.setMaxLines(2);
         text2.setEllipsize(TextUtils.TruncateAt.END);
         tile.addView(text2, mlp(2));
@@ -755,7 +756,7 @@ final class SettingsPage {
                 LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
                 layoutParams.rightMargin = px(8.0f);
                 linearLayout.addView(costView, layoutParams);
-                TextView text = text("", 14.0f, -1270178, true);
+                TextView text = text("", 14.0f, SettingsWidgets.ACCENT_HI, true);
                 this.resValue = text;
                 linearLayout.addView(text);
                 tile.addView(linearLayout);
@@ -1077,7 +1078,7 @@ final class SettingsPage {
         linearLayout.setOrientation(0);
         linearLayout.setGravity(16);
         linearLayout.addView(text(str, 14.5f, -1449235, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        final TextView text = text("", 14.0f, -1270178, true);
+        final TextView text = text("", 14.0f, SettingsWidgets.ACCENT_HI, true);
         linearLayout.addView(text);
         tile.addView(linearLayout);
         tile.addView(text(str2, 11.5f, -7497055, false), mlp(2));

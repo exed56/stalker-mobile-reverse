@@ -19,9 +19,9 @@ import ru.stalker.anomaly.SettingsWidgets;
 
 /* loaded from: classes.dex */
 final class SettingsWidgets {
-    static final int ACCENT = -2523081;
-    static final int ACCENT_HI = -1270178;
-    static final int ACCENT_LO = -5612000;
+    static final int ACCENT = 0xFF718C70;
+    static final int ACCENT_HI = 0xFF91A879;
+    static final int ACCENT_LO = 0xFF405B45;
     static final Typeface COND = Typeface.create("sans-serif-condensed", 1);
     static final Typeface COND_REG = Typeface.create("sans-serif-condensed", 0);
     static final int CREAM = -1449235;
@@ -34,10 +34,10 @@ final class SettingsWidgets {
     static final int IC_TOUCH = 4;
     static final int INK = -15722724;
     static final int TEXT = -2300697;
-    static final int TILE_BOT = -16183790;
-    static final int TILE_TOP = -14869482;
-    static final int TRACK = -15395825;
-    static final int TRACK_EDGE = -12961748;
+    static final int TILE_BOT = 0xFF1B231E;
+    static final int TILE_TOP = 0xFF252E28;
+    static final int TRACK = 0xFF151C18;
+    static final int TRACK_EDGE = 0xFF39483E;
 
     interface OnPick {
         void picked(int i);
@@ -120,11 +120,11 @@ final class SettingsWidgets {
             RectF rectF2 = this.rect;
             float f2 = this.r;
             canvas.drawRoundRect(rectF2, f2, f2, this.fill);
-            this.edge.setColor(this.accent ? SettingsWidgets.alpha(SettingsWidgets.ACCENT, 0.75f) : -13882847);
+            this.edge.setColor(this.accent ? SettingsWidgets.alpha(SettingsWidgets.ACCENT, 0.75f) : 0xFF354238);
             RectF rectF3 = this.rect;
             float f3 = this.r;
             canvas.drawRoundRect(rectF3, f3, f3, this.edge);
-            this.hi.setColor(this.accent ? 1441570398 : 586209533);
+            this.hi.setColor(this.accent ? 0x55718C70 : 0x223D5142);
             canvas.drawLine(this.rect.left + this.r, this.rect.top + this.w, this.rect.right - this.r, this.rect.top + this.w, this.hi);
         }
 
@@ -416,7 +416,7 @@ final class SettingsWidgets {
             float dp = SettingsWidgets.dp(getContext(), 2.0f);
             this.rect.set(dp, dp, width - dp, height - dp);
             float height2 = this.rect.height() / 2.0f;
-            this.track.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(-15856374, SettingsWidgets.ACCENT_LO, this.t), SettingsWidgets.mix(-15001068, SettingsWidgets.ACCENT, this.t), Shader.TileMode.CLAMP));
+            this.track.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(0xFF1A221D, SettingsWidgets.ACCENT_LO, this.t), SettingsWidgets.mix(0xFF202923, SettingsWidgets.ACCENT, this.t), Shader.TileMode.CLAMP));
             canvas.drawRoundRect(this.rect, height2, height2, this.track);
             this.edge.setColor(SettingsWidgets.mix(SettingsWidgets.TRACK_EDGE, SettingsWidgets.ACCENT_HI, this.t));
             canvas.drawRoundRect(this.rect, height2, height2, this.edge);
@@ -462,10 +462,10 @@ final class SettingsWidgets {
             this.rect = new RectF();
             this.lastStep = -1;
             paint.setColor(SettingsWidgets.TRACK);
-            paint2.setColor(-11909318);
+            paint2.setColor(SettingsWidgets.TRACK_EDGE);
             paint3.setStyle(Paint.Style.STROKE);
             paint3.setStrokeWidth(SettingsWidgets.dp(context, 1.2f));
-            paint3.setColor(-15655383);
+            paint3.setColor(SettingsWidgets.TRACK_EDGE);
             setClickable(true);
         }
 
@@ -814,12 +814,12 @@ final class SettingsWidgets {
                 i = SettingsWidgets.ACCENT_HI;
                 canvas2 = canvas;
             }
-            this.ic.setColor(SettingsWidgets.mix(-4673382, i, this.t));
+            this.ic.setColor(SettingsWidgets.mix(0xFFAAB5AA, i, this.t));
             float dp3 = SettingsWidgets.dp(context, 20.0f);
             float dp4 = SettingsWidgets.dp(context, 16.0f);
             drawIcon(canvas2, this.icon, dp4, (f - dp3) / 2.0f, dp3);
             this.txt.setTextSize(SettingsWidgets.sp(context, 15.0f));
-            this.txt.setColor(SettingsWidgets.mix(-3294761, i, this.t));
+            this.txt.setColor(SettingsWidgets.mix(0xFFC2CEC1, i, this.t));
             canvas2.drawText(Lang.t(this.label), dp4 + dp3 + SettingsWidgets.dp(context, 11.0f), (f / 2.0f) - ((this.txt.descent() + this.txt.ascent()) / 2.0f), this.txt);
         }
 
