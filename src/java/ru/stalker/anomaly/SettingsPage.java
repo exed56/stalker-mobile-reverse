@@ -193,17 +193,18 @@ final class SettingsPage {
         linearLayout3.addView(view2, layoutParams2);
         LinearLayout linearLayout5 = new LinearLayout(context);
         linearLayout5.setOrientation(1);
-        final int i = 0;
+        int i = 0;
         while (true) {
             String[] strArr2 = TABS;
             if (i >= strArr2.length) {
                 break;
             }
+            final int tabIndex = i;
             SettingsWidgets.TabView tabView = new SettingsWidgets.TabView(context, ICONS[i], strArr2[i]);
             tabView.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda2
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view3) {
-                    SettingsPage.this.m891lambda$new$0$rustalkeranomalySettingsPage(i, view3);
+                    SettingsPage.this.m891lambda$new$0$rustalkeranomalySettingsPage(tabIndex, view3);
                 }
             });
             linearLayout5.addView(tabView, new LinearLayout.LayoutParams(-1, -2));
@@ -219,7 +220,7 @@ final class SettingsPage {
         slat.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda3
             @Override // android.view.View.OnClickListener
             public final void onClick(View view3) {
-                SettingsPage.Host.this.back();
+                host.back();
             }
         });
         LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, -2);
@@ -447,14 +448,15 @@ final class SettingsPage {
     private View presetRow() {
         LinearLayout linearLayout = new LinearLayout(this.ctx);
         linearLayout.setOrientation(0);
-        for (final int i = 0; i < GameSettings.PRESET_NAMES.length; i++) {
+        for (int i = 0; i < GameSettings.PRESET_NAMES.length; i++) {
             HashMap hashMap = new HashMap(defaults());
             hashMap.putAll(GameSettings.preset(i));
             SettingsWidgets.PresetCard presetCard = new SettingsWidgets.PresetCard(this.ctx, GameSettings.PRESET_NAMES[i], GameSettings.PRESET_NOTES[i], GameSettings.gpuLoad(hashMap, 0.75f, 60));
+            final int presetIndex = i;
             presetCard.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda19
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    SettingsPage.this.m898lambda$presetRow$2$rustalkeranomalySettingsPage(i, view);
+                    SettingsPage.this.m898lambda$presetRow$2$rustalkeranomalySettingsPage(presetIndex, view);
                 }
             });
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
@@ -542,7 +544,7 @@ final class SettingsPage {
             tile.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda13
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    SettingsPage.Bound.this.sw.performClick();
+                    bound.sw.performClick();
                 }
             });
         } else if (opt.kind == GameSettings.Kind.SLIDER) {
@@ -624,7 +626,7 @@ final class SettingsPage {
     private void confirmOverCap(final Bound bound, final String str) {
         String str2;
         boolean english = Lang.english();
-        AlertDialog.Builder title = new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle(english ? "Texture quality above the limit" : "Качество текстур выше предела");
+        AlertDialog.Builder title = new AlertDialog.Builder(this.ctx, 0x010302d1).setTitle(english ? "Texture quality above the limit" : "Качество текстур выше предела");
         if (english) {
             str2 = "Anomaly textures are very large. With this much memory the system may close the game in the middle of a session (no error, back to the home screen). If that happens, lower the quality again.";
         } else {
@@ -892,7 +894,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Схема и раскладка", "Пять схем с примеркой, раскладка кнопок, все настройки управления", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda21
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.openControls();
+                host.openControls();
             }
         }));
         final Host host2 = this.host;
@@ -900,7 +902,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Геймпад", "Назначить кнопки геймпада", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda26
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.openGamepad();
+                host2.openGamepad();
             }
         }));
         arrayList.add(prefSlider("Чувствительность обзора", "Скорость поворота камеры пальцем", "look_sens", 10, 300, 100));
@@ -913,7 +915,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Кнопки на экране", "Какие кнопки видны в игре и «Действие» всегда на экране", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda27
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.openButtons();
+                host3.openButtons();
             }
         }));
         SettingsWidgets.SwitchView switchView = new SettingsWidgets.SwitchView(this.ctx);
@@ -1012,7 +1014,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Гироскоп и помощь в наведении", "Наводиться поворотом телефона", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda25
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.openAim();
+                host4.openAim();
             }
         }));
         grid(linearLayout, arrayList);
@@ -1193,7 +1195,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Проверить файлы игры", "Сверка размеров и контрольных сумм архивов «Аномалии» 1.5.3", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda41
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.verifyArchives();
+                host.verifyArchives();
             }
         }));
         final Host host2 = this.host;
@@ -1201,7 +1203,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Добавить музыку в КПК", "Ogg Vorbis для первого плейлиста. Запись добавляется как ручной файл игры.", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda42
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.importMusic();
+                host2.importMusic();
             }
         }));
         arrayList.add(langTile());
@@ -1210,7 +1212,7 @@ final class SettingsPage {
         arrayList.add(actionTile("Журнал запуска", "Последние строки журнала игры — для поиска ошибок и обращений в поддержку", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda43
             @Override // java.lang.Runnable
             public final void run() {
-                SettingsPage.Host.this.showLog();
+                host3.showLog();
             }
         }));
         arrayList.add(actionTile("Частые вопросы", "Кнопки и клавиши, раскладка на все игры, снимок без кнопок, тихая игра, облако, отряд и сетевая игра", new Runnable() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda44
@@ -1284,7 +1286,7 @@ final class SettingsPage {
         switchView7.setListener(new SettingsWidgets.OnToggle() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda39
             @Override // ru.stalker.anomaly.SettingsWidgets.OnToggle
             public final void toggled(boolean z) {
-                App.common().edit().putInt("reports", r2 ? 1 : 0).apply();
+                App.common().edit().putInt("reports", z ? 1 : 0).apply();
             }
         });
         arrayList.add(switchTile("Отчёты об ошибках", "После вылета — текст ошибки и модель телефона, без личных данных", this.reportsSw));
@@ -1395,7 +1397,7 @@ final class SettingsPage {
         tile.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda8
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                SettingsWidgets.SwitchView.this.performClick();
+                switchView.performClick();
             }
         });
         return tile;
@@ -1411,12 +1413,12 @@ final class SettingsPage {
         textView.setLineSpacing(0.0f, 1.12f);
         textView.setPadding(px(20.0f), px(12.0f), px(20.0f), px(8.0f));
         scrollView.addView(textView);
-        new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle("Частые вопросы").setView(scrollView).setPositiveButton("Понятно", (DialogInterface.OnClickListener) null).show();
+        new AlertDialog.Builder(this.ctx, 0x010302d1).setTitle("Частые вопросы").setView(scrollView).setPositiveButton("Понятно", (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void askResetAll() {
-        new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle("Сбросить все настройки?").setMessage("Графика, управление, раскладки кнопок всех схем и переключатели лаунчера этой игры станут как после установки. Папка игры, сохранения, моды, профиль и покупки не трогаются. Сохранить раскладку заранее можно в «Управлении» → «Тонкая настройка» → «Раскладку — в файл».").setPositiveButton("Сбросить", new DialogInterface.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda11
+        new AlertDialog.Builder(this.ctx, 0x010302d1).setTitle("Сбросить все настройки?").setMessage("Графика, управление, раскладки кнопок всех схем и переключатели лаунчера этой игры станут как после установки. Папка игры, сохранения, моды, профиль и покупки не трогаются. Сохранить раскладку заранее можно в «Управлении» → «Тонкая настройка» → «Раскладку — в файл».").setPositiveButton("Сбросить", new DialogInterface.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda11
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 SettingsPage.this.m867lambda$askResetAll$37$rustalkeranomalySettingsPage(dialogInterface, i);
