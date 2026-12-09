@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Перекрашивает хаб, не трогая его логику.
+
+1. Вложенные визуальные классы HubActivity$Tile/Pill/PlayButton/... выбрасываются из smali,
+   а ссылки на них переписываются на новые классы HubTile/HubPill/... (их даёт HubViews.java).
+2. В HubActivity.smali подменяются тексты (КАПС -> обычный регистр), цвета и шрифты.
+
+Использование: python3 patch_hub_smali.py src/apk_full
+Скрипт ничего не ломает молча: каждая замена печатает, сколько раз сработала.
+"""
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+found = list(root.glob("smali*/ru/stalker/hub/HubActivity.smali"))
+if len(found) != 1:
+    sys.exit("ОШИБКА: HubActivity.smali найден %d раз" % len(found))
+smali_path = found[0]
+hub_dir = smali_path.parent
+
+# ---------------------------------------------------------------- 1. визуальные классы
+VIEWS = {
+    "Tile": "HubTile",
+    "Pill": "HubPill",
+    "PlayButton": "HubPlayButton",
+    "Shade": "HubShade",
+    "Radar": "HubRadar",
+    "SignalBars": "HubSignalBars",
+    "Icon": "HubIcon",
+    "Brand": "HubBrand",
+}
+
+removed = 0
+for old in VIEWS:
+    for f in hub_dir.glob("HubActivity$%s.smali" % old):
+        f.unlink()
+        removed += 1
+    for f in hub_dir.glob("HubActivity$%s$*.smali" % old):
+        f.unlink()
+        removed += 1
+print("удалено старых smali вложенных классов:", removed)
+
+text = smali_path.read_text(encoding="utf-8")
+
+# строки списка MemberClasses (одиночный дескриптор в строке) убираем, чтобы не ссылаться на несуществующие вложенные классы
+for old in VIEWS:
+    text, n = re.subn(r"^[ \t]+Lru/stalker/hub/HubActivity\$%s;[ \t]*\n" % old, "", text, flags=re.M)
+    print("MemberClasses %-10s удалено строк: %d" % (old, n))
+
+for old, new in VIEWS.items():
+    n = text.count("Lru/stalker/hub/HubActivity$%s;" % old)
+    text = text.replace("Lru/stalker/hub/HubActivity$%s;" % old, "Lru/stalker/hub/%s;" % new)
+    print("тип %-10s -> %-14s ссылок: %d" % (old, new, n))
+
+# ---------------------------------------------------------------- 2. тексты
+
+
+def dec(s):
+    s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), s)
+    return s.replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\")
+
+
+def enc(s):
+    out = []
+    for ch in s:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ord(ch) < 128:
+            out.append(ch)
+        else:
+            out.append("\\u%04x" % ord(ch))
+    return "".join(out)
+
+
+def sentence(s):
+    return s[:1].upper() + s[1:].lower()
+
+
+STR = {
+    # верхнее меню
+    "СЕТЕВАЯ ИГРА": "Сетевая игра",
+    "МАГАЗИН": "Магазин",
+    "МОДЫ": "Моды",
+    "СОХРАНЕНИЯ": "Сохранения",
+    "УПРАВЛЕНИЕ": "Управление",
+    "НАСТРОЙКИ": "Настройки",
+    "ПОЖЕРТВОВАТЬ": "Пожертвовать",
+    # шапка и герой-блок
+    "ОБНОВЛЕНИЕ  ": "Обновление ",
+    "   ·   ЖУРНАЛ ›": "   ·   Журнал ›",
+    # ссылки
+    "ВКОНТАКТЕ": "ВКонтакте",
+    "ТЕЛЕГРАМ": "Телеграм",
+    "ВОЙТИ": "Войти",
+    "ГУГЛ": "Гугл",
+    # связь с сервером
+    "СВЯЗЬ С СЕРВЕРОМ": "Связь с сервером",
+    "НАПРЯМУЮ": "Напрямую",
+    "ЧЕРЕЗ ЯНДЕКС": "Через Яндекс",
+    "ПРОВЕРИТЬ СВЯЗЬ": "Проверить связь",
+    "ГОТОВО": "Готово",
+    # карточка «Сталкеры»
+    "СТАЛКЕРЫ": "Сталкеры",
+    "В ЗОНЕ": "В зоне",
+    "СООБЩЕСТВО  ›": "Сообщество  ›",
+    "СТАЛКЕР В СЕТИ": "Сталкер в сети",
+    "СТАЛКЕРА В СЕТИ": "Сталкера в сети",
+    "СТАЛКЕРОВ В СЕТИ": "Сталкеров в сети",
+    " В ИГРЕ": " в игре",
+    " ЗА СУТКИ  ›": " за сутки  ›",
+    # подписи игр
+    "ЗДЕСЬ НАЧИНАЕТСЯ ВСЁ": sentence("ЗДЕСЬ НАЧИНАЕТСЯ ВСЁ"),
+    "ВЫБРОС БЛИЗКО": sentence("ВЫБРОС БЛИЗКО"),
+    "ВСЁ НАЧАЛОСЬ ЗДЕСЬ": sentence("ВСЁ НАЧАЛОСЬ ЗДЕСЬ"),
+    "ВСЯ ЗОНА В ОДНОЙ ИГРЕ": sentence("ВСЯ ЗОНА В ОДНОЙ ИГРЕ"),
+    "ЗОНА БЕЗ КРАЁВ": sentence("ЗОНА БЕЗ КРАЁВ"),
+    "ЗА КОРДОН": sentence("ЗА КОРДОН"),
+    # шрифт: вместо узкого жирного — обычный
+    "sans-serif-condensed": "sans-serif",
+}
+
+str_re = re.compile(r'(const-string(?:/jumbo)?[ \t]+\w+,[ \t]+)"((?:[^"\\]|\\.)*)"')
+hits = {k: 0 for k in STR}
+
+
+def str_sub(m):
+    v = dec(m.group(2))
+    if v in STR:
+        hits[v] += 1
+        return '%s"%s"' % (m.group(1), enc(STR[v]))
+    return m.group(0)
+
+
+text = str_re.sub(str_sub, text)
+for k, n in hits.items():
+    print("строка %-28r замен: %d%s" % (k, n, "" if n else "   <-- НЕ НАЙДЕНА"))
+
+# ---------------------------------------------------------------- 3. цвета и числа
+
+
+def smali_int(v):
+    v &= 0xFFFFFFFF
+    sv = v - (1 << 32) if v & 0x80000000 else v
+    return ("-0x%x" % -sv) if sv < 0 else ("0x%x" % sv)
+
+
+ON_PRIMARY, PRIMARY = 0xFF2B1700, 0xFFFFB74D
+ON_SURFACE, ON_VAR = 0xFFE6E1E5, 0xFFA9A4AE
+OUTLINE, CARD, CHIP = 0xFF3A3B40, 0xE626272C, 0xCC26272C
+
+COLORS = [
+    (-15724528, ON_PRIMARY),     # текст на акценте
+    (-868018, PRIMARY),          # акцентная заливка (плашка «Обновление», кнопка «Готово»)
+    (-703852788, CARD),          # карточка «Сталкеры» и кнопка связи
+    (872415231, OUTLINE),        # контуры карточек
+    (1090519039, OUTLINE),
+    (654311423, CHIP),
+    (-1291186934, CHIP),         # строка акции
+    (1442840575, OUTLINE),
+    (-1514280, ON_SURFACE),      # основной текст
+    (-987936, ON_SURFACE),
+    (-856350, ON_SURFACE),
+    (-5725032, ON_VAR),          # вторичный текст
+    (-4667216, ON_VAR),
+    (-6514548, ON_VAR),
+    (-3619656, ON_VAR),
+    (-2566968, PRIMARY),         # подпись игры
+]
+
+for old, new in COLORS:
+    pat = re.compile(r"^([ \t]*const[ \t]+\w+,[ \t]+)%s([ \t]*)$" % re.escape(smali_int(old)), re.M)
+    text, n = pat.subn(lambda m: m.group(1) + smali_int(new) + m.group(2), text)
+    print("цвет %-12s -> %-12s замен: %d" % (smali_int(old), smali_int(new), n))
+
+# межбуквенный интервал подписи игры: 0.32 -> 0.02
+n = len(re.findall(r"\b0x3ea3d70a\b", text))
+text = re.sub(r"\b0x3ea3d70a\b", "0x3ca3d70a", text)
+print("интервал подписи 0.32 -> 0.02, замен:", n)
+
+smali_path.write_text(text, encoding="utf-8")
+print("OK")

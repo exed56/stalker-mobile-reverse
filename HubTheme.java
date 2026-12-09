@@ -58,4 +58,13 @@ final class HubTheme {
         }
         return sb.toString();
     }
+
+    /** Смешивание цветов (как HubActivity.blend, оставляет альфу первого цвета). */
+    static int blend(int a, int b, float f) {
+        float g = 1.0f - f;
+        return android.graphics.Color.argb(android.graphics.Color.alpha(a),
+                (int) ((android.graphics.Color.red(a) * g) + (android.graphics.Color.red(b) * f)),
+                (int) ((android.graphics.Color.green(a) * g) + (android.graphics.Color.green(b) * f)),
+                (int) ((android.graphics.Color.blue(a) * g) + (android.graphics.Color.blue(b) * f)));
+    }
 }
