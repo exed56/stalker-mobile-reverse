@@ -27,6 +27,8 @@ jobs:
           bash tools/prepare_build.sh
           rm -f src/apk_full/smali*/ru/stalker/anomaly/CsHome*.smali
           python3 patch_hub_smali.py src/apk_full
+          echo "=== HUB SMALI AFTER PATCH ==="
+find src/apk_full -type f -name 'HubActivity.smali' -print -exec sh -c 'nl -ba "$1" | head -40' _ {} \;
           ls src/apk_full/smali*/ru/stalker/anomaly/ | grep -c CsHome || true
 
       - name: Собрать базовый APK (без CsHome)
