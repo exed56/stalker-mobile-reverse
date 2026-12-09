@@ -142,7 +142,7 @@
 
     iget v5, v2, Landroid/graphics/RectF;->bottom:F
 
-    const v2, -0xe2e3ea
+    const v2, -0xd6d2d9
 
     const v4, 0x3f70a3d7    # 0.94f
 
@@ -150,7 +150,7 @@
 
     move-result v6
 
-    const v2, -0xf6f1ee
+    const v2, -0xdbd5dc
 
     invoke-static {v2, v4}, Lru/stalker/anomaly/SettingsWidgets;->alpha(IF)I
 
@@ -182,7 +182,7 @@
 
     if-eqz v1, :cond_0
 
-    const v1, -0x267fc9
+    const v1, -0x76608e
 
     const/high16 v2, 0x3f400000    # 0.75f
 
@@ -193,7 +193,7 @@
     goto :goto_0
 
     :cond_0
-    const v1, -0xd3d5df
+    const v1, -0xc4bbc3
 
     :goto_0
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setColor(I)V
@@ -214,12 +214,12 @@
 
     if-eqz v1, :cond_1
 
-    const v1, 0x55ec9e5e
+    const v1, 0x557a9165
 
     goto :goto_1
 
     :cond_1
-    const v1, 0x22f0d8fd
+    const v1, 0x223b493d
 
     :goto_1
     invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setColor(I)V

@@ -247,22 +247,22 @@
 
     iget v8, v2, Landroid/graphics/RectF;->bottom:F
 
-    const v2, -0x55a1e0
+    const v2, -0x536d52
 
     iget v5, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->t:F
 
-    const v7, -0xf1f2f6
+    const v7, -0x292e2b
 
     .line 255
     invoke-static {v7, v2, v5}, Lru/stalker/anomaly/SettingsWidgets;->mix(IIF)I
 
     move-result v9
 
-    const v2, -0x267fc9
+    const v2, -0x536d52
 
     iget v5, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->t:F
 
-    const v7, -0xe4e5ec
+    const v7, -0x292e2b
 
     invoke-static {v7, v2, v5}, Lru/stalker/anomaly/SettingsWidgets;->mix(IIF)I
 
@@ -291,9 +291,9 @@
 
     iget v2, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->t:F
 
-    const v4, -0xc5c7d4
+    const v4, -0x414a40
 
-    const v5, -0x1361a2
+    const v5, -0x536d52
 
     invoke-static {v4, v5, v2}, Lru/stalker/anomaly/SettingsWidgets;->mix(IIF)I
 
@@ -359,6 +359,8 @@
 
     if-lez v6, :cond_0
 
+    goto :cond_0
+
     .line 262
     iget-object v6, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->glow:Landroid/graphics/Paint;
 
@@ -397,21 +399,21 @@
 
     add-float v9, v0, v1
 
-    const v3, -0xc2202
+    const v3, -0xdce8d7
 
     iget v6, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->t:F
 
-    const v8, -0x464b5e
+    const v8, -0x89918a
 
     invoke-static {v8, v3, v6}, Lru/stalker/anomaly/SettingsWidgets;->mix(IIF)I
 
     move-result v10
 
-    const v3, -0x161d13
+    const v3, -0xdce8d7
 
     iget v6, p0, Lru/stalker/anomaly/SettingsWidgets$SwitchView;->t:F
 
-    const v8, -0x9195a4
+    const v8, -0x89918a
 
     invoke-static {v8, v3, v6}, Lru/stalker/anomaly/SettingsWidgets;->mix(IIF)I
 
