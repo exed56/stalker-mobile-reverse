@@ -626,7 +626,7 @@ final class SettingsPage {
     private void confirmOverCap(final Bound bound, final String str) {
         String str2;
         boolean english = Lang.english();
-        AlertDialog.Builder title = new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle(english ? "Texture quality above the limit" : "Качество текстур выше предела");
+        AlertDialog.Builder title = new AlertDialog.Builder(this.ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(english ? "Texture quality above the limit" : "Качество текстур выше предела");
         if (english) {
             str2 = "Anomaly textures are very large. With this much memory the system may close the game in the middle of a session (no error, back to the home screen). If that happens, lower the quality again.";
         } else {
@@ -1286,7 +1286,7 @@ final class SettingsPage {
         switchView7.setListener(new SettingsWidgets.OnToggle() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda39
             @Override // ru.stalker.anomaly.SettingsWidgets.OnToggle
             public final void toggled(boolean z) {
-                App.common().edit().putInt("reports", r2 ? 1 : 0).apply();
+                App.common().edit().putInt("reports", z ? 1 : 0).apply();
             }
         });
         arrayList.add(switchTile("Отчёты об ошибках", "После вылета — текст ошибки и модель телефона, без личных данных", this.reportsSw));
@@ -1413,12 +1413,12 @@ final class SettingsPage {
         textView.setLineSpacing(0.0f, 1.12f);
         textView.setPadding(px(20.0f), px(12.0f), px(20.0f), px(8.0f));
         scrollView.addView(textView);
-        new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle("Частые вопросы").setView(scrollView).setPositiveButton("Понятно", (DialogInterface.OnClickListener) null).show();
+        new AlertDialog.Builder(this.ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Частые вопросы").setView(scrollView).setPositiveButton("Понятно", (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void askResetAll() {
-        new AlertDialog.Builder(this.ctx, android.R.style.Theme.DeviceDefault.Dialog.Alert).setTitle("Сбросить все настройки?").setMessage("Графика, управление, раскладки кнопок всех схем и переключатели лаунчера этой игры станут как после установки. Папка игры, сохранения, моды, профиль и покупки не трогаются. Сохранить раскладку заранее можно в «Управлении» → «Тонкая настройка» → «Раскладку — в файл».").setPositiveButton("Сбросить", new DialogInterface.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda11
+        new AlertDialog.Builder(this.ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Сбросить все настройки?").setMessage("Графика, управление, раскладки кнопок всех схем и переключатели лаунчера этой игры станут как после установки. Папка игры, сохранения, моды, профиль и покупки не трогаются. Сохранить раскладку заранее можно в «Управлении» → «Тонкая настройка» → «Раскладку — в файл».").setPositiveButton("Сбросить", new DialogInterface.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda11
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 SettingsPage.this.m867lambda$askResetAll$37$rustalkeranomalySettingsPage(dialogInterface, i);

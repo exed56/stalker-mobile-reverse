@@ -70,7 +70,7 @@ final class SettingsWidgets {
     static int mix(int i, int i2, float f) {
         int i3 = (i >> 16) & 255;
         int i4 = (i >> 8) & 255;
-        return Math.round((i & 255) + (((i2 & 255) - r5) * f)) | (Math.round(i3 + ((((i2 >> 16) & 255) - i3) * f)) << 16) | (0xFF000000) | (Math.round(i4 + ((((i2 >> 8) & 255) - i4) * f)) << 8);
+        return Math.round((i & 255) + (((i2 & 255) - (i & 255)) * f)) | (Math.round(i3 + ((((i2 >> 16) & 255) - i3) * f)) << 16) | (0xFF000000) | (Math.round(i4 + ((((i2 >> 8) & 255) - i4) * f)) << 8);
     }
 
     static int alpha(int i, float f) {
@@ -277,7 +277,7 @@ final class SettingsWidgets {
 
         @Override // android.view.View
         public boolean onTouchEvent(MotionEvent motionEvent) {
-            int max = (int) Math.max(0.0f, Math.min(r0 - 1, motionEvent.getX() / (getWidth() / Math.max(1, this.names.length))));
+            int max = (int) Math.max(0.0f, Math.min(this.names.length - 1, motionEvent.getX() / (getWidth() / Math.max(1, this.names.length))));
             int actionMasked = motionEvent.getActionMasked();
             if (actionMasked == 0) {
                 this.down = max;
@@ -485,7 +485,7 @@ final class SettingsWidgets {
 
         int step() {
             if (this.steps > 1) {
-                return Math.round(this.t * (r0 - 1));
+                return Math.round(this.t * (this.steps - 1));
             }
             return 0;
         }
@@ -523,7 +523,7 @@ final class SettingsWidgets {
                     if (i >= this.steps) {
                         break;
                     }
-                    canvas.drawCircle((((width - pad) * i) / (r7 - 1)) + pad, height, SettingsWidgets.dp(getContext(), 1.6f), this.tick);
+                    canvas.drawCircle((((width - pad) * i) / (this.steps - 1)) + pad, height, SettingsWidgets.dp(getContext(), 1.6f), this.tick);
                     i++;
                 }
             }
@@ -544,7 +544,7 @@ final class SettingsWidgets {
             float pad = pad();
             float max = Math.max(0.0f, Math.min(1.0f, (motionEvent.getX() - pad) / Math.max(1.0f, getWidth() - (pad * 2.0f))));
             if (this.steps > 1) {
-                max = Math.round(max * (r1 - 1)) / (this.steps - 1);
+                max = Math.round(max * (this.steps - 1)) / (this.steps - 1);
             }
             int actionMasked = motionEvent.getActionMasked();
             if (actionMasked == 0) {
