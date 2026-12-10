@@ -182,9 +182,10 @@ def smali_int(v):
     return ("-0x%x" % -sv) if sv < 0 else ("0x%x" % sv)
 
 
-ON_PRIMARY, PRIMARY = 0xFF2B1700, 0xFFFFB74D
-ON_SURFACE, ON_VAR = 0xFFE6E1E5, 0xFFA9A4AE
-OUTLINE, CARD, CHIP = 0xFF3A3B40, 0xE626272C, 0xCC26272C
+# палитра «Зона» (то же, что в Theme.java / HubTheme.java)
+ON_PRIMARY, PRIMARY = 0xFF121C0A, 0xFFAFCB86
+ON_SURFACE, ON_VAR = 0xFFE9ECE7, 0xFF98A198
+OUTLINE, CARD, CHIP = 0xFF2A312E, 0xE61C211F, 0xCC1C211F
 
 COLORS = [
     (-15724528, ON_PRIMARY),     # текст на акценте

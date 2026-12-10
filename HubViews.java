@@ -198,7 +198,7 @@ final class HubPlayButton extends View {
             this.line = paint;
             Paint paint2 = new Paint(1);
             this.txt = paint2;
-            this.accent = -7536838;
+            this.accent = HubTheme.PRIMARY;
             paint.setStyle(Paint.Style.STROKE);
             paint2.setTypeface(HubTheme.MEDIUM);
             paint2.setTextAlign(Paint.Align.CENTER);
@@ -263,7 +263,7 @@ final class HubTile extends FrameLayout {
             imageView.setClipToOutline(true);
             imageView.setBackground(gradientDrawable);
             addView(imageView, HubBridge.match());
-            GradientDrawable gradientDrawable2 = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x10000000, 0xD9121316});
+            GradientDrawable gradientDrawable2 = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x10000000, 0xD90C0E0D});
             gradientDrawable2.setCornerRadius(HubBridge.u(hub, 16.0f));
             View view = new View(context);
             view.setBackground(gradientDrawable2);
@@ -465,7 +465,7 @@ final class HubRadar extends View {
             Paint paint = new Paint(1);
             this.p = paint;
             this.sweep = 300.0f;
-            this.accent = -7536838;
+            this.accent = HubTheme.PRIMARY;
             paint.setStyle(Paint.Style.STROKE);
         }
 

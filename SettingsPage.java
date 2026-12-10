@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -159,40 +160,78 @@ final class SettingsPage {
         this.host = host;
         this.prefs = host.prefs();
         this.texFloor = GameFiles.textureFloor(GameFiles.totalRam(context));
-        this.dirText = text("", 13.0f, 0xFFDFDBE7, false);
+        this.dirText = text("", 13.0f, Theme.ON_SURFACE, false);
         LinearLayout linearLayout = new LinearLayout(context);
-        linearLayout.setOrientation(0);
-        View view = new View(context);
-        view.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{723720, 0xC00B0B0B, 0xF00B0B0B}));
-        linearLayout.addView(view, new LinearLayout.LayoutParams(px(34.0f), -1));
-        LinearLayout linearLayout2 = new LinearLayout(context);
-        linearLayout2.setOrientation(0);
-        linearLayout2.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xD60E0E0F, 0xE6080808}));
-        linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(0, -1, 1.0f));
-        LinearLayout linearLayout3 = new LinearLayout(context);
-        linearLayout3.setOrientation(1);
-        linearLayout3.setPadding(0, px(10.0f), 0, px(10.0f));
-        linearLayout3.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF090909, 0xFF0E0D0E}));
-        LinearLayout linearLayout4 = new LinearLayout(context);
-        linearLayout4.setOrientation(0);
-        linearLayout4.setGravity(16);
-        linearLayout4.setPadding(px(14.0f), 0, px(10.0f), 0);
-        ImageView imageView = new ImageView(context);
-        imageView.setImageResource(ru.stalker.soc.R.drawable.anomaly__emblem);
-        linearLayout4.addView(imageView, new LinearLayout.LayoutParams(px(30.0f), px(30.0f)));
-        TextView text = text("НАСТРОЙКИ", 16.0f, 0xFFE5E1ED, true);
-        text.setLetterSpacing(0.16f);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
-        layoutParams.leftMargin = px(8.0f);
-        linearLayout4.addView(text, layoutParams);
-        linearLayout3.addView(linearLayout4, new LinearLayout.LayoutParams(-1, px(40.0f)));
-        View view2 = new View(context);
-        view2.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x00D99B3D, 0xAAD99B3D, 0x00D99B3D}));
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, px(1.0f));
-        layoutParams2.setMargins(px(12.0f), px(4.0f), px(12.0f), px(6.0f));
-        linearLayout3.addView(view2, layoutParams2);
-        LinearLayout linearLayout5 = new LinearLayout(context);
-        linearLayout5.setOrientation(1);
+        linearLayout.setOrientation(1);
+        linearLayout.setBackgroundColor(0xF00C0E0D);
+        linearLayout.setPadding(px(30.0f), 0, 0, 0);
+
+        // ---- верхняя панель: назад, название вкладки, нагрузка ----
+        LinearLayout topBar = new LinearLayout(context);
+        topBar.setOrientation(0);
+        topBar.setGravity(16);
+        topBar.setPadding(px(16.0f), px(8.0f), px(18.0f), px(4.0f));
+        TextView back = text("‹  Назад", 14.0f, Theme.ON_SURFACE, true);
+        back.setGravity(17);
+        back.setPadding(px(14.0f), 0, px(16.0f), 0);
+        GradientDrawable backBg = new GradientDrawable();
+        backBg.setCornerRadius(px(14.0f));
+        backBg.setColor(Theme.SURFACE_HIGH);
+        backBg.setStroke(px(1.0f), Theme.OUTLINE);
+        back.setBackground(backBg);
+        back.setClickable(true);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsPage.this.host.back();
+            }
+        });
+        topBar.addView(back, new LinearLayout.LayoutParams(-2, px(38.0f)));
+
+        LinearLayout titleBox = new LinearLayout(context);
+        titleBox.setOrientation(1);
+        LinearLayout titleRow = new LinearLayout(context);
+        titleRow.setOrientation(0);
+        titleRow.setGravity(16);
+        TextView text2 = text("", 22.0f, Theme.ON_SURFACE, true);
+        this.title = text2;
+        titleRow.addView(text2);
+        TextView text3 = text("СВОИ НАСТРОЙКИ", 10.5f, Theme.PRIMARY, true);
+        this.badge = text3;
+        text3.setLetterSpacing(0.06f);
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setCornerRadius(px(8.0f));
+        badgeBg.setColor(Theme.PRIMARY_CONTAINER);
+        text3.setBackground(badgeBg);
+        text3.setPadding(px(8.0f), px(3.0f), px(8.0f), px(3.0f));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(-2, -2);
+        badgeLp.leftMargin = px(10.0f);
+        titleRow.addView(text3, badgeLp);
+        titleBox.addView(titleRow);
+        TextView text4 = text("", 12.0f, Theme.ON_SURFACE_VAR, false);
+        this.subtitle = text4;
+        text4.setMaxLines(1);
+        text4.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
+        subLp.topMargin = px(2.0f);
+        titleBox.addView(text4, subLp);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        titleLp.leftMargin = px(16.0f);
+        topBar.addView(titleBox, titleLp);
+        SettingsWidgets.LoadMeter loadMeter = new SettingsWidgets.LoadMeter(context);
+        this.meter = loadMeter;
+        LinearLayout.LayoutParams meterLp = new LinearLayout.LayoutParams(-2, -2);
+        meterLp.leftMargin = px(12.0f);
+        topBar.addView(loadMeter, meterLp);
+        linearLayout.addView(topBar, new LinearLayout.LayoutParams(-1, -2));
+
+        // ---- вкладки-чипы в одну горизонтальную линию ----
+        HorizontalScrollView tabScroll = new HorizontalScrollView(context);
+        tabScroll.setHorizontalScrollBarEnabled(false);
+        tabScroll.setOverScrollMode(2);
+        LinearLayout tabRow = new LinearLayout(context);
+        tabRow.setOrientation(0);
+        tabRow.setPadding(px(16.0f), px(4.0f), px(16.0f), px(6.0f));
         int idx = 0;
         while (true) {
             String[] strArr2 = TABS;
@@ -200,83 +239,33 @@ final class SettingsPage {
                 break;
             }
             final int i = idx;
-            SettingsWidgets.TabView tabView = new SettingsWidgets.TabView(context, ICONS[i], strArr2[i]);
-            tabView.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda2
+            SettingsWidgets.TabView tabView = new SettingsWidgets.TabView(context, ICONS[i], strArr2[i], true);
+            tabView.setOnClickListener(new View.OnClickListener() {
                 @Override // android.view.View.OnClickListener
-                public final void onClick(View view3) {
-                    SettingsPage.this.m891lambda$new$0$rustalkeranomalySettingsPage(i, view3);
+                public void onClick(View view) {
+                    SettingsPage.this.showTab(i, true);
                 }
             });
-            linearLayout5.addView(tabView, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(-2, px(36.0f));
+            if (i > 0) {
+                tabLp.leftMargin = px(6.0f);
+            }
+            tabRow.addView(tabView, tabLp);
             this.tabs[i] = tabView;
             idx++;
         }
-        ScrollView scrollView = new ScrollView(context);
-        scrollView.setVerticalScrollBarEnabled(false);
-        scrollView.addView(linearLayout5);
-        linearLayout3.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        TextView slat = host.slat("Назад", false, 40.0f);
-        slat.setTextSize(15.0f);
-        slat.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda3
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view3) {
-                SettingsPage.this.host.back();
-            }
-        });
-        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, -2);
-        layoutParams3.setMargins(px(12.0f), px(6.0f), px(12.0f), 0);
-        linearLayout3.addView(slat, layoutParams3);
-        linearLayout2.addView(linearLayout3, new LinearLayout.LayoutParams(px(172.0f), -1));
-        View view3 = new View(context);
-        view3.setBackgroundColor(0xFF232324);
-        linearLayout2.addView(view3, new LinearLayout.LayoutParams(px(1.0f), -1));
-        LinearLayout linearLayout6 = new LinearLayout(context);
-        linearLayout6.setOrientation(1);
-        linearLayout6.setPadding(px(16.0f), px(10.0f), px(18.0f), 0);
-        LinearLayout linearLayout7 = new LinearLayout(context);
-        linearLayout7.setOrientation(0);
-        linearLayout7.setGravity(16);
-        LinearLayout linearLayout8 = new LinearLayout(context);
-        linearLayout8.setOrientation(1);
-        LinearLayout linearLayout9 = new LinearLayout(context);
-        linearLayout9.setOrientation(0);
-        linearLayout9.setGravity(16);
-        TextView text2 = text("", 21.0f, 0xFFE5E1ED, true);
-        this.title = text2;
-        text2.setLetterSpacing(0.12f);
-        text2.setAllCaps(true);
-        linearLayout9.addView(text2);
-        TextView text3 = text("СВОИ НАСТРОЙКИ", 11.0f, 0xFFD99B3D, true);
-        this.badge = text3;
-        text3.setLetterSpacing(0.12f);
-        GradientDrawable gradientDrawable = new GradientDrawable();
-        gradientDrawable.setCornerRadius(px(10.0f));
-        gradientDrawable.setStroke(px(1.0f), 0xAAD99B3D);
-        gradientDrawable.setColor(0x22D99B3D);
-        text3.setBackground(gradientDrawable);
-        text3.setPadding(px(9.0f), px(2.0f), px(9.0f), px(3.0f));
-        LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(-2, -2);
-        layoutParams4.leftMargin = px(10.0f);
-        linearLayout9.addView(text3, layoutParams4);
-        linearLayout8.addView(linearLayout9);
-        TextView text4 = text("", 12.0f, 0xFF9C99A1, false);
-        this.subtitle = text4;
-        text4.setMaxLines(1);
-        text4.setEllipsize(TextUtils.TruncateAt.END);
-        linearLayout8.addView(text4);
-        linearLayout7.addView(linearLayout8, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        SettingsWidgets.LoadMeter loadMeter = new SettingsWidgets.LoadMeter(context);
-        this.meter = loadMeter;
-        LinearLayout.LayoutParams layoutParams5 = new LinearLayout.LayoutParams(-2, -2);
-        layoutParams5.leftMargin = px(12.0f);
-        linearLayout7.addView(loadMeter, layoutParams5);
-        linearLayout6.addView(linearLayout7);
+        tabScroll.addView(tabRow);
+        linearLayout.addView(tabScroll, new LinearLayout.LayoutParams(-1, -2));
+
+        View divider = new View(context);
+        divider.setBackgroundColor(Theme.OUTLINE);
+        linearLayout.addView(divider, new LinearLayout.LayoutParams(-1, px(1.0f)));
+
+        // ---- содержимое вкладки на всю ширину ----
         FrameLayout frameLayout = new FrameLayout(context);
         this.bodyFrame = frameLayout;
-        LinearLayout.LayoutParams layoutParams6 = new LinearLayout.LayoutParams(-1, 0, 1.0f);
-        layoutParams6.topMargin = px(8.0f);
-        linearLayout6.addView(frameLayout, layoutParams6);
-        linearLayout2.addView(linearLayout6, new LinearLayout.LayoutParams(0, -1, 1.0f));
+        frameLayout.setPadding(px(16.0f), px(12.0f), px(16.0f), 0);
+        linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, 0, 1.0f));
         this.root = linearLayout;
         int i2 = 0;
         while (true) {
@@ -384,7 +373,7 @@ final class SettingsPage {
             str = "Игра открыта в фоне — применится после её перезапуска";
         }
         this.subtitle.setText(str);
-        this.subtitle.setTextColor((z && this.host.gameRunning()) ? -26006 : 0xFF9C99A1);
+        this.subtitle.setTextColor((z && this.host.gameRunning()) ? -26006 : Theme.ON_SURFACE_VAR);
     }
 
     private View buildTab(int i) {
@@ -517,12 +506,12 @@ final class SettingsPage {
         bound.dot = new View(this.ctx);
         GradientDrawable gradientDrawable = new GradientDrawable();
         gradientDrawable.setShape(1);
-        gradientDrawable.setColor(0xFFECB35E);
+        gradientDrawable.setColor(Theme.PRIMARY);
         bound.dot.setBackground(gradientDrawable);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(px(6.0f), px(6.0f));
         layoutParams.rightMargin = px(6.0f);
         linearLayout.addView(bound.dot, layoutParams);
-        TextView text = text(opt.label, 14.5f, 0xFFE5E1ED, true);
+        TextView text = text(opt.label, 14.5f, Theme.ON_SURFACE, true);
         text.setMaxLines(1);
         text.setEllipsize(TextUtils.TruncateAt.END);
         linearLayout.addView(text, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -548,11 +537,11 @@ final class SettingsPage {
                 }
             });
         } else if (opt.kind == GameSettings.Kind.SLIDER) {
-            bound.value = text("", 14.0f, 0xFFECB35E, true);
+            bound.value = text("", 14.0f, Theme.PRIMARY, true);
             linearLayout.addView(bound.value);
         }
         tile.addView(linearLayout);
-        TextView text2 = text(opt.hint, 11.5f, 0xFF9C99A1, false);
+        TextView text2 = text(opt.hint, 11.5f, Theme.ON_SURFACE_VAR, false);
         text2.setMaxLines(2);
         text2.setEllipsize(TextUtils.TruncateAt.END);
         tile.addView(text2, mlp(2));
@@ -749,17 +738,17 @@ final class SettingsPage {
                 LinearLayout linearLayout = new LinearLayout(this.ctx);
                 linearLayout.setOrientation(0);
                 linearLayout.setGravity(16);
-                linearLayout.addView(text("Разрешение кадра", 14.5f, 0xFFE5E1ED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+                linearLayout.addView(text("Разрешение кадра", 14.5f, Theme.ON_SURFACE, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
                 SettingsWidgets.CostView costView = new SettingsWidgets.CostView(this.ctx);
                 costView.set(3, 1.0f);
                 LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
                 layoutParams.rightMargin = px(8.0f);
                 linearLayout.addView(costView, layoutParams);
-                TextView text = text("", 14.0f, 0xFFECB35E, true);
+                TextView text = text("", 14.0f, Theme.PRIMARY, true);
                 this.resValue = text;
                 linearLayout.addView(text);
                 tile.addView(linearLayout);
-                TextView text2 = text("", 11.5f, 0xFF9C99A1, false);
+                TextView text2 = text("", 11.5f, Theme.ON_SURFACE_VAR, false);
                 this.resNote = text2;
                 text2.setMaxLines(2);
                 tile.addView(this.resNote, mlp(2));
@@ -854,7 +843,7 @@ final class SettingsPage {
         LinearLayout linearLayout = new LinearLayout(this.ctx);
         linearLayout.setOrientation(0);
         linearLayout.setGravity(16);
-        linearLayout.addView(text("Частота кадров", 14.5f, 0xFFE5E1ED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayout.addView(text("Частота кадров", 14.5f, Theme.ON_SURFACE, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
         SettingsWidgets.CostView costView = new SettingsWidgets.CostView(this.ctx);
         costView.set(2, 1.0f);
         linearLayout.addView(costView);
@@ -865,7 +854,7 @@ final class SettingsPage {
         } else {
             str = "";
         }
-        TextView text = text("«Авто» — ровные кадры: игра берёт ту частоту экрана, которую телефон держит без рывков" + str + ". «Экран» — всегда полная частота экрана. Меньше кадров — меньше нагрев", 11.5f, 0xFF9C99A1, false);
+        TextView text = text("«Авто» — ровные кадры: игра берёт ту частоту экрана, которую телефон держит без рывков" + str + ". «Экран» — всегда полная частота экрана. Меньше кадров — меньше нагрев", 11.5f, Theme.ON_SURFACE_VAR, false);
         text.setMaxLines(3);
         tile.addView(text, mlp(2));
         SettingsWidgets.SegView segView = new SettingsWidgets.SegView(this.ctx);
@@ -1018,7 +1007,7 @@ final class SettingsPage {
             }
         }));
         grid(linearLayout, arrayList);
-        linearLayout.addView(text("В игре раскладка — удержание «МЕНЮ». В меню игры: касание — щелчок, удержание — правый щелчок, два пальца — прокрутка. Снимок экрана без кнопок — в игре: круг раскладки в меню паузы → «Тонкая настройка» → «Снимок без кнопок».", 12.0f, 0xFF9C99A1, false), mlp(10));
+        linearLayout.addView(text("В игре раскладка — удержание «МЕНЮ». В меню игры: касание — щелчок, удержание — правый щелчок, два пальца — прокрутка. Снимок экрана без кнопок — в игре: круг раскладки в меню паузы → «Тонкая настройка» → «Снимок без кнопок».", 12.0f, Theme.ON_SURFACE_VAR, false), mlp(10));
     }
 
     /* renamed from: lambda$buildControls$13$ru-stalker-anomaly-SettingsPage, reason: not valid java name */
@@ -1076,11 +1065,11 @@ final class SettingsPage {
         LinearLayout linearLayout = new LinearLayout(this.ctx);
         linearLayout.setOrientation(0);
         linearLayout.setGravity(16);
-        linearLayout.addView(text(str, 14.5f, 0xFFE5E1ED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        final TextView text = text("", 14.0f, 0xFFECB35E, true);
+        linearLayout.addView(text(str, 14.5f, Theme.ON_SURFACE, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView text = text("", 14.0f, Theme.PRIMARY, true);
         linearLayout.addView(text);
         tile.addView(linearLayout);
-        tile.addView(text(str2, 11.5f, 0xFF9C99A1, false), mlp(2));
+        tile.addView(text(str2, 11.5f, Theme.ON_SURFACE_VAR, false), mlp(2));
         SettingsWidgets.SliderView sliderView = new SettingsWidgets.SliderView(this.ctx);
         int max = Math.max(i, Math.min(i2, this.prefs.getInt(str3, i3)));
         sliderView.setValue((max - i) / (i2 - i));
@@ -1129,10 +1118,10 @@ final class SettingsPage {
         linearLayout.setGravity(16);
         LinearLayout linearLayout2 = new LinearLayout(this.ctx);
         linearLayout2.setOrientation(1);
-        linearLayout2.addView(text(str, 14.5f, 0xFFE5E1ED, true));
-        linearLayout2.addView(text(str2, 11.5f, 0xFF9C99A1, false), mlp(2));
+        linearLayout2.addView(text(str, 14.5f, Theme.ON_SURFACE, true));
+        linearLayout2.addView(text(str2, 11.5f, Theme.ON_SURFACE_VAR, false), mlp(2));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout.addView(text("›", 26.0f, 0xFFECB35E, true));
+        linearLayout.addView(text("›", 26.0f, Theme.PRIMARY, true));
         tile.addView(linearLayout);
         tile.setGravity(16);
         tile.setClickable(true);
@@ -1155,7 +1144,7 @@ final class SettingsPage {
 
     private void buildOther(LinearLayout linearLayout) {
         LinearLayout tile = tile();
-        tile.addView(text("Папка игры", 14.5f, 0xFFE5E1ED, true));
+        tile.addView(text("Папка игры", 14.5f, Theme.ON_SURFACE, true));
         this.dirText.setMaxLines(2);
         this.dirText.setEllipsize(TextUtils.TruncateAt.START);
         if (this.dirText.getParent() instanceof ViewGroup) {
@@ -1294,7 +1283,7 @@ final class SettingsPage {
         linearLayout3.setOrientation(1);
         grid(linearLayout3, arrayList);
         linearLayout.addView(linearLayout3, mlp(8));
-        linearLayout.addView(text("версия " + this.host.version(), 11.0f, 0xFF86848A, false), mlp(10));
+        linearLayout.addView(text("версия " + this.host.version(), 11.0f, 0xFF6C766D, false), mlp(10));
     }
 
     /* renamed from: lambda$buildOther$26$ru-stalker-anomaly-SettingsPage, reason: not valid java name */
@@ -1339,8 +1328,8 @@ final class SettingsPage {
 
     private View langTile() {
         LinearLayout tile = tile();
-        tile.addView(text("Язык игры", 14.5f, 0xFFE5E1ED, true));
-        TextView text = text("Лаунчер и игра — на русском или на английском", 11.5f, 0xFF9C99A1, false);
+        tile.addView(text("Язык игры", 14.5f, Theme.ON_SURFACE, true));
+        TextView text = text("Лаунчер и игра — на русском или на английском", 11.5f, Theme.ON_SURFACE_VAR, false);
         text.setMaxLines(2);
         tile.addView(text, mlp(2));
         LinearLayout linearLayout = new LinearLayout(this.ctx);
@@ -1384,8 +1373,8 @@ final class SettingsPage {
         linearLayout.setGravity(16);
         LinearLayout linearLayout2 = new LinearLayout(this.ctx);
         linearLayout2.setOrientation(1);
-        linearLayout2.addView(text(str, 14.5f, 0xFFE5E1ED, true));
-        TextView text = text(str2, 11.5f, 0xFF9C99A1, false);
+        linearLayout2.addView(text(str, 14.5f, Theme.ON_SURFACE, true));
+        TextView text = text(str2, 11.5f, Theme.ON_SURFACE_VAR, false);
         text.setMaxLines(2);
         linearLayout2.addView(text, mlp(2));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -1409,7 +1398,7 @@ final class SettingsPage {
         TextView textView = new TextView(this.ctx);
         textView.setText("КНОПКИ НА ЭКРАНЕ\nВ игре — удержание «МЕНЮ» или круг с геймпадом в меню паузы. В лаунчере — «Настройки» → «Управление» → «Схема и раскладка». Размер и прозрачность — там же, «Тонкая настройка».\n\nСВОИ КНОПКИ «КЛАВИША 1–8»\nСвоей кнопке «Клавиша 1–8» клавиша выбирается в раскладке: выделите кнопку — «КЛАВИША» на панели.\n\nОДНА РАСКЛАДКА НА ВСЕ ИГРЫ\n«Управление» → «Тонкая настройка» → «Раскладку — в файл». В другой игре (или после переустановки) — «Раскладку — из файла».\n\nСНИМОК ЭКРАНА БЕЗ КНОПОК\nВ игре: меню паузы → круг с геймпадом → «Тонкая настройка» → «Снимок без кнопок». Режим скрывает кнопки, шкалы и прицел. Касание экрана возвращает интерфейс.\n\nМЕШАЮТ ПЛАШКИ ПОВЕРХ ИГРЫ\n«Настройки» → «Управление» → «Тихая игра» — без плашек легенд и «Живых сталкеров». Там же «Размер плашек».\n\nПЕРЕНОС СОХРАНЕНИЙ\nСкопируйте папку openxray/appdata из папки игры. Если у сборки модов свои сохранения, скопируйте и моды из db/mobile_mods. Облачных сохранений у «Аномалии» пока нет.\n\nКПК, КАРТА И ЗАДАНИЯ\nПоложите КПК в его слот и удерживайте кнопку рюкзака. В настройках игры «Видео» → «Интерфейс» можно выбрать КПК в руке и мини-карту. На геймпаде КПК открывает левый бампер, рюкзак — правый. Кнопки можно поменять в настройках геймпада.\n\nБЫСТРОЕ ПЕРЕМЕЩЕНИЕ\nЕсли оно разрешено в настройках игры, откройте карту и удерживайте зелёную метку открытого места. В бою, во время выброса или с перегрузом перемещение может быть недоступно.\n\nПРИЦЕЛ И КАДРЫ\nЕсли игра замедляется при прицеливании, откройте «Настройки» → «Эффекты» и выключите «Картинка внутри 3D-прицела». Второй прицел, если он есть у ствола, выбирается в меню оружия.\n\nСВОЯ МУЗЫКА В КПК\nЗакройте игру, откройте «Настройки» → «Прочее» → «Добавить музыку в КПК» и выберите Ogg Vorbis (.ogg). Запустите игру, откройте КПК → «Радио» и выберите первый плейлист. Файлы в папке игры будут считаться ручными изменениями.\n\nСВОЯ ГРУППИРОВКА\nЕё можно основать с модом Factions of the Zone. Найдите его в каталоге «Моды» → «Скачать», а после установки откройте настройки мода.\n\nПЕРВЫЕ ШАГИ В ЗОНЕ\nДля первого прохождения выберите лёгкую сложность и сюжетный режим. Возьмите простое поручение на стартовой базе, положите аптечку и бинт в быстрые слоты. Кровотечение снимайте бинтом. Сохраняйтесь перед вылазкой.\n\nМОДЫ ДЛЯ ИЗМЕНЁННОГО ДВИЖКА\nУ порта есть часть функций Modded Exes. Файл движка с компьютера установить нельзя. Дополнительные слоты и другие возможности могут отсутствовать, даже если мод ставится из архива. Совместимость каждого мода можно посмотреть в его карточке.\n\nПЕРВЫЙ ЗАПУСК ДОЛГИЙ\nДо пары минут на чёрном экране или заставке — это нормально, не закрывайте игру.\n\nВМЕСТЕ С ДРУЗЬЯМИ\nВ «Аномалии» игра одиночная. Сетевые бои и отряды есть в «Тени», «Зове» и «Небе» в едином лаунчере.\n\n«ЖИВЫЕ СТАЛКЕРЫ»\nДвойники других игроков приходят, когда вы сами 5 раз отправите своего двойника в рейд.\n\nРЕЙТИНГ И МОДЫ\nВ «Досье» коснитесь пометки «С МОДАМИ» или «ВНЕ РЕЙТИНГА» — там правила. «Заработано» учитывает чистый заработок за игровой сеанс с ограничением. Перекладывание своих денег из кошелька и обратно очков не приносит.\n\n60 КАДРОВ НА ЭКРАНЕ 120 ГЦ\n«Авто» ставит ту частоту, которую телефон держит ровно, без рывков. Если игра не успевает 120 кадров, будет 60. Нужно больше — «Настройки» → «Графика» → «Частота кадров» → «Экран», но кадры станут неровными, а телефон — горячее.\n\nОБНОВЛЕНИЯ\nЛаунчер сам предлагает обновиться. Запасная загрузка — в официальном Телеграм-канале t.me/stalker_mobile_official. За помощь с установкой и ссылки на файлы платить не нужно. Если нужна помощь, откройте чат поддержки на сайте stalker-mobile.ru. В обращение можно прикрепить снимок экрана.");
         textView.setTextSize(13.5f);
-        textView.setTextColor(0xFFDEDAE6);
+        textView.setTextColor(Theme.ON_SURFACE);
         textView.setLineSpacing(0.0f, 1.12f);
         textView.setPadding(px(20.0f), px(12.0f), px(20.0f), px(8.0f));
         scrollView.addView(textView);
@@ -1498,10 +1487,10 @@ final class SettingsPage {
 
     private View p2pTile() {
         LinearLayout tile = tile();
-        TextView text = text("ОБМЕН ФАЙЛАМИ МЕЖДУ ИГРОКАМИ", 12.0f, 0xFFD99B3D, true);
+        TextView text = text("ОБМЕН ФАЙЛАМИ МЕЖДУ ИГРОКАМИ", 12.0f, Theme.PRIMARY, true);
         text.setLetterSpacing(0.12f);
         tile.addView(text);
-        TextView text2 = text("Игры и моды (Anomaly, «Народная солянка», «Ганслингер», «Фотограф») качаются сразу от других игроков и с нашего сервера — быстрее и без очередей. Соединения зашифрованы, каждый кусок сверяется с контрольной суммой. Пока идёт игра, раздачи нет. Раздаётся только то, что у вас уже скачано и установлено, — лишней памяти раздача не занимает. «Тень», «Зов» и «Небо» через обмен не идут: их файлы — ваша копия игры.", 11.5f, 0xFF9C99A1, false);
+        TextView text2 = text("Игры и моды (Anomaly, «Народная солянка», «Ганслингер», «Фотограф») качаются сразу от других игроков и с нашего сервера — быстрее и без очередей. Соединения зашифрованы, каждый кусок сверяется с контрольной суммой. Пока идёт игра, раздачи нет. Раздаётся только то, что у вас уже скачано и установлено, — лишней памяти раздача не занимает. «Тень», «Зов» и «Небо» через обмен не идут: их файлы — ваша копия игры.", 11.5f, Theme.ON_SURFACE_VAR, false);
         text2.setLineSpacing(0.0f, 1.1f);
         tile.addView(text2, mlp(4));
         LinearLayout linearLayout = new LinearLayout(this.ctx);
@@ -1516,7 +1505,7 @@ final class SettingsPage {
         LinearLayout linearLayout2 = new LinearLayout(this.ctx);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
-        linearLayout2.addView(text("Отдавать не быстрее, МБ/с", 13.0f, 0xFFE5E1ED, true), new LinearLayout.LayoutParams(-2, -2));
+        linearLayout2.addView(text("Отдавать не быстрее, МБ/с", 13.0f, Theme.ON_SURFACE, true), new LinearLayout.LayoutParams(-2, -2));
         final SettingsWidgets.SegView segView = new SettingsWidgets.SegView(this.ctx);
         segView.setNames(P2p.UP_NAMES);
         segView.setSelected(P2p.upIndex(this.ctx), false);
@@ -1530,10 +1519,10 @@ final class SettingsPage {
         layoutParams.leftMargin = px(10.0f);
         linearLayout2.addView(segView, layoutParams);
         tile.addView(linearLayout2, mlp(8));
-        TextView text3 = text("", 12.5f, 0xFFE5E1ED, false);
+        TextView text3 = text("", 12.5f, Theme.ON_SURFACE, false);
         this.p2pStatus = text3;
         tile.addView(text3, mlp(8));
-        TextView text4 = text("", 11.5f, 0xFFD99B3D, false);
+        TextView text4 = text("", 11.5f, Theme.PRIMARY, false);
         this.p2pTotal = text4;
         tile.addView(text4, mlp(3));
         tile.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() { // from class: ru.stalker.anomaly.SettingsPage.2

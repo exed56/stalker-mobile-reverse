@@ -1,5 +1,9 @@
 name: Build Anomaly UI
 
+# Единственная сборка. Все новые экраны берутся из корневых файлов репозитория:
+#   Theme.java, CsHome.java, SettingsPage.java, SettingsWidgets.java, HubTheme.java, HubViews.java
+# Старые smali этих классов удаляются ДО сборки, поэтому старый дизайн не может перебить новый.
+
 on:
   workflow_dispatch:
 
@@ -22,24 +26,28 @@ jobs:
           curl -fL -o dex2jar.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
           unzip -q dex2jar.zip
 
-      - name: Подготовить проект, убрать старый CsHome и перекрасить хаб
+      - name: Подготовить проект и убрать старые экраны
         run: |
+          set -euo pipefail
+          echo "Коммит сборки: $GITHUB_SHA"
           bash tools/prepare_build.sh
           rm -f src/apk_full/smali*/ru/stalker/anomaly/CsHome*.smali
+          rm -f src/apk_full/smali*/ru/stalker/anomaly/SettingsPage*.smali
+          rm -f src/apk_full/smali*/ru/stalker/anomaly/SettingsWidgets*.smali
+          if find src/apk_full -type f \( -name 'CsHome*.smali' -o -name 'SettingsPage*.smali' -o -name 'SettingsWidgets*.smali' \) | grep -q .; then
+            echo "ERROR: старый smali экранов не удалён"
+            exit 1
+          fi
           python3 patch_hub_smali.py src/apk_full
-                    echo "=== HUB SMALI AFTER PATCH ==="
-          find src/apk_full -type f -name 'HubActivity.smali' -print -exec sh -c 'nl -ba "$1" | head -40' _ {} \;
-          ls src/apk_full/smali*/ru/stalker/anomaly/ | grep -c CsHome || true
 
-      - name: Собрать базовый APK (без CsHome)
+      - name: Собрать базовый APK (без старых экранов)
         run: |
           java -jar "$HOME/t/apktool.jar" b src/apk_full -o base.apk --use-aapt2
 
-      - name: Скомпилировать новую страницу настроек и классы хаба
+      - name: Скомпилировать новый интерфейс и добавить в APK
         run: |
           set -euo pipefail
 
-          echo "=== EXTRACT ORIGINAL DEX ==="
           mkdir -p dexes
           cd dexes
           unzip -q ../base.apk 'classes*.dex'
@@ -49,22 +57,21 @@ jobs:
             bash "$HOME/t/dex-tools-v2.4/d2j-dex2jar.sh" -f "$d" -o "$d.jar" || true
           done
 
-          echo "=== BUILD JAVA CLASSPATH ==="
           ANDROID_JAR="$(ls -d "$ANDROID_HOME"/platforms/android-3* | sort -V | tail -1)/android.jar"
           CP="$ANDROID_JAR:$(ls dexes/*.jar | tr '\n' ':')"
 
-          echo "=== COMPILE HUB AND SETTINGS PAGE ==="
           mkdir -p newcls d8out
-
           javac --release 8 -encoding UTF-8 -nowarn -proc:none \
             -cp "$CP" -d newcls \
-            Theme.java CsHome.java HubTheme.java HubViews.java \
-            src/java/ru/stalker/anomaly/SettingsPage.java
+            Theme.java CsHome.java SettingsPage.java SettingsWidgets.java \
+            HubTheme.java HubViews.java
 
-          echo "=== VERIFY SETTINGS PAGE CLASSES ==="
-          find newcls -type f -name 'SettingsPage*.class' -print
+          echo "=== ПРОВЕРКА: новые классы скомпилированы ==="
+          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme; do
+            test -f "newcls/$c.class" || { echo "ERROR: нет $c.class"; exit 1; }
+          done
+          find newcls -name '*.class' | wc -l
 
-          echo "=== CONVERT JAVA CLASSES TO DEX ==="
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "BT=$BT" >> "$GITHUB_ENV"
 
@@ -73,37 +80,12 @@ jobs:
             --output d8out \
             $(find newcls -name '*.class')
 
-          echo "=== REMOVE OLD SETTINGS PAGE SMALI ==="
-          find src/apk_full -type f \
-            -path '*/ru/stalker/anomaly/SettingsPage*.smali' \
-            -delete
-
-          if find src/apk_full -type f \
-            -path '*/ru/stalker/anomaly/SettingsPage*.smali' | grep -q .; then
-            echo "ERROR: Old SettingsPage Smali still exists"
-            exit 1
-          fi
-
-          echo "=== REBUILD APK WITHOUT OLD SETTINGS PAGE ==="
-          rm -f base.apk
-          java -jar "$HOME/t/apktool.jar" b src/apk_full -o base.apk --use-aapt2
-
-          echo "=== COUNT REMAINING DEX FILES ==="
-          mkdir -p final_dexes
-          cd final_dexes
-          unzip -q ../base.apk 'classes*.dex'
-          cd ..
-
-          N=$(find final_dexes -maxdepth 1 -type f -name 'classes*.dex' | wc -l)
+          N=$(find dexes -maxdepth 1 -type f -name 'classes*.dex' | wc -l)
           NEW_DEX="classes$((N+1)).dex"
-
-          echo "Existing DEX files: $N"
-          echo "Adding: $NEW_DEX"
-
           cp d8out/classes.dex "$NEW_DEX"
           zip -q base.apk "$NEW_DEX"
 
-          echo "=== FINAL DEX CHECK ==="
+          echo "=== ИТОГОВЫЕ DEX В APK ==="
           unzip -l base.apk | grep -E 'classes[0-9]*\.dex$'
 
       - name: Выровнять и подписать
@@ -124,6 +106,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: stalker-anomaly-ui-apk
+          name: stalker-anomaly-ui-${{ github.sha }}
           path: stalker-anomaly-ui.apk
           retention-days: 7

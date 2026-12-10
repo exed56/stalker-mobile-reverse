@@ -3,31 +3,32 @@ package ru.stalker.anomaly;
 import android.graphics.Typeface;
 import java.util.Locale;
 
-/** Единые токены нового (Material-подобного) интерфейса лаунчера. */
+/** Единые токены интерфейса лаунчера (палитра «Зона»). */
 final class Theme {
     private Theme() {}
 
-    // Цвета (тёмная схема, один акцент)
-    static final int BG               = 0xFF121316;
-    static final int SURFACE          = 0xFF1C1D21;
-    static final int SURFACE_HIGH     = 0xFF26272C;
-    static final int OUTLINE          = 0xFF3A3B40;
-    static final int PRIMARY          = 0xFFFFB74D;
-    static final int ON_PRIMARY       = 0xFF2B1700;
-    static final int PRIMARY_CONTAINER= 0xFF4A3000;
-    static final int ON_SURFACE       = 0xFFE6E1E5;
-    static final int ON_SURFACE_VAR   = 0xFFA9A4AE;
-    static final int ERROR            = 0xFFFF6B6B;
-    static final int ONLINE           = 0xFF7BD88F;
+    // Палитра «Зона»: угольный фон с зелёным подтоном, один приглушённый акцент цвета лишайника
+    static final int BG               = 0xFF0C0E0D;
+    static final int SURFACE          = 0xFF141816;
+    static final int SURFACE_HIGH     = 0xFF1C211F;
+    static final int OUTLINE          = 0xFF2A312E;
+    static final int PRIMARY          = 0xFFAFCB86;
+    static final int ON_PRIMARY       = 0xFF121C0A;
+    static final int PRIMARY_CONTAINER= 0xFF27341E;
+    static final int ON_SURFACE       = 0xFFE9ECE7;
+    static final int ON_SURFACE_VAR   = 0xFF98A198;
+    static final int ERROR            = 0xFFE57368;
+    static final int ONLINE           = 0xFF5ED08A;
 
-    // Затемнение поверх фона-сцены (слева плотнее, чтобы читался текст)
-    static final int SCRIM_STRONG = 0xE6121316;
-    static final int SCRIM_MID    = 0x99121316;
-    static final int SCRIM_SOFT   = 0x40121316;
+    // Затемнение сцены: сверху лёгкое, в центре почти прозрачно, снизу плотно
+    static final int SCRIM_STRONG = 0xF00C0E0D;
+    static final int SCRIM_MID    = 0x990C0E0D;
+    static final int SCRIM_SOFT   = 0x330C0E0D;
 
     // Размеры (dp)
-    static final float RADIUS_CARD = 16f;
-    static final float RADIUS_DIALOG = 24f;
+    static final float RADIUS_CARD = 14f;
+    static final float RADIUS_BUTTON = 14f;
+    static final float RADIUS_DIALOG = 22f;
     static final float GAP = 8f;
 
     // Шрифты

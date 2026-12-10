@@ -7,28 +7,28 @@ import java.util.Locale;
 final class HubTheme {
     private HubTheme() {}
 
-    // Цвета (тёмная схема, один акцент)
-    static final int BG               = 0xFF121316;
-    static final int SURFACE          = 0xFF1C1D21;
-    static final int SURFACE_HIGH     = 0xFF26272C;
-    static final int OUTLINE          = 0xFF3A3B40;
-    static final int PRIMARY          = 0xFFFFB74D;
-    static final int ON_PRIMARY       = 0xFF2B1700;
-    static final int PRIMARY_CONTAINER= 0xFF4A3000;
-    static final int ON_SURFACE       = 0xFFE6E1E5;
-    static final int ON_SURFACE_VAR   = 0xFFA9A4AE;
-    static final int ERROR            = 0xFFFF6B6B;
-    static final int ONLINE           = 0xFF7BD88F;
+    // Палитра «Зона» (те же значения, что в Theme лаунчера Anomaly)
+    static final int BG               = 0xFF0C0E0D;
+    static final int SURFACE          = 0xFF141816;
+    static final int SURFACE_HIGH     = 0xFF1C211F;
+    static final int OUTLINE          = 0xFF2A312E;
+    static final int PRIMARY          = 0xFFAFCB86;
+    static final int ON_PRIMARY       = 0xFF121C0A;
+    static final int PRIMARY_CONTAINER= 0xFF27341E;
+    static final int ON_SURFACE       = 0xFFE9ECE7;
+    static final int ON_SURFACE_VAR   = 0xFF98A198;
+    static final int ERROR            = 0xFFE57368;
+    static final int ONLINE           = 0xFF5ED08A;
 
     // Полупрозрачные поверхности поверх фона-сцены
-    static final int CARD = 0xE626272C;
-    static final int CHIP = 0xCC26272C;
-    static final int TILE_DIM = 0x66121316;
+    static final int CARD = 0xE61C211F;
+    static final int CHIP = 0xCC1C211F;
+    static final int TILE_DIM = 0x660C0E0D;
 
-    // Затемнение сцены (слева плотнее, чтобы читался текст)
-    static final int SCRIM_STRONG = 0xE6121316;
-    static final int SCRIM_MID    = 0x99121316;
-    static final int SCRIM_SOFT   = 0x40121316;
+    // Затемнение сцены
+    static final int SCRIM_STRONG = 0xF00C0E0D;
+    static final int SCRIM_MID    = 0x990C0E0D;
+    static final int SCRIM_SOFT   = 0x330C0E0D;
 
     // Шрифты
     static final Typeface MEDIUM  = Typeface.create("sans-serif-medium", Typeface.NORMAL);

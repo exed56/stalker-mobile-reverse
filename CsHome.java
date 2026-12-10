@@ -760,7 +760,7 @@ final class CsHome {
 
         void setStyle(int i) {
             this.style = i;
-            setTextColor(i == 0 ? Theme.ON_PRIMARY : i == 2 ? Theme.PRIMARY : Theme.ON_SURFACE);
+            setTextColor(i == 0 ? Theme.ON_PRIMARY : Theme.ON_SURFACE);
             invalidate();
         }
 
@@ -793,7 +793,7 @@ final class CsHome {
             float dp = CsHome.dp(getContext(), 1.0f);
             float w = getWidth();
             float h = getHeight();
-            float rad = h / 2.0f;
+            float rad = Math.min(h / 2.0f, Theme.RADIUS_BUTTON * dp);
             boolean on = isEnabled();
             this.p.setStyle(Paint.Style.FILL);
             if (this.style == 0 || this.style == 1) {
@@ -801,6 +801,14 @@ final class CsHome {
                 this.p.setColor(on ? fill : CsHome.mix(fill, Theme.BG, 0.62f));
                 this.r.set(0.0f, 0.0f, w, h);
                 canvas.drawRoundRect(this.r, rad, rad, this.p);
+                if (this.style == 1) {
+                    this.p.setStyle(Paint.Style.STROKE);
+                    this.p.setStrokeWidth(dp);
+                    this.p.setColor(Theme.OUTLINE);
+                    this.r.set(dp / 2.0f, dp / 2.0f, w - (dp / 2.0f), h - (dp / 2.0f));
+                    canvas.drawRoundRect(this.r, rad, rad, this.p);
+                    this.p.setStyle(Paint.Style.FILL);
+                }
             } else {
                 this.p.setStyle(Paint.Style.STROKE);
                 this.p.setStrokeWidth(dp);
@@ -912,7 +920,7 @@ final class CsHome {
             float hw = (this.art.getWidth() * k) / 2.0f;
             float hh = (this.art.getHeight() * k) / 2.0f;
             canvas.drawBitmap(this.art, (Rect) null, new RectF(this.r.centerX() - hw, this.r.centerY() - hh, this.r.centerX() + hw, this.r.centerY() + hh), this.p);
-            this.p.setShader(new LinearGradient(0.0f, h * 0.30f, 0.0f, h, 0x00121316, 0xE6121316, Shader.TileMode.CLAMP));
+            this.p.setShader(new LinearGradient(0.0f, h * 0.30f, 0.0f, h, 0x000C0E0D, 0xF00C0E0D, Shader.TileMode.CLAMP));
             canvas.drawRect(this.r, this.p);
             this.p.setShader(null);
             if (this.press > 0.0f) {
@@ -1264,19 +1272,16 @@ final class CsHome {
             @Override // android.widget.LinearLayout, android.view.View
             protected void onDraw(Canvas canvas) {
                 float dp = CsHome.dp(getContext(), 1.0f);
+                float rad = Theme.RADIUS_DIALOG * dp;
+                this.p.setStyle(Paint.Style.FILL);
+                this.p.setColor(Theme.SURFACE);
                 this.r.set(0.0f, 0.0f, getWidth(), getHeight());
-                this.p.setColor(-234092786);
-                float f = 4.0f * dp;
-                canvas.drawRoundRect(this.r, f, f, this.p);
+                canvas.drawRoundRect(this.r, rad, rad, this.p);
                 this.p.setStyle(Paint.Style.STROKE);
-                for (int i = 5; i >= 1; i--) {
-                    this.p.setStrokeWidth(i * dp * 1.4f);
-                    this.p.setColor(((((6 - i) * 8) + 10) << 24) | 15636303);
-                    canvas.drawRoundRect(this.r, f, f, this.p);
-                }
-                this.p.setStrokeWidth(dp * 1.2f);
-                this.p.setColor(-1140913);
-                canvas.drawRoundRect(this.r, f, f, this.p);
+                this.p.setStrokeWidth(dp);
+                this.p.setColor(Theme.OUTLINE);
+                this.r.set(dp / 2.0f, dp / 2.0f, getWidth() - (dp / 2.0f), getHeight() - (dp / 2.0f));
+                canvas.drawRoundRect(this.r, rad, rad, this.p);
                 this.p.setStyle(Paint.Style.FILL);
                 super.onDraw(canvas);
             }
@@ -1293,15 +1298,15 @@ final class CsHome {
         neonBox.setOrientation(1);
         int round = Math.round(dp(activity, 20.0f));
         neonBox.setPadding(round, Math.round(dp(activity, 16.0f)), round, Math.round(dp(activity, 10.0f)));
-        TextView label = label(activity, str, 16.0f, -854022, COND, 0.16f);
-        label.setAllCaps(true);
+        TextView label = label(activity, str, 17.0f, Theme.ON_SURFACE, Theme.MEDIUM, 0.0f);
+        label.setAllCaps(false);
         label.setShadowLayer(dp(activity, 9.0f), 0.0f, 0.0f, ACC_GLOW);
         neonBox.addView(label);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Math.round(dp(activity, 8.0f)));
         layoutParams.topMargin = Math.round(dp(activity, 6.0f));
         neonBox.addView(new Sep(activity), layoutParams);
         if (charSequence != null) {
-            TextView label2 = label(activity, "", 11.5f, -3549990, COND_REG, 0.01f);
+            TextView label2 = label(activity, "", 12.5f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
             label2.setText(charSequence);
             label2.setLineSpacing(0.0f, 1.12f);
             LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
@@ -1316,7 +1321,7 @@ final class CsHome {
             GlowLink glowLink = new GlowLink(activity, strArr[i]);
             glowLink.setTextSize(2, z ? 12.0f : 13.5f);
             if (!z) {
-                glowLink.setTextColor(-1905938);
+                glowLink.setTextColor(Theme.ON_SURFACE);
             }
             glowLink.setOnClickListener(new View.OnClickListener() { // from class: ru.stalker.anomaly.CsHome$$ExternalSyntheticLambda0
                 @Override // android.view.View.OnClickListener
@@ -1380,14 +1385,14 @@ final class CsHome {
         int round = Math.round(dp(activity, 22.0f));
         linearLayout.setPadding(round, Math.round(dp(activity, 18.0f)), round, Math.round(dp(activity, 16.0f)));
         LinearLayout linearLayout4 = linearLayout;
-        TextView label = label(activity, str, 18.0f, -854022, COND, 0.16f);
-        label.setAllCaps(true);
+        TextView label = label(activity, str, 19.0f, Theme.ON_SURFACE, Theme.MEDIUM, 0.0f);
+        label.setAllCaps(false);
         label.setShadowLayer(dp(activity, 9.0f), 0.0f, 0.0f, ACC_GLOW);
         linearLayout4.addView(label);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Math.round(dp(activity, 8.0f)));
         layoutParams.topMargin = Math.round(dp(activity, 6.0f));
         linearLayout4.addView(new Sep(activity), layoutParams);
-        TextView label2 = label(activity, "", 12.5f, -2694939, COND_REG, 0.01f);
+        TextView label2 = label(activity, "", 13.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
         label2.setText(charSequence);
         label2.setLineSpacing(0.0f, 1.15f);
         LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
@@ -1508,15 +1513,10 @@ final class CsHome {
             float width = getWidth();
             float height = getHeight();
             float dp = CsHome.dp(getContext(), 1.0f);
-            this.p.setShader(new LinearGradient(0.0f, 0.0f, width, 0.0f, new int[]{11450300, 1085192124, 1085192124, 11450300}, new float[]{0.0f, 0.25f, 0.75f, 1.0f}, Shader.TileMode.CLAMP));
-            float f = height / 2.0f;
-            float f2 = dp / 2.0f;
-            canvas.drawRect(0.0f, f - f2, width, f + f2, this.p);
-            float f3 = width * 0.4f;
-            float f4 = width * 0.6f;
-            this.p.setShader(new LinearGradient(f3, 0.0f, f4, 0.0f, new int[]{15918840, -571283720, 15918840}, (float[]) null, Shader.TileMode.CLAMP));
-            canvas.drawRect(f3, f - dp, f4, f + dp, this.p);
             this.p.setShader(null);
+            this.p.setColor(Theme.OUTLINE);
+            float f = height / 2.0f;
+            canvas.drawRect(0.0f, f - (dp / 2.0f), width, f + (dp / 2.0f), this.p);
         }
     }
 
@@ -1628,9 +1628,9 @@ final class CsHome {
         FrameLayout frameLayout = new FrameLayout(context);
         frameLayout.setClipChildren(false);
 
-        // затемнение сцены: слева плотнее, справа прозрачнее
+        // затемнение сцены: сверху лёгкое (читается шапка), в центре прозрачно, снизу плотно (читается полка)
         View scrim = new View(context);
-        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Theme.SCRIM_STRONG, Theme.SCRIM_MID, Theme.SCRIM_SOFT}));
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Theme.SCRIM_MID, Theme.SCRIM_SOFT, Theme.SCRIM_MID, Theme.SCRIM_STRONG}));
         frameLayout.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
         // сцена 800x400 dp по центру
@@ -1639,47 +1639,48 @@ final class CsHome {
         stage.setClipToPadding(false);
         frameLayout.addView(stage, new FrameLayout.LayoutParams(Math.round(dp(context, 800.0f)), Math.round(dp(context, 400.0f)), 17));
 
-        // ---- левая колонка ----
+        // ================= ШАПКА: логотип слева, место и язык справа =================
         ImageView logo = new ImageView(context);
         logo.setImageResource(resLogo());
         logo.setAdjustViewBounds(true);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
-        put(stage, logo, 32.0f, 20.0f, 240.0f, 92.0f);
+        put(stage, logo, 28.0f, 16.0f, 180.0f, 46.0f);
 
-        GlowButton play = button(context, "Играть", 0, 16.0f, actions::play);
+        hud.place = tx(context, "", 13.0f, Theme.ON_SURFACE, Theme.MEDIUM, 0.0f);
+        hud.place.setGravity(8388613);
+        hud.place.setSingleLine(true);
+        put(stage, hud.place, 296.0f, 20.0f, 364.0f, -1.0f);
+        hud.sub = tx(context, "", 12.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
+        hud.sub.setGravity(8388613);
+        hud.sub.setSingleLine(true);
+        put(stage, hud.sub, 296.0f, 40.0f, 364.0f, -1.0f);
+
+        hud.lang = new LangToggle(context);
+        LangToggle langToggle = hud.lang;
+        Objects.requireNonNull(actions);
+        langToggle.setListener(actions::language);
+        put(stage, hud.lang, 676.0f, 22.0f, 96.0f, 30.0f);
+
+        // ================= ГЕРОЙ: одна главная кнопка и сетевая игра рядом =================
+        GlowButton play = button(context, "Играть", 0, 18.0f, actions::play);
         hud.play = play;
-        put(stage, play, 32.0f, 124.0f, 248.0f, 56.0f);
+        put(stage, play, 28.0f, 100.0f, 236.0f, 60.0f);
 
         GlowButton perm = button(context, "Дать доступ", 0, 16.0f, actions::perm);
         perm.setVisibility(8);
         hud.permButton = perm;
-        put(stage, perm, 32.0f, 124.0f, 248.0f, 56.0f);
+        put(stage, perm, 28.0f, 100.0f, 236.0f, 60.0f);
 
         GlowButton mp = button(context, "Сетевая игра", 1, 14.0f, actions::mp);
         hud.mp = mp;
-        put(stage, mp, 32.0f, 188.0f, 248.0f, 44.0f);
+        put(stage, mp, 272.0f, 100.0f, 148.0f, 60.0f);
 
-        GlowButton shop = button(context, "Магазин", 1, 14.0f, actions::shop);
-        hud.shop = shop;
-        put(stage, shop, 32.0f, 240.0f, 120.0f, 44.0f);
+        // сообщество: широкая карточка справа от героя
+        hud.community = new CommunityCard(context);
+        hud.community.setOnClickListener(v -> actions.social());
+        put(stage, hud.community, 448.0f, 100.0f, 324.0f, 60.0f);
 
-        GlowButton give = button(context, "Пожертвовать", 1, 14.0f, actions::donate);
-        hud.give = give;
-        hud.donate = give;
-        put(stage, give, 160.0f, 240.0f, 120.0f, 44.0f);
-
-        String[] names = {"Настройки", "Моды"};
-        int[] ids = {0, 4};
-        for (int k = 0; k < 2; k++) {
-            GlowLink link = new GlowLink(context, names[k]);
-            link.setTextSize(2, 14.0f);
-            final int id = ids[k];
-            link.setOnClickListener(v -> actions.menu(id));
-            hud.menu[k] = link;
-            put(stage, link, 32.0f, 292.0f + (k * 28.0f), 248.0f, 24.0f);
-        }
-
-        // статусы (нужен доступ / ход загрузки / подсказка)
+        // статусы (нужен доступ / ход загрузки / подсказка) под героем
         LinearLayout statusBox = new LinearLayout(context);
         statusBox.setOrientation(1);
         hud.perm = tx(context, "Нужен доступ к файлам, чтобы читать архивы игры", 12.0f, Theme.ERROR, Theme.REGULAR, 0.0f);
@@ -1693,58 +1694,56 @@ final class CsHome {
             tv.setVisibility(8);
             statusBox.addView(tv, new LinearLayout.LayoutParams(-1, -2));
         }
-        put(stage, statusBox, 32.0f, 336.0f, 248.0f, -1.0f);
-
-        // ---- правая колонка ----
-        hud.place = tx(context, "", 13.0f, Theme.ON_SURFACE, Theme.MEDIUM, 0.0f);
-        hud.place.setGravity(8388613);
-        hud.place.setSingleLine(true);
-        put(stage, hud.place, 470.0f, 20.0f, 300.0f, -1.0f);
-        hud.sub = tx(context, "", 12.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
-        hud.sub.setGravity(8388613);
-        hud.sub.setSingleLine(true);
-        put(stage, hud.sub, 470.0f, 40.0f, 300.0f, -1.0f);
-
-        TextView langLabel = tx(context, "Язык", 12.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
-        langLabel.setGravity(8388629);
-        put(stage, langLabel, 558.0f, 62.0f, 106.0f, 30.0f);
-        hud.lang = new LangToggle(context);
-        LangToggle langToggle = hud.lang;
-        Objects.requireNonNull(actions);
-        langToggle.setListener(actions::language);
-        put(stage, hud.lang, 670.0f, 62.0f, 100.0f, 30.0f);
-
-        hud.community = new CommunityCard(context);
-        hud.community.setOnClickListener(v -> actions.social());
-        put(stage, hud.community, 460.0f, 104.0f, 310.0f, 64.0f);
+        put(stage, statusBox, 28.0f, 172.0f, 392.0f, -1.0f);
 
         hud.banner = tx(context, "", 12.0f, Theme.PRIMARY, Theme.MEDIUM, 0.0f);
         hud.banner.setGravity(8388611);
         hud.banner.setMaxLines(2);
         hud.banner.setEllipsize(TextUtils.TruncateAt.END);
         hud.banner.setVisibility(8);
-        put(stage, hud.banner, 460.0f, 176.0f, 310.0f, -1.0f);
+        put(stage, hud.banner, 28.0f, 220.0f, 392.0f, -1.0f);
 
-        TextView others = tx(context, "Другие части", 12.0f, Theme.ON_SURFACE_VAR, Theme.MEDIUM, 0.0f);
-        put(stage, others, 460.0f, 204.0f, 300.0f, -1.0f);
+        TextView hint = tx(context, "Подпишитесь: при блокировке там будут ссылки и обновления", 11.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
+        hint.setMaxLines(2);
+        put(stage, hint, 448.0f, 172.0f, 324.0f, -1.0f);
 
+        // ================= ПОЛКА: игры слева, действия справа =================
         hud.soc = new GameCard(context, i, str, "Скачать");
         hud.soc.setOnClickListener(v -> actions.game(str2));
-        put(stage, hud.soc, 460.0f, 226.0f, 151.0f, 100.0f);
+        put(stage, hud.soc, 28.0f, 258.0f, 148.0f, 86.0f);
         hud.cop = new GameCard(context, i2, str3, "Скачать");
         hud.cop.setOnClickListener(v -> actions.game(str4));
-        put(stage, hud.cop, 619.0f, 226.0f, 151.0f, 100.0f);
+        put(stage, hud.cop, 184.0f, 258.0f, 148.0f, 86.0f);
 
-        // ---- подвал ----
+        GlowButton shop = button(context, "Магазин", 1, 14.0f, actions::shop);
+        hud.shop = shop;
+        put(stage, shop, 348.0f, 258.0f, 200.0f, 40.0f);
+
+        GlowButton give = button(context, "Пожертвовать", 1, 14.0f, actions::donate);
+        hud.give = give;
+        hud.donate = give;
+        put(stage, give, 556.0f, 258.0f, 216.0f, 40.0f);
+
+        String[] names = {"Настройки", "Моды"};
+        int[] ids = {0, 4};
+        for (int k = 0; k < 2; k++) {
+            GlowButton link = button(context, names[k], 2, 14.0f, null);
+            final int id = ids[k];
+            link.setOnClickListener(v -> actions.menu(id));
+            hud.menu[k] = link;
+            put(stage, link, k == 0 ? 348.0f : 556.0f, 304.0f, k == 0 ? 200.0f : 216.0f, 40.0f);
+        }
+
+        // ================= ПОДВАЛ: версия и сайт слева, соцсети справа =================
         hud.version = tx(context, "", 11.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
         hud.version.setSingleLine(true);
         hud.version.setGravity(16);
-        put(stage, hud.version, 32.0f, 366.0f, 260.0f, 30.0f);
+        put(stage, hud.version, 28.0f, 360.0f, 200.0f, 30.0f);
 
         GlowButton update = button(context, "Обновить", 0, 12.0f, actions::update);
         update.setVisibility(8);
         hud.update = update;
-        put(stage, update, 32.0f, 362.0f, 196.0f, 32.0f);
+        put(stage, update, 28.0f, 359.0f, 196.0f, 32.0f);
 
         TextView site = tx(context, "stalker-mobile.ru", 12.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
         site.setGravity(16);
@@ -1752,27 +1751,21 @@ final class CsHome {
         site.setCompoundDrawablePadding(Math.round(dp(context, 6.0f)));
         site.setOnClickListener(v -> actions.site());
         hud.site = site;
-        FrameLayout.LayoutParams siteLp = new FrameLayout.LayoutParams(-2, Math.round(dp(context, 30.0f)), 49);
-        siteLp.topMargin = Math.round(dp(context, 366.0f));
-        stage.addView(site, siteLp);
-
-        TextView hint = tx(context, "Подпишитесь: при блокировке там будут ссылки и обновления", 11.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
-        hint.setMaxLines(2);
-        put(stage, hint, 460.0f, 334.0f, 310.0f, -1.0f);
+        put(stage, site, 236.0f, 360.0f, -1.0f, 30.0f);
 
         hud.google = new GoogleChip(context);
         hud.google.view.setOnClickListener(v -> actions.google());
-        put(stage, hud.google.view, 460.0f, 364.0f, 76.0f, 32.0f);
+        put(stage, hud.google.view, 462.0f, 359.0f, 76.0f, 32.0f);
 
         GlowButton tg = socialButton(context, "Телеграм", context.getDrawable(ru.stalker.soc.R.drawable.anomaly__ic_telegram));
         tg.setOnClickListener(v -> actions.news());
         hud.tg = tg;
         hud.news = tg;
-        put(stage, tg, 544.0f, 364.0f, 108.0f, 32.0f);
+        put(stage, tg, 546.0f, 359.0f, 108.0f, 32.0f);
 
         GlowButton vk = socialButton(context, "ВКонтакте", new VkIcon());
         vk.setOnClickListener(v -> actions.vk());
-        put(stage, vk, 660.0f, 364.0f, 110.0f, 32.0f);
+        put(stage, vk, 662.0f, 359.0f, 110.0f, 32.0f);
 
         hud.beta = hud.version;
         hud.clock = label(context, "", 1.0f, 0, Theme.REGULAR, 0.0f);

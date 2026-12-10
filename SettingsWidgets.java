@@ -19,25 +19,25 @@ import ru.stalker.anomaly.SettingsWidgets;
 
 /* loaded from: classes.dex */
 final class SettingsWidgets {
-    static final int ACCENT = 0xFFFFB74D;
-    static final int ACCENT_HI = 0xFFFFC978;
-    static final int ACCENT_LO = 0xFFC68A2E;
+    static final int ACCENT = Theme.PRIMARY;
+    static final int ACCENT_HI = 0xFFC9DDA6;
+    static final int ACCENT_LO = 0xFF6F8A4F;
     static final Typeface COND = Typeface.create("sans-serif-medium", 0);
     static final Typeface COND_REG = Typeface.create("sans-serif", 0);
-    static final int CREAM = 0xFFE6E1E5;
-    static final int DIM = 0xFFA9A4AE;
+    static final int CREAM = Theme.ON_SURFACE;
+    static final int DIM = Theme.ON_SURFACE_VAR;
     static final int IC_FX = 2;
     static final int IC_IMAGE = 3;
     static final int IC_LIGHT = 1;
     static final int IC_OTHER = 5;
     static final int IC_QUALITY = 0;
     static final int IC_TOUCH = 4;
-    static final int INK = 0xFF2B1700;
-    static final int TEXT = 0xFFE6E1E5;
-    static final int TILE_BOT = 0xFF26272C;
-    static final int TILE_TOP = 0xFF26272C;
-    static final int TRACK = 0xFF16171A;
-    static final int TRACK_EDGE = 0xFF3A3B40;
+    static final int INK = Theme.ON_PRIMARY;
+    static final int TEXT = Theme.ON_SURFACE;
+    static final int TILE_BOT = Theme.SURFACE;
+    static final int TILE_TOP = Theme.SURFACE;
+    static final int TRACK = Theme.BG;
+    static final int TRACK_EDGE = Theme.OUTLINE;
 
     interface OnPick {
         void picked(int i);
@@ -64,7 +64,7 @@ final class SettingsWidgets {
 
     static int loadColor(float f) {
         float max = Math.max(0.0f, Math.min(1.0f, f));
-        return max < 0.5f ? mix(0xFFB8B4BE, ACCENT, max * 2.0f) : mix(ACCENT, 0xFFE09F3F, (max - 0.5f) * 2.0f);
+        return max < 0.5f ? mix(Theme.ON_SURFACE_VAR, ACCENT, max * 2.0f) : mix(ACCENT, 0xFFE09F3F, (max - 0.5f) * 2.0f);
     }
 
     static int mix(int i, int i2, float f) {
@@ -101,7 +101,7 @@ final class SettingsWidgets {
             Paint paint2 = new Paint(1);
             this.hi = paint2;
             this.rect = new RectF();
-            this.r = SettingsWidgets.dp(context, 16.0f);
+            this.r = SettingsWidgets.dp(context, 14.0f);
             float dp = SettingsWidgets.dp(context, 1.0f);
             this.w = dp;
             paint.setStyle(Paint.Style.STROKE);
@@ -121,11 +121,11 @@ final class SettingsWidgets {
             RectF rectF2 = this.rect;
             float f2 = this.r;
             canvas.drawRoundRect(rectF2, f2, f2, this.fill);
-            this.edge.setColor(this.accent ? SettingsWidgets.alpha(SettingsWidgets.ACCENT, 0.75f) : 0xFF2B2A2C);
+            this.edge.setColor(this.accent ? SettingsWidgets.alpha(SettingsWidgets.ACCENT, 0.75f) : Theme.OUTLINE);
             RectF rectF3 = this.rect;
             float f3 = this.r;
             canvas.drawRoundRect(rectF3, f3, f3, this.edge);
-            this.hi.setColor(this.accent ? 0x55ECB35E : 0x22F5F0FD);
+            this.hi.setColor(this.accent ? 0x55AFCB86 : 0x22E9ECE7);
             
         }
 
@@ -171,7 +171,7 @@ final class SettingsWidgets {
             paint2.setStyle(Paint.Style.STROKE);
             paint2.setStrokeWidth(SettingsWidgets.dp(context, 1.0f));
             paint2.setColor(SettingsWidgets.TRACK_EDGE);
-            paint3.setColor(0xFF29282A);
+            paint3.setColor(0xFF232927);
             paint3.setStrokeWidth(SettingsWidgets.dp(context, 1.0f));
             paint4.setTypeface(SettingsWidgets.COND);
             paint4.setTextAlign(Paint.Align.CENTER);
@@ -262,7 +262,7 @@ final class SettingsWidgets {
                 float f4 = i2;
                 float f5 = this.rect.left + ((0.5f + f4) * width);
                 float f6 = this.pos;
-                this.txt.setColor(SettingsWidgets.mix(i2 == this.down ? SettingsWidgets.CREAM : 0xFFBAB6C0, SettingsWidgets.INK, f6 < 0.0f ? 0.0f : Math.max(0.0f, 1.0f - Math.abs(f6 - f4))));
+                this.txt.setColor(SettingsWidgets.mix(i2 == this.down ? SettingsWidgets.CREAM : Theme.ON_SURFACE_VAR, SettingsWidgets.INK, f6 < 0.0f ? 0.0f : Math.max(0.0f, 1.0f - Math.abs(f6 - f4))));
                 String str = this.names[i2];
                 float dp3 = width - SettingsWidgets.dp(getContext(), 6.0f);
                 float measureText = this.txt.measureText(str);
@@ -417,7 +417,7 @@ final class SettingsWidgets {
             float dp = SettingsWidgets.dp(getContext(), 2.0f);
             this.rect.set(dp, dp, width - dp, height - dp);
             float height2 = this.rect.height() / 2.0f;
-            this.track.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(0xFF0E0D0E, SettingsWidgets.ACCENT_LO, this.t), SettingsWidgets.mix(0xFF1A1A1B, SettingsWidgets.ACCENT, this.t), Shader.TileMode.CLAMP));
+            this.track.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(0xFF0C0E0D, SettingsWidgets.ACCENT_LO, this.t), SettingsWidgets.mix(0xFF1A201D, SettingsWidgets.ACCENT, this.t), Shader.TileMode.CLAMP));
             canvas.drawRoundRect(this.rect, height2, height2, this.track);
             this.edge.setColor(SettingsWidgets.mix(SettingsWidgets.TRACK_EDGE, SettingsWidgets.ACCENT_HI, this.t));
             canvas.drawRoundRect(this.rect, height2, height2, this.edge);
@@ -429,7 +429,7 @@ final class SettingsWidgets {
                 this.glow.setColor(SettingsWidgets.alpha(SettingsWidgets.ACCENT_HI, f * 0.35f));
                 canvas.drawCircle(width2, centerY, SettingsWidgets.dp(getContext(), 3.0f) + dp2, this.glow);
             }
-            this.knob.setShader(new LinearGradient(0.0f, centerY - dp2, 0.0f, centerY + dp2, SettingsWidgets.mix(0xFFB3B0B9, -795138, this.t), SettingsWidgets.mix(0xFF6B6A6E, SettingsWidgets.CREAM, this.t), Shader.TileMode.CLAMP));
+            this.knob.setShader(new LinearGradient(0.0f, centerY - dp2, 0.0f, centerY + dp2, SettingsWidgets.mix(Theme.ON_SURFACE_VAR, Theme.ON_SURFACE, this.t), SettingsWidgets.mix(0xFF6C766D, SettingsWidgets.CREAM, this.t), Shader.TileMode.CLAMP));
             canvas.drawCircle(width2, centerY, dp2, this.knob);
             canvas.drawCircle(width2, centerY, dp2, this.ring);
         }
@@ -463,10 +463,10 @@ final class SettingsWidgets {
             this.rect = new RectF();
             this.lastStep = -1;
             paint.setColor(SettingsWidgets.TRACK);
-            paint2.setColor(0xFF48474A);
+            paint2.setColor(0xFF3A4440);
             paint3.setStyle(Paint.Style.STROKE);
             paint3.setStrokeWidth(SettingsWidgets.dp(context, 1.2f));
-            paint3.setColor(0xFF2E2D2F);
+            paint3.setColor(Theme.OUTLINE);
             setClickable(true);
         }
 
@@ -534,7 +534,7 @@ final class SettingsWidgets {
             float dp2 = SettingsWidgets.dp(getContext(), this.dragging ? 10.5f : 9.0f);
             this.glow.setColor(SettingsWidgets.alpha(SettingsWidgets.ACCENT_HI, this.dragging ? 0.3f : 0.16f));
             canvas.drawCircle(f3, height, SettingsWidgets.dp(getContext(), this.dragging ? 7.0f : 4.0f) + dp2, this.glow);
-            this.knob.setShader(new LinearGradient(0.0f, height - dp2, 0.0f, height + dp2, 0xFFF5F0FD, SettingsWidgets.ACCENT, Shader.TileMode.CLAMP));
+            this.knob.setShader(new LinearGradient(0.0f, height - dp2, 0.0f, height + dp2, Theme.ON_SURFACE, SettingsWidgets.ACCENT, Shader.TileMode.CLAMP));
             canvas.drawCircle(f3, height, dp2, this.knob);
             canvas.drawCircle(f3, height, dp2, this.ring);
         }
@@ -627,7 +627,7 @@ final class SettingsWidgets {
                 float f2 = i;
                 float f3 = ((0.275f * f2) + 0.45f) * height;
                 float f4 = f2 * (dp + dp2);
-                this.p.setColor(i >= this.cost ? 0x1FF6F2FF : i < max ? loadColor : SettingsWidgets.alpha(loadColor, 0.28f));
+                this.p.setColor(i >= this.cost ? 0x1FE9ECE7 : i < max ? loadColor : SettingsWidgets.alpha(loadColor, 0.28f));
                 RectF rectF = new RectF(f4, height - f3, f4 + dp, height);
                 float f5 = dp / 3.0f;
                 canvas.drawRoundRect(rectF, f5, f5, this.p);
@@ -735,9 +735,15 @@ final class SettingsWidgets {
         private final int icon;
         private final String label;
         private final Path path;
+        private boolean horizontal;
         private boolean sel;
         private float t;
         private final Paint txt;
+
+        TabView(Context context, int i, String str, boolean z) {
+            this(context, i, str);
+            this.horizontal = z;
+        }
 
         TabView(Context context, int i, String str) {
             super(context);
@@ -788,11 +794,40 @@ final class SettingsWidgets {
 
         @Override // android.view.View
         protected void onMeasure(int i, int i2) {
+            if (this.horizontal) {
+                this.txt.setTextSize(SettingsWidgets.sp(getContext(), 14.0f));
+                int round = Math.round(SettingsWidgets.dp(getContext(), 52.0f) + this.txt.measureText(Lang.t(this.label)));
+                setMeasuredDimension(round, Math.round(SettingsWidgets.dp(getContext(), 36.0f)));
+                return;
+            }
             setMeasuredDimension(View.MeasureSpec.getSize(i), Math.round(SettingsWidgets.dp(getContext(), 42.0f)));
+        }
+
+        private void drawChip(Canvas canvas) {
+            Context context = getContext();
+            float width = getWidth();
+            float height = getHeight();
+            float rad = SettingsWidgets.dp(context, 12.0f);
+            if (this.t > 0.0f) {
+                this.bg.setShader(null);
+                this.bg.setColor(SettingsWidgets.alpha(Theme.PRIMARY_CONTAINER, this.t));
+                canvas.drawRoundRect(0.0f, 0.0f, width, height, rad, rad, this.bg);
+            }
+            float icon = SettingsWidgets.dp(context, 18.0f);
+            float left = SettingsWidgets.dp(context, 12.0f);
+            this.ic.setColor(SettingsWidgets.mix(Theme.ON_SURFACE_VAR, SettingsWidgets.ACCENT, this.t));
+            drawIcon(canvas, this.icon, left, (height - icon) / 2.0f, icon);
+            this.txt.setTextSize(SettingsWidgets.sp(context, 14.0f));
+            this.txt.setColor(SettingsWidgets.mix(Theme.ON_SURFACE_VAR, Theme.ON_SURFACE, this.t));
+            canvas.drawText(Lang.t(this.label), left + icon + SettingsWidgets.dp(context, 8.0f), (height / 2.0f) - ((this.txt.descent() + this.txt.ascent()) / 2.0f), this.txt);
         }
 
         @Override // android.view.View
         protected void onDraw(Canvas canvas) {
+            if (this.horizontal) {
+                drawChip(canvas);
+                return;
+            }
             float f;
             int i;
             Canvas canvas2;
@@ -817,12 +852,12 @@ final class SettingsWidgets {
                 i = SettingsWidgets.ACCENT_HI;
                 canvas2 = canvas;
             }
-            this.ic.setColor(SettingsWidgets.mix(0xFFB2AFB8, i, this.t));
+            this.ic.setColor(SettingsWidgets.mix(Theme.ON_SURFACE_VAR, i, this.t));
             float dp3 = SettingsWidgets.dp(context, 20.0f);
             float dp4 = SettingsWidgets.dp(context, 16.0f);
             drawIcon(canvas2, this.icon, dp4, (f - dp3) / 2.0f, dp3);
             this.txt.setTextSize(SettingsWidgets.sp(context, 15.0f));
-            this.txt.setColor(SettingsWidgets.mix(0xFFD0CCD7, i, this.t));
+            this.txt.setColor(SettingsWidgets.mix(Theme.ON_SURFACE_VAR, i, this.t));
             canvas2.drawText(Lang.t(this.label), dp4 + dp3 + SettingsWidgets.dp(context, 11.0f), (f / 2.0f) - ((this.txt.descent() + this.txt.ascent()) / 2.0f), this.txt);
         }
 
@@ -991,7 +1026,7 @@ final class SettingsWidgets {
             this.rect.set(strokeWidth, strokeWidth, getWidth() - strokeWidth, getHeight() - strokeWidth);
             this.bg.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(SettingsWidgets.alpha(SettingsWidgets.TILE_TOP, 0.94f), SettingsWidgets.ACCENT_HI, this.t), SettingsWidgets.mix(SettingsWidgets.alpha(SettingsWidgets.TILE_BOT, 0.94f), SettingsWidgets.ACCENT_LO, this.t), Shader.TileMode.CLAMP));
             canvas.drawRoundRect(this.rect, dp, dp, this.bg);
-            this.edge.setColor(SettingsWidgets.mix(0xFF333234, -344177, this.t));
+            this.edge.setColor(SettingsWidgets.mix(Theme.OUTLINE, Theme.PRIMARY, this.t));
             canvas.drawRoundRect(this.rect, dp, dp, this.edge);
             float dp2 = SettingsWidgets.dp(context, 10.0f);
             this.txt.setTextSize(SettingsWidgets.sp(context, 16.0f));
@@ -1003,7 +1038,7 @@ final class SettingsWidgets {
             }
             canvas.drawText(Lang.t(str), dp2, SettingsWidgets.dp(context, 8.0f) - this.txt.ascent(), this.txt);
             this.small.setTextSize(SettingsWidgets.sp(context, 10.5f));
-            this.small.setColor(SettingsWidgets.mix(SettingsWidgets.DIM, 0xCC19191A, this.t));
+            this.small.setColor(SettingsWidgets.mix(SettingsWidgets.DIM, 0xCC141816, this.t));
             String str2 = this.note;
             while (true) {
                 i = 0;
@@ -1025,7 +1060,7 @@ final class SettingsWidgets {
                 Paint paint = this.cell;
                 float f3 = this.t;
                 if (i >= max) {
-                    loadColor = f3 > 0.5f ? 0x3319191A : 0x22F6F2FF;
+                    loadColor = f3 > 0.5f ? 0x33141816 : 0x22E9ECE7;
                 } else if (f3 > 0.5f) {
                     loadColor = SettingsWidgets.mix(loadColor, SettingsWidgets.INK, 0.35f);
                 }
