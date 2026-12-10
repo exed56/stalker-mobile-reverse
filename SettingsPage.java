@@ -296,7 +296,7 @@ final class SettingsPage {
         this.values = GameSettings.load(this.ctx, this.host.gameDir());
         SettingsWidgets.SliderView sliderView = this.resSlider;
         if (sliderView != null) {
-            sliderView.setValue(this.resHeights.length > 1 ? resIndex(this.host.renderHeight()) / (this.resHeights.length - 1) : 1.0f);
+            sliderView.setValue(this.resHeights.length > 1 ? resIndex(this.host.renderHeight()) / (float) (this.resHeights.length - 1) : 1.0f);
             updateRes();
         }
         SettingsWidgets.SegView segView = this.fpsSeg;
@@ -484,7 +484,7 @@ final class SettingsPage {
             this.prefs.edit().putInt("render_height", i2).apply();
             SettingsWidgets.SliderView sliderView = this.resSlider;
             if (sliderView != null && this.resHeights.length > 1) {
-                sliderView.setValue(resIndex(i2) / (this.resHeights.length - 1));
+                sliderView.setValue(resIndex(i2) / (float) (this.resHeights.length - 1));
                 updateRes();
             }
         }
@@ -1072,7 +1072,7 @@ final class SettingsPage {
         tile.addView(text(str2, 11.5f, Theme.ON_SURFACE_VAR, false), mlp(2));
         SettingsWidgets.SliderView sliderView = new SettingsWidgets.SliderView(this.ctx);
         int max = Math.max(i, Math.min(i2, this.prefs.getInt(str3, i3)));
-        sliderView.setValue((max - i) / (i2 - i));
+        sliderView.setValue((max - i) / (float) (i2 - i));
         text.setText(max + "%");
         sliderView.setListener(new SettingsWidgets.OnSlide() { // from class: ru.stalker.anomaly.SettingsPage$$ExternalSyntheticLambda7
             @Override // ru.stalker.anomaly.SettingsWidgets.OnSlide
@@ -1444,7 +1444,7 @@ final class SettingsPage {
         save(defaults);
         SettingsWidgets.SliderView sliderView = this.resSlider;
         if (sliderView != null && this.resHeights.length > 1) {
-            sliderView.setValue(resIndex(this.host.renderHeight()) / (this.resHeights.length - 1));
+            sliderView.setValue(resIndex(this.host.renderHeight()) / (float) (this.resHeights.length - 1));
             updateRes();
         }
         SettingsWidgets.SegView segView = this.fpsSeg;

@@ -246,94 +246,84 @@ final class HubPlayButton extends View {
         }
     }
 
+/** Строка списка игр слева: обложка, название, сколько человек играет. */
 final class HubTile extends FrameLayout {
     private final HubActivity hub;
-        private final PromoBadge badge;
-        private final View frame;
-        private final TextView live;
+    private final PromoBadge badge;
+    private final TextView live;
+    private final TextView name;
+    private final View marker;
 
-        HubTile(HubActivity hub, Context context, HubActivity.Game game) {
-            super(context);
-            this.hub = hub;
-            ImageView imageView = new ImageView(context);
-            imageView.setImageResource(game.tile);
-            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            GradientDrawable gradientDrawable = new GradientDrawable();
-            gradientDrawable.setCornerRadius(HubBridge.u(hub, 16.0f));
-            imageView.setClipToOutline(true);
-            imageView.setBackground(gradientDrawable);
-            addView(imageView, HubBridge.match());
-            GradientDrawable gradientDrawable2 = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x10000000, 0xD90C0E0D});
-            gradientDrawable2.setCornerRadius(HubBridge.u(hub, 16.0f));
-            View view = new View(context);
-            view.setBackground(gradientDrawable2);
-            addView(view, HubBridge.match());
-            TextView text = HubBridge.text(hub, 15.0f, HubTheme.ON_SURFACE, HubTheme.MEDIUM);
-            text.setText(HubTheme.title(game.localOnly() ? HubBridge.gamma(hub, game.title) : game.title));
-            text.setLetterSpacing(0.0f);
-            text.setMaxLines(2);
-            text.setGravity(1);
-            text.setEllipsize(TextUtils.TruncateAt.END);
-            text.setLineSpacing(0.0f, 0.95f);
-            FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(-1, -2, 81);
-            int u = HubBridge.u(hub, 5.0f);
-            layoutParams.rightMargin = u;
-            layoutParams.leftMargin = u;
-            layoutParams.bottomMargin = HubBridge.u(hub, 9.0f);
-            addView(text, layoutParams);
-            TextView text2 = HubBridge.text(hub, 11.0f, HubTheme.ONLINE, HubTheme.MEDIUM);
-            this.live = text2;
-            text2.setVisibility(8);
-            FrameLayout.LayoutParams layoutParams2 = new FrameLayout.LayoutParams(-2, -2, 8388659);
-            layoutParams2.setMargins(HubBridge.u(hub, 9.0f), HubBridge.u(hub, 7.0f), 0, 0);
-            addView(text2, layoutParams2);
-            View view2 = new View(context);
-            this.frame = view2;
-            addView(view2, HubBridge.match());
-            PromoBadge promoBadge = new PromoBadge(context, HubBridge.scale(hub));
-            this.badge = promoBadge;
-            FrameLayout.LayoutParams layoutParams3 = new FrameLayout.LayoutParams(-2, -2, 8388661);
-            layoutParams3.setMargins(0, HubBridge.u(hub, 2.0f), HubBridge.u(hub, 3.0f), 0);
-            addView(promoBadge, layoutParams3);
-        }
+    HubTile(HubActivity hub, Context context, HubActivity.Game game) {
+        super(context);
+        this.hub = hub;
+        setClickable(true);
 
-        void setBadge(JSONObject jSONObject, int i) {
-            HubBridge.showBadge(this.badge, jSONObject, i);
-        }
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(16);
+        row.setPadding(HubBridge.u(hub, 8.0f), HubBridge.u(hub, 5.0f), HubBridge.u(hub, 6.0f), HubBridge.u(hub, 5.0f));
 
-        void setPlaying(int i) {
-            if (i < 0) {
-                this.live.setVisibility(8);
-                return;
-            }
-            this.live.setText("●  " + HubBridge.group(i) + " в игре");
-            this.live.setVisibility(0);
-        }
+        ImageView art = new ImageView(context);
+        art.setImageResource(game.tile);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable round = new GradientDrawable();
+        round.setCornerRadius(HubBridge.u(hub, 10.0f));
+        art.setBackground(round);
+        art.setClipToOutline(true);
+        row.addView(art, new LinearLayout.LayoutParams(HubBridge.u(hub, 58.0f), -1));
 
-        void setSelected(boolean z, int i) {
-            int u;
-            int i2;
-            GradientDrawable gradientDrawable = new GradientDrawable();
-            gradientDrawable.setCornerRadius(HubBridge.u(hub, 16.0f));
-            HubActivity hubActivity = this.hub;
-            if (z) {
-                u = HubBridge.u(hubActivity, 2.0f);
-                i2 = 2;
-            } else {
-                u = HubBridge.u(hubActivity, 1.0f);
-                i2 = 1;
-            }
-            int max = Math.max(i2, u);
-            if (!z) {
-                i = HubTheme.OUTLINE;
-            }
-            gradientDrawable.setStroke(max, i);
-            gradientDrawable.setColor(z ? 0 : HubTheme.TILE_DIM);
-            this.frame.setBackground(gradientDrawable);
-            setElevation(z ? HubBridge.u(hub, 10.0f) : 0.0f);
-            animate().translationY(z ? -HubBridge.u(hub, 4.0f) : 0.0f).setDuration(160L).start();
-        }
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        this.name = HubBridge.text(hub, 13.5f, HubTheme.ON_SURFACE_VAR, HubTheme.MEDIUM);
+        this.name.setText(HubTheme.title(game.localOnly() ? HubBridge.gamma(hub, game.title) : game.title));
+        this.name.setMaxLines(2);
+        this.name.setEllipsize(TextUtils.TruncateAt.END);
+        texts.addView(this.name);
+        this.live = HubBridge.text(hub, 10.5f, HubTheme.ONLINE, HubTheme.REGULAR);
+        this.live.setSingleLine(true);
+        this.live.setVisibility(8);
+        LinearLayout.LayoutParams liveLp = new LinearLayout.LayoutParams(-2, -2);
+        liveLp.topMargin = HubBridge.u(hub, 3.0f);
+        texts.addView(this.live, liveLp);
+        LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        textLp.leftMargin = HubBridge.u(hub, 10.0f);
+        row.addView(texts, textLp);
+        addView(row, HubBridge.match());
+
+        this.marker = new View(context);
+        addView(this.marker, new FrameLayout.LayoutParams(HubBridge.u(hub, 3.0f), HubBridge.u(hub, 28.0f), 8388627));
+
+        this.badge = new PromoBadge(context, HubBridge.scale(hub));
+        addView(this.badge, new FrameLayout.LayoutParams(-2, -2, 8388661));
     }
+
+    void setBadge(JSONObject json, int accent) {
+        HubBridge.showBadge(this.badge, json, accent);
+    }
+
+    void setPlaying(int count) {
+        if (count < 0) {
+            this.live.setVisibility(8);
+            return;
+        }
+        this.live.setText("● " + HubBridge.group(count) + " в игре");
+        this.live.setVisibility(0);
+    }
+
+    void setSelected(boolean selected, int accent) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(HubBridge.u(hub, 14.0f));
+        bg.setColor(selected ? (accent & 0x00FFFFFF) | 0x33000000 : 0);
+        setBackground(bg);
+        GradientDrawable line = new GradientDrawable();
+        line.setCornerRadius(HubBridge.u(hub, 2.0f));
+        line.setColor(accent);
+        this.marker.setBackground(line);
+        this.marker.setVisibility(selected ? 0 : 4);
+        this.name.setTextColor(selected ? HubTheme.ON_SURFACE : HubTheme.ON_SURFACE_VAR);
+    }
+}
 
 final class HubPill extends LinearLayout {
     private final HubActivity hub;

@@ -1703,10 +1703,6 @@ final class CsHome {
         hud.banner.setVisibility(8);
         put(stage, hud.banner, 28.0f, 220.0f, 392.0f, -1.0f);
 
-        TextView hint = tx(context, "Подпишитесь: при блокировке там будут ссылки и обновления", 11.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
-        hint.setMaxLines(2);
-        put(stage, hint, 448.0f, 172.0f, 324.0f, -1.0f);
-
         // ================= ПОЛКА: игры слева, действия справа =================
         hud.soc = new GameCard(context, i, str, "Скачать");
         hud.soc.setOnClickListener(v -> actions.game(str2));
@@ -1734,7 +1730,8 @@ final class CsHome {
             put(stage, link, k == 0 ? 348.0f : 556.0f, 304.0f, k == 0 ? 200.0f : 216.0f, 40.0f);
         }
 
-        // ================= ПОДВАЛ: версия и сайт слева, соцсети справа =================
+        // ================= ПОДВАЛ: версия и обновление =================
+        // site / google / tg на экран не добавляются; сами поля нужны LauncherActivity
         hud.version = tx(context, "", 11.0f, Theme.ON_SURFACE_VAR, Theme.REGULAR, 0.0f);
         hud.version.setSingleLine(true);
         hud.version.setGravity(16);
@@ -1751,21 +1748,14 @@ final class CsHome {
         site.setCompoundDrawablePadding(Math.round(dp(context, 6.0f)));
         site.setOnClickListener(v -> actions.site());
         hud.site = site;
-        put(stage, site, 236.0f, 360.0f, -1.0f, 30.0f);
 
         hud.google = new GoogleChip(context);
         hud.google.view.setOnClickListener(v -> actions.google());
-        put(stage, hud.google.view, 462.0f, 359.0f, 76.0f, 32.0f);
 
         GlowButton tg = socialButton(context, "Телеграм", context.getDrawable(ru.stalker.soc.R.drawable.anomaly__ic_telegram));
         tg.setOnClickListener(v -> actions.news());
         hud.tg = tg;
         hud.news = tg;
-        put(stage, tg, 546.0f, 359.0f, 108.0f, 32.0f);
-
-        GlowButton vk = socialButton(context, "ВКонтакте", new VkIcon());
-        vk.setOnClickListener(v -> actions.vk());
-        put(stage, vk, 662.0f, 359.0f, 110.0f, 32.0f);
 
         hud.beta = hud.version;
         hud.clock = label(context, "", 1.0f, 0, Theme.REGULAR, 0.0f);

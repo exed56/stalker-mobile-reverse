@@ -277,7 +277,7 @@ final class SettingsWidgets {
 
         @Override // android.view.View
         public boolean onTouchEvent(MotionEvent motionEvent) {
-            int max = (int) Math.max(0.0f, Math.min(this.names.length - 1, motionEvent.getX() / (getWidth() / Math.max(1, this.names.length))));
+            int max = (int) Math.max(0.0f, Math.min(this.names.length - 1, motionEvent.getX() / (getWidth() / (float) Math.max(1, this.names.length))));
             int actionMasked = motionEvent.getActionMasked();
             if (actionMasked == 0) {
                 this.down = max;
@@ -544,41 +544,35 @@ final class SettingsWidgets {
             float pad = pad();
             float max = Math.max(0.0f, Math.min(1.0f, (motionEvent.getX() - pad) / Math.max(1.0f, getWidth() - (pad * 2.0f))));
             if (this.steps > 1) {
-                max = Math.round(max * (this.steps - 1)) / (this.steps - 1);
+                max = Math.round(max * (this.steps - 1)) / (float) (this.steps - 1);
             }
             int actionMasked = motionEvent.getActionMasked();
-            if (actionMasked == 0) {
-                getParent().requestDisallowInterceptTouchEvent(true);
-                this.dragging = true;
-                this.lastStep = this.steps > 1 ? step() : -1;
-            } else {
-                if (actionMasked != 1) {
-                    if (actionMasked != 2) {
-                        if (actionMasked != 3) {
-                            return super.onTouchEvent(motionEvent);
-                        }
-                    }
-                }
+            if (actionMasked == MotionEvent.ACTION_UP || actionMasked == MotionEvent.ACTION_CANCEL) {
                 this.t = max;
                 this.dragging = false;
-                if (motionEvent.getActionMasked() == 1) {
+                if (actionMasked == MotionEvent.ACTION_UP) {
                     performClick();
                 }
-                OnSlide onSlide = this.listener;
-                if (onSlide != null) {
-                    onSlide.changed(this.t, true);
+                if (this.listener != null) {
+                    this.listener.changed(this.t, true);
                 }
                 invalidate();
                 return true;
+            }
+            if (actionMasked == MotionEvent.ACTION_DOWN) {
+                getParent().requestDisallowInterceptTouchEvent(true);
+                this.dragging = true;
+                this.lastStep = this.steps > 1 ? step() : -1;
+            } else if (actionMasked != MotionEvent.ACTION_MOVE) {
+                return super.onTouchEvent(motionEvent);
             }
             this.t = max;
             if (this.steps > 1 && step() != this.lastStep) {
                 this.lastStep = step();
                 performHapticFeedback(4);
             }
-            OnSlide onSlide2 = this.listener;
-            if (onSlide2 != null) {
-                onSlide2.changed(this.t, false);
+            if (this.listener != null) {
+                this.listener.changed(this.t, false);
             }
             invalidate();
             return true;

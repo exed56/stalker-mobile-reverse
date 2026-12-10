@@ -216,5 +216,41 @@ n = len(re.findall(r"\b0x3ea3d70a\b", text))
 text = re.sub(r"\b0x3ea3d70a\b", "0x3ca3d70a", text)
 print("интервал подписи 0.32 -> 0.02, замен:", n)
 
+# ---------------------------------------------------------------- 4. новая раскладка, без соцсетей и сайта
+
+
+def must_sub(label, pattern, repl):
+    global text
+    text, n = re.subn(pattern, repl, text, flags=re.M)
+    if n != 1:
+        sys.exit("ОШИБКА: %s: ожидалась одна замена, получилось %d" % (label, n))
+    print(label, "- заменено")
+
+
+# экран строит HubScreen.java вместо старого buildContent()
+must_sub("новая раскладка",
+         r"invoke-direct \{p0\}, Lru/stalker/hub/HubActivity;->buildContent\(\)Landroid/view/View;",
+         "invoke-static {p0}, Lru/stalker/hub/HubScreen;->build(Lru/stalker/hub/HubActivity;)Landroid/view/View;")
+
+# кнопки Гугла на экране нет — не спрашиваем о ней сервер
+must_sub("запрос входа Гугл",
+         r"^[ \t]*invoke-direct \{p0\}, Lru/stalker/hub/HubActivity;->fetchGoogle\(\)V[ \t]*\n", "")
+
+# кнопка «Сайт» в окне обновления: убираем вызов, Builder передаём дальше как есть
+neutral = re.search(
+    r"invoke-virtual \{(\w+), \w+, \w+\}, Landroid/app/AlertDialog\$Builder;->setNeutralButton"
+    r"\([^\n]*\n(?:[ \t]*(?:\.line \d+)?\n)*[ \t]*move-result-object (\w+)\n", text)
+if not neutral:
+    sys.exit("ОШИБКА: кнопка «Сайт» не найдена")
+builder, result = neutral.group(1), neutral.group(2)
+keep = "" if builder == result else "move-object/from16 %s, %s\n" % (result, builder)
+text = text[:neutral.start()] + keep + text[neutral.end():]
+print("кнопка «Сайт» убрана")
+
+old_note = enc("Список изменений — на сайте.")
+if text.count(old_note) != 1:
+    sys.exit("ОШИБКА: строка про сайт не найдена")
+text = text.replace(old_note, enc("Список изменений пока не опубликован."))
+
 smali_path.write_text(text, encoding="utf-8")
 print("OK")
