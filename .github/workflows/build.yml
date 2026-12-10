@@ -1,7 +1,8 @@
 name: Build Anomaly UI
 
 # Единственная сборка. Все новые экраны берутся из корневых файлов репозитория:
-#   Theme.java, CsHome.java, SettingsPage.java, SettingsWidgets.java, HubTheme.java, HubViews.java, HubScreen.java
+#   Theme.java, CsHome.java, SettingsPage.java, SettingsWidgets.java, HubTheme.java, HubViews.java, HubScreen.java,
+#   ModArt.java, ModUi.java
 # Старые smali этих классов удаляются ДО сборки, поэтому старый дизайн не может перебить новый.
 
 on:
@@ -34,11 +35,13 @@ jobs:
           rm -f src/apk_full/smali*/ru/stalker/anomaly/CsHome*.smali
           rm -f src/apk_full/smali*/ru/stalker/anomaly/SettingsPage*.smali
           rm -f src/apk_full/smali*/ru/stalker/anomaly/SettingsWidgets*.smali
-          if find src/apk_full -type f \( -name 'CsHome*.smali' -o -name 'SettingsPage*.smali' -o -name 'SettingsWidgets*.smali' \) | grep -q .; then
+          rm -f src/apk_full/smali*/ru/stalker/anomaly/ModArt*.smali
+          if find src/apk_full -type f \( -name 'ModArt*.smali' -o -name 'CsHome*.smali' -o -name 'SettingsPage*.smali' -o -name 'SettingsWidgets*.smali' \) | grep -q .; then
             echo "ERROR: старый smali экранов не удалён"
             exit 1
           fi
           python3 patch_hub_smali.py src/apk_full
+          python3 patch_mods_smali.py src/apk_full
 
       - name: Собрать базовый APK (без старых экранов)
         run: |
@@ -64,10 +67,10 @@ jobs:
           javac --release 8 -encoding UTF-8 -nowarn -proc:none \
             -cp "$CP" -d newcls \
             Theme.java CsHome.java SettingsPage.java SettingsWidgets.java \
-            HubTheme.java HubViews.java HubScreen.java
+            HubTheme.java HubViews.java HubScreen.java ModArt.java ModUi.java
 
           echo "=== ПРОВЕРКА: новые классы скомпилированы ==="
-          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen; do
+          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen ru/stalker/anomaly/ModArt ru/stalker/anomaly/ModUi; do
             test -f "newcls/$c.class" || { echo "ERROR: нет $c.class"; exit 1; }
           done
           find newcls -name '*.class' | wc -l
