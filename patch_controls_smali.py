@@ -76,6 +76,9 @@ def patch(path, stats):
 
         # прежнюю подчёркивающую полосу убираем из списка вложенных классов
         if bare.rstrip(",") == UNDERLINE:
+            # последний элемент списка: у предыдущего надо убрать запятую, иначе smali не соберётся
+            if not bare.endswith(","):
+                out[-1] = out[-1].rstrip(",")
             continue
 
         string = STRING.match(line)
