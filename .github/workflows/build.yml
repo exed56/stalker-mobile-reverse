@@ -1,7 +1,7 @@
 name: Build Anomaly UI
 
 # Единственная сборка. Все новые экраны берутся из корневых файлов репозитория:
-#   Theme.java, CsHome.java, SettingsPage.java, SettingsWidgets.java, HubTheme.java, HubViews.java
+#   Theme.java, CsHome.java, SettingsPage.java, SettingsWidgets.java, HubTheme.java, HubViews.java, HubScreen.java
 # Старые smali этих классов удаляются ДО сборки, поэтому старый дизайн не может перебить новый.
 
 on:
@@ -64,10 +64,10 @@ jobs:
           javac --release 8 -encoding UTF-8 -nowarn -proc:none \
             -cp "$CP" -d newcls \
             Theme.java CsHome.java SettingsPage.java SettingsWidgets.java \
-            HubTheme.java HubViews.java
+            HubTheme.java HubViews.java HubScreen.java
 
           echo "=== ПРОВЕРКА: новые классы скомпилированы ==="
-          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme; do
+          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen; do
             test -f "newcls/$c.class" || { echo "ERROR: нет $c.class"; exit 1; }
           done
           find newcls -name '*.class' | wc -l
