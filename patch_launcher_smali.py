@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Версия 0.1 build, без облачных обновлений и пожертвований, новые фоны хаба.
+"""Версия 0.1 build, без обновлений, новостей и пожертвований, новые фоны, музыка и щелчки.
 
 Использование: python3 patch_launcher_smali.py src/apk_full  (после tools/prepare_build.sh)
-Картинки фонов hub_hero_*.webp лежат рядом с этим скриптом, в корне репозитория.
+Картинки hub_hero_*.webp и звуки menu_music.mp3, ui_click.wav лежат в корне репозитория.
 """
 import re
 import shutil
@@ -85,6 +85,38 @@ text = sub_once("затемнение фона",
                 r"\(ILandroid/graphics/PorterDuff\$Mode;\)V[ \t]*\n", "", text)
 path.write_text(text, encoding="utf-8")
 print("затемнение фона убрано")
+
+# ------------------------------------------------------------ новости, таблички и уведомления с сервера
+empty = ("    .locals 1\n\n    new-instance v0, Ljava/util/ArrayList;\n\n"
+         "    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V\n\n    return-object v0\n")
+news = [("hub/HubNews", "Landroid/content/Context;Ljava/util/List;")]
+news += [(g + "/Broadcasts", "Landroid/content/Context;") for g in GAMES]
+for name, args in news:
+    path = one("ru/stalker/%s.smali" % name)
+    text = path.read_text(encoding="utf-8")
+    for head, body in ((r"static fetch\(%s\)Ljava/util/List;" % re.escape(args), empty),
+                       (r"(?:public )?static notifyPending\(Landroid/content/Context;\)V",
+                        "    .locals 0\n\n    return-void\n")):
+        text = sub_once(name + " " + head, r"^(\.method %s\n).*?^(\.end method)$" % head,
+                        lambda m: m.group(1) + body + m.group(2), text, re.M | re.S)
+    path.write_text(text, encoding="utf-8")
+    print("новости отключены:", name)
+
+# ------------------------------------------------------------ музыка и щелчки (класс HubSound в HubScreen.java)
+path = one("ru/stalker/hub/App.smali")
+text = path.read_text(encoding="utf-8")
+text = sub_once("запуск звука",
+                r"^([ \t]*invoke-static \{p0\}, Lru/stalker/soc/HubLinks;->installCrashHandler[^\n]*\n)",
+                lambda m: m.group(1) + "\n    invoke-static {p0}, Lru/stalker/hub/HubSound;->install(Landroid/app/Application;)V\n",
+                text)
+path.write_text(text, encoding="utf-8")
+sounds = root / "assets" / "hubsound"
+sounds.mkdir(parents=True, exist_ok=True)
+for source, target in (("menu_music.mp3", "menu.mp3"), ("ui_click.wav", "click.wav")):
+    if not (here / source).is_file():
+        sys.exit("ОШИБКА: в корне репозитория нет файла " + source)
+    shutil.copyfile(here / source, sounds / target)
+print("музыка и звук нажатия подключены")
 
 # ------------------------------------------------------------ новые фоны
 for game in GAMES:

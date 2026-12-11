@@ -1,5 +1,35 @@
 package ru.stalker.hub;
 
+import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.SoundPool;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.inspector.WindowInspector;
+import android.widget.AdapterView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.WeakHashMap;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.View;
@@ -16,13 +46,13 @@ import java.lang.reflect.Method;
  *   ┌──────────┬──────────────────────────────────────────┐
  *   │ логотип  │                         онлайн     связь │
  *   │ игра 1   │                                          │
- *   │ игра 2   │ акция / новости                          │
+ *   │ игра 2   │                                          │
  *   │ …        │ название, описание                       │
  *   │ игра 6   │ [ Играть ]  статус · журнал              │
  *   │          │ [ сеть | магазин | моды | … настройки ]  │
  *   └──────────┴──────────────────────────────────────────┘
  *
- * Логика (выбор игры, онлайн, акции) осталась в HubActivity: она ждёт свои поля,
+ * Логика (выбор игры, онлайн) осталась в HubActivity: она ждёт свои поля,
  * поэтому здесь все они заполняются заново.
  */
 final class HubScreen {
@@ -171,11 +201,8 @@ final class HubScreen {
         stage.setPadding(u(4), 0, 0, u(10));
         stage.setClipChildren(false);
 
-        // строку акций строит сам HubActivity: он же обрабатывает нажатие на неё
-        View promo = (View) call("promoLineView", new Class<?>[0]);
-        LinearLayout.LayoutParams promoLp = new LinearLayout.LayoutParams(-2, u(28));
-        promoLp.bottomMargin = u(10);
-        stage.addView(promo, promoLp);
+        // панель новостей на экран не ставим; сам вид создаём, потому что HubActivity обновляет его поля
+        call("promoLineView", new Class<?>[0]);
 
         FrameLayout name = new FrameLayout(hub);
         ImageView art = new ImageView(hub);
@@ -357,6 +384,208 @@ final class HubScreen {
             return method.invoke(hub, args);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("HubActivity." + name, e);
+        }
+    }
+}
+
+/**
+ * Музыка и щелчки лаунчера. Подключается из App.onCreate() (см. patch_launcher_smali.py),
+ * только в процессе лаунчера: в самой игре ни музыки, ни щелчков нет.
+ */
+final class HubSound implements Application.ActivityLifecycleCallbacks {
+    private static final float MUSIC_VOLUME = 0.40f;
+    private static final float CLICK_VOLUME = 0.50f;
+    private static final String TAG = "HubSound";
+
+    private final Set<Activity> visible = new HashSet<>();
+    private final Set<View> activityRoots = Collections.newSetFromMap(new WeakHashMap<View, Boolean>());
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private MediaPlayer music;
+    private SoundPool pool;
+    private int click;
+    private long lastClick;
+
+    static void install(Application app) {
+        try {
+            HubSound sound = new HubSound();
+            sound.load(app);
+            app.registerActivityLifecycleCallbacks(sound);
+        } catch (Throwable e) {
+            Log.w(TAG, "звук не подключён", e);
+        }
+    }
+
+    private void load(Context context) throws Exception {
+        AudioAttributes effects = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        pool = new SoundPool.Builder().setMaxStreams(3).setAudioAttributes(effects).build();
+        click = pool.load(unpack(context, "click.wav").getPath(), 1);
+
+        music = new MediaPlayer();
+        music.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build());
+        music.setDataSource(unpack(context, "menu.mp3").getPath());
+        music.setLooping(true);
+        music.setVolume(MUSIC_VOLUME, MUSIC_VOLUME);
+        music.prepare();
+    }
+
+    private static File unpack(Context context, String name) throws Exception {
+        File file = new File(context.getCacheDir(), "hubsound_" + name);
+        try (InputStream in = context.getAssets().open("hubsound/" + name);
+             OutputStream out = new FileOutputStream(file)) {
+            byte[] buffer = new byte[16384];
+            for (int n = in.read(buffer); n > 0; n = in.read(buffer)) {
+                out.write(buffer, 0, n);
+            }
+        }
+        return file;
+    }
+
+    private void playClick() {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastClick > 60) {
+            lastClick = now;
+            pool.play(click, CLICK_VOLUME, CLICK_VOLUME, 1, 0, 1.0f);
+        }
+    }
+
+    // ------------------------------------------------------------ музыка: пока на экране лаунчер
+
+    @Override
+    public void onActivityStarted(Activity activity) {
+        if (activity.getClass().getName().endsWith("GameActivity")) {
+            return;
+        }
+        visible.add(activity);
+        if (!music.isPlaying()) {
+            music.start();
+        }
+    }
+
+    @Override
+    public void onActivityStopped(Activity activity) {
+        if (visible.remove(activity) && visible.isEmpty() && music.isPlaying()) {
+            music.pause();
+        }
+    }
+
+    @Override
+    public void onActivityResumed(Activity activity) {
+        activity.setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        listen(activity.getWindow());
+    }
+
+    @Override public void onActivityCreated(Activity activity, Bundle state) { }
+    @Override public void onActivityPaused(Activity activity) { }
+    @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
+    @Override public void onActivityDestroyed(Activity activity) { visible.remove(activity); }
+
+    // ------------------------------------------------------------ щелчки на экранах
+
+    private void listen(Window window) {
+        final View root = window.getDecorView();
+        if (!activityRoots.add(root)) {
+            return;
+        }
+        final Window.Callback original = window.getCallback();
+        final int slop = ViewConfiguration.get(root.getContext()).getScaledTouchSlop();
+        final float[] down = new float[2];
+        final boolean[] tap = new boolean[1];
+        window.setCallback((Window.Callback) Proxy.newProxyInstance(Window.Callback.class.getClassLoader(),
+                new Class<?>[]{Window.Callback.class}, (proxy, method, args) -> {
+                    if ("dispatchTouchEvent".equals(method.getName())) {
+                        MotionEvent event = (MotionEvent) args[0];
+                        int action = event.getActionMasked();
+                        if (action == MotionEvent.ACTION_DOWN) {
+                            down[0] = event.getRawX();
+                            down[1] = event.getRawY();
+                            tap[0] = true;
+                        } else if (Math.abs(event.getRawX() - down[0]) > slop
+                                || Math.abs(event.getRawY() - down[1]) > slop) {
+                            tap[0] = false;
+                        } else if (action == MotionEvent.ACTION_UP && tap[0]
+                                && pressable(root, (int) down[0], (int) down[1], root)) {
+                            playClick();
+                        }
+                    } else if ("onWindowFocusChanged".equals(method.getName()) && !(Boolean) args[0]) {
+                        scanDialogs();
+                    }
+                    try {
+                        return method.invoke(original, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                }));
+    }
+
+    /** Есть ли под пальцем кнопка. Пустой фон не щёлкает. */
+    private static boolean pressable(View view, int x, int y, View root) {
+        if (view.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        int[] at = new int[2];
+        view.getLocationOnScreen(at);
+        boolean inside = x >= at[0] && y >= at[1] && x < at[0] + view.getWidth() && y < at[1] + view.getHeight();
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                if (pressable(group.getChildAt(i), x, y, root)) {
+                    return true;
+                }
+            }
+        }
+        if (!inside || !view.isEnabled()) {
+            return false;
+        }
+        if (view.isClickable() || view.getParent() instanceof AdapterView) {
+            return true;
+        }
+        // свои нарисованные кнопки без признака «нажимаемая»; фоны на весь экран не считаются
+        return !(view instanceof ViewGroup) && !view.getClass().getName().startsWith("android.")
+                && (long) view.getWidth() * view.getHeight() * 8 < (long) root.getWidth() * root.getHeight();
+    }
+
+    // ------------------------------------------------------------ щелчки в окошках и выпадающих меню (Android 10+)
+
+    private void scanDialogs() {
+        if (Build.VERSION.SDK_INT < 29) {
+            return;
+        }
+        Runnable scan = () -> {
+            for (View root : WindowInspector.getGlobalWindowViews()) {
+                if (!activityRoots.contains(root)) {
+                    hook(root);
+                }
+            }
+        };
+        handler.postDelayed(scan, 100);
+        handler.postDelayed(scan, 500);
+    }
+
+    private void hook(View view) {
+        if (Build.VERSION.SDK_INT >= 29 && (view.isClickable() || view.getParent() instanceof AdapterView)
+                && view.getAccessibilityDelegate() == null) {
+            view.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void sendAccessibilityEvent(View host, int type) {
+                    if (type == AccessibilityEvent.TYPE_VIEW_CLICKED) {
+                        playClick();
+                        scanDialogs();
+                    }
+                    super.sendAccessibilityEvent(host, type);
+                }
+            });
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                hook(group.getChildAt(i));
+            }
         }
     }
 }
