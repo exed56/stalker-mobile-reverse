@@ -43,6 +43,7 @@ jobs:
           python3 patch_hub_smali.py src/apk_full
           python3 patch_mods_smali.py src/apk_full
           python3 patch_controls_smali.py src/apk_full
+          python3 patch_launcher_smali.py src/apk_full
 
       - name: Собрать базовый APK (без старых экранов)
         run: |
