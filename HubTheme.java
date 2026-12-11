@@ -21,13 +21,13 @@ final class HubTheme {
     static final int ONLINE           = 0xFF5ED08A;
 
     // Полупрозрачные поверхности поверх фона-сцены
-    static final int CARD = 0xE61C211F;
+    static final int CARD = 0xCC1C211F;
     static final int CHIP = 0xCC1C211F;
     static final int TILE_DIM = 0x660C0E0D;
 
-    // Затемнение сцены
-    static final int SCRIM_STRONG = 0xF00C0E0D;
-    static final int SCRIM_MID    = 0x990C0E0D;
+    // Лёгкая тень под текстом: фотография видна целиком, без чёрной закраски
+    static final int SCRIM_STRONG = 0x730C0E0D;
+    static final int SCRIM_MID    = 0x400C0E0D;
     static final int SCRIM_SOFT   = 0x330C0E0D;
 
     // Шрифты

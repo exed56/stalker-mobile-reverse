@@ -1713,11 +1713,12 @@ final class CsHome {
 
         GlowButton shop = button(context, "Магазин", 1, 14.0f, actions::shop);
         hud.shop = shop;
-        put(stage, shop, 348.0f, 258.0f, 200.0f, 40.0f);
+        put(stage, shop, 348.0f, 258.0f, 424.0f, 40.0f);
 
         GlowButton give = button(context, "Пожертвовать", 1, 14.0f, actions::donate);
         hud.give = give;
         hud.donate = give;
+        give.setVisibility(View.GONE);
         put(stage, give, 556.0f, 258.0f, 216.0f, 40.0f);
 
         String[] names = {"Настройки", "Моды"};

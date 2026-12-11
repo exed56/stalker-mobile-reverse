@@ -14,7 +14,7 @@ import java.lang.reflect.Method;
  * Новая раскладка главного хаба. Заменяет HubActivity.buildContent() (см. patch_hub_smali.py).
  *
  *   ┌──────────┬──────────────────────────────────────────┐
- *   │ логотип  │ обновление              онлайн     связь │
+ *   │ логотип  │                         онлайн     связь │
  *   │ игра 1   │                                          │
  *   │ игра 2   │ акция / новости                          │
  *   │ …        │ название, описание                       │
@@ -22,7 +22,7 @@ import java.lang.reflect.Method;
  *   │          │ [ сеть | магазин | моды | … настройки ]  │
  *   └──────────┴──────────────────────────────────────────┘
  *
- * Логика (выбор игры, онлайн, акции, обновления) осталась в HubActivity: она ждёт свои поля,
+ * Логика (выбор игры, онлайн, акции) осталась в HubActivity: она ждёт свои поля,
  * поэтому здесь все они заполняются заново.
  */
 final class HubScreen {
@@ -97,14 +97,6 @@ final class HubScreen {
     private View topBar() {
         LinearLayout bar = row();
         bar.setClipChildren(false);
-
-        TextView update = text(12.0f, HubTheme.ON_PRIMARY, true);
-        update.setPadding(u(14), u(9), u(14), u(9));
-        update.setBackground(panel(HubTheme.PRIMARY, 18));
-        update.setVisibility(View.GONE);
-        update.setOnClickListener(v -> call("showUpdateDialog", new Class<?>[0]));
-        set("updatePill", update);
-        bar.addView(update, new LinearLayout.LayoutParams(-2, -2));
 
         bar.addView(new View(hub), new LinearLayout.LayoutParams(0, 1, 1.0f));
 
@@ -193,16 +185,19 @@ final class HubScreen {
         TextView plain = text(44.0f, HubTheme.ON_SURFACE, true);
         plain.setGravity(16);
         set("textTitle", plain);
+        shadow(plain);
         name.addView(plain, HubBridge.match());
         stage.addView(name, new LinearLayout.LayoutParams(u(340), u(58)));
 
         TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
         set("tagline", tagline);
+        shadow(tagline);
         stage.addView(tagline, below(8));
 
         TextView desc = text(14.0f, HubTheme.ON_SURFACE, false);
         desc.setLineSpacing(0.0f, 1.15f);
         set("desc", desc);
+        shadow(desc);
         stage.addView(desc, below(7));
 
         LinearLayout actions = row();
@@ -216,12 +211,14 @@ final class HubScreen {
         status.setMaxLines(3);
         status.setEllipsize(TextUtils.TruncateAt.END);
         set("status", status);
+        shadow(status);
         info.addView(status);
         TextView log = text(11.5f, HubTheme.ON_SURFACE, true);
         log.setText("Журнал  ›");
         log.setPadding(0, u(5), u(12), u(3));
         log.setOnClickListener(v -> open("log"));
         set("logLink", log);
+        shadow(log);
         info.addView(log, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
         infoLp.leftMargin = u(16);
@@ -266,7 +263,10 @@ final class HubScreen {
             });
             slots[i] = slot;
             menu[i] = slot;
-            dock.addView(slot, new LinearLayout.LayoutParams(0, -1, 1.0f));
+            // «Пожертвовать» в панель не ставим; сама ячейка нужна HubActivity, он меняет её видимость
+            if (!"donate".equals(place)) {
+                dock.addView(slot, new LinearLayout.LayoutParams(0, -1, 1.0f));
+            }
         }
         return dock;
     }
@@ -275,6 +275,11 @@ final class HubScreen {
 
     private int u(float value) {
         return HubBridge.u(hub, value);
+    }
+
+    /** Тень вместо затемнения фона: на светлом небе текст остаётся читаемым. */
+    private void shadow(TextView view) {
+        view.setShadowLayer(u(5), 0.0f, u(1), 0xE6000000);
     }
 
     private TextView text(float size, int color, boolean medium) {

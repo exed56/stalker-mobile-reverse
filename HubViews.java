@@ -159,26 +159,16 @@ final class HubShade extends View {
 
         @Override // android.view.View
         protected void onDraw(Canvas canvas) {
-            int width = getWidth();
-            int height = getHeight();
-            float f = width;
-            float f2 = f * 0.55f;
-            this.p.setShader(new LinearGradient(0.0f, 0.0f, f2, 0.0f, HubTheme.SCRIM_STRONG, 0, Shader.TileMode.CLAMP));
-            float f3 = height;
-            canvas.drawRect(0.0f, 0.0f, f2, f3, this.p);
-            if (this.strong) {
-                float f4 = f * 0.68f;
-                this.p.setShader(new LinearGradient(0.0f, 0.0f, f4, 0.0f, HubTheme.SCRIM_STRONG, 0, Shader.TileMode.CLAMP));
-                canvas.drawRect(0.0f, 0.0f, f4, f3, this.p);
-                f3 = f3;
-            }
-            float f5 = f3 * 0.62f;
-            this.p.setShader(new LinearGradient(0.0f, f3, 0.0f, f5, HubTheme.SCRIM_MID, 0, Shader.TileMode.CLAMP));
-            float f6 = f3;
-            canvas.drawRect(0.0f, f5, f, f6, this.p);
-            float f7 = f6 * 0.2f;
-            this.p.setShader(new LinearGradient(0.0f, 0.0f, 0.0f, f7, HubTheme.SCRIM_MID, 0, Shader.TileMode.CLAMP));
-            canvas.drawRect(0.0f, 0.0f, f, f7, this.p);
+            float width = getWidth();
+            float height = getHeight();
+            // слева, под названием и описанием
+            float side = width * 0.5f;
+            this.p.setShader(new LinearGradient(0.0f, 0.0f, side, 0.0f, HubTheme.SCRIM_STRONG, 0, Shader.TileMode.CLAMP));
+            canvas.drawRect(0.0f, 0.0f, side, height, this.p);
+            // снизу, под панелью меню
+            float low = height * 0.68f;
+            this.p.setShader(new LinearGradient(0.0f, height, 0.0f, low, HubTheme.SCRIM_MID, 0, Shader.TileMode.CLAMP));
+            canvas.drawRect(0.0f, low, width, height, this.p);
         }
     }
 
