@@ -1,5 +1,17 @@
 package ru.stalker.hub;
 
+import android.animation.LayoutTransition;
+import android.graphics.drawable.Drawable;
+import android.view.SurfaceView;
+import android.view.ViewTreeObserver;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
+import android.widget.EditText;
+import android.widget.SeekBar;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -57,6 +69,8 @@ import java.lang.reflect.Method;
  */
 final class HubScreen {
     private final HubActivity hub;
+    /** Что въезжает при смене игры, сверху вниз. */
+    private final List<View> story = new ArrayList<>();
 
     private HubScreen(HubActivity hub) {
         this.hub = hub;
@@ -87,6 +101,7 @@ final class HubScreen {
         set("links", new View(hub));
         set("google", null);
         call("applyReserve", new Class<?>[0]);
+        HubAnim.entrance(hub, root.getChildAt(0), main.getChildAt(0), story, main.getChildAt(2));
         return root;
     }
 
@@ -110,8 +125,12 @@ final class HubScreen {
             final int index = i;
             HubTile tile = new HubTile(hub, hub, HubActivity.GAMES[i]);
             tile.setOnClickListener(v -> {
-                if (index != num("sel")) {
+                int previous = num("sel");
+                if (index != previous) {
+                    ImageView hero = (ImageView) get("hero");
+                    Drawable old = hero.getDrawable();
                     call("select", new Class<?>[]{int.class, boolean.class}, index, true);
+                    HubAnim.gameChanged(hero, old, story, tiles[index], index > previous);
                 }
             });
             tiles[i] = tile;
@@ -215,17 +234,20 @@ final class HubScreen {
         shadow(plain);
         name.addView(plain, HubBridge.match());
         stage.addView(name, new LinearLayout.LayoutParams(u(340), u(58)));
+        story.add(name);
 
         TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
         set("tagline", tagline);
         shadow(tagline);
         stage.addView(tagline, below(8));
+        story.add(tagline);
 
         TextView desc = text(14.0f, HubTheme.ON_SURFACE, false);
         desc.setLineSpacing(0.0f, 1.15f);
         set("desc", desc);
         shadow(desc);
         stage.addView(desc, below(7));
+        story.add(desc);
 
         LinearLayout actions = row();
         HubPlayButton play = new HubPlayButton(hub, hub);
@@ -253,6 +275,7 @@ final class HubScreen {
         LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(-1, -2);
         actionsLp.topMargin = u(14);
         stage.addView(actions, actionsLp);
+        story.add(actions);
         return stage;
     }
 
@@ -262,6 +285,10 @@ final class HubScreen {
         LinearLayout dock = row();
         dock.setPadding(u(4), u(3), u(4), u(3));
         dock.setBackground(panel(HubTheme.CARD, 20));
+        // пункты меню разных игр отличаются: остальные плавно раздвигаются
+        LayoutTransition transition = new LayoutTransition();
+        transition.enableTransitionType(LayoutTransition.CHANGING);
+        dock.setLayoutTransition(transition);
 
         String[] names = {"Сетевая игра", "Магазин", "Моды", "Сохранения", "Управление", "Настройки", "Пожертвовать"};
         final String[] places = {"mp", "shop", "mods", "saves", null, "settings", "donate"};
@@ -410,6 +437,7 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
             HubSound sound = new HubSound();
             sound.load(app);
             app.registerActivityLifecycleCallbacks(sound);
+            app.registerActivityLifecycleCallbacks(new HubAnim());
         } catch (Throwable e) {
             Log.w(TAG, "звук не подключён", e);
         }
@@ -477,7 +505,7 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
     @Override
     public void onActivityResumed(Activity activity) {
         activity.setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        listen(activity.getWindow());
+        listen(activity);
     }
 
     @Override public void onActivityCreated(Activity activity, Bundle state) { }
@@ -487,7 +515,8 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
 
     // ------------------------------------------------------------ щелчки на экранах
 
-    private void listen(Window window) {
+    private void listen(final Activity activity) {
+        Window window = activity.getWindow();
         final View root = window.getDecorView();
         if (!activityRoots.add(root)) {
             return;
@@ -500,6 +529,7 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
                 new Class<?>[]{Window.Callback.class}, (proxy, method, args) -> {
                     if ("dispatchTouchEvent".equals(method.getName())) {
                         MotionEvent event = (MotionEvent) args[0];
+                        HubAnim.touch(activity, root, event);
                         int action = event.getActionMasked();
                         if (action == MotionEvent.ACTION_DOWN) {
                             down[0] = event.getRawX();
@@ -585,6 +615,253 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
                 hook(group.getChildAt(i));
+            }
+        }
+    }
+}
+
+/**
+ * Все анимации лаунчера. Длительности короткие; если в настройках Android анимации выключены,
+ * система сама делает их мгновенными.
+ */
+final class HubAnim implements Application.ActivityLifecycleCallbacks {
+    private static final String OVERLAY = "hub-anim-overlay";
+    private static final DecelerateInterpolator EASE = new DecelerateInterpolator(2.2f);
+
+    private static WeakReference<Activity> entered = new WeakReference<>(null);
+    private static long enteredAt;
+
+    private static View pressed;
+    private static float pressedScaleX;
+    private static float pressedScaleY;
+    private static float downX;
+    private static float downY;
+
+    private final Set<Activity> fresh = Collections.newSetFromMap(new WeakHashMap<Activity, Boolean>());
+
+    private static float dp(View view, float value) {
+        return value * view.getResources().getDisplayMetrics().density;
+    }
+
+    /** Выезд из смещения на своё место с проявлением. */
+    private static void slideIn(View view, float dx, float dy, long delay, long duration) {
+        view.animate().cancel();
+        view.setAlpha(0.0f);
+        view.setTranslationX(dp(view, dx));
+        view.setTranslationY(dp(view, dy));
+        view.animate().alpha(1.0f).translationX(0.0f).translationY(0.0f)
+                .setStartDelay(delay).setDuration(duration).setInterpolator(EASE).start();
+    }
+
+    // ------------------------------------------------------------ главный экран
+
+    /** Первое появление хаба: список игр слева, строка сверху, меню снизу, текст по очереди. */
+    static void entrance(Activity hub, View rail, View top, List<View> story, View dock) {
+        long now = SystemClock.uptimeMillis();
+        // хаб перестраивает разметку сразу после запуска — тогда анимация должна начаться заново
+        if (entered.get() == hub && now - enteredAt > 700) {
+            return;
+        }
+        if (entered.get() != hub) {
+            entered = new WeakReference<>(hub);
+            enteredAt = now;
+        }
+        slideIn(rail, -60, 0, 0, 520);
+        slideIn(top, 0, -30, 100, 460);
+        slideIn(dock, 0, 50, 160, 520);
+        for (int i = 0; i < story.size(); i++) {
+            slideIn(story.get(i), -28, 0, 220 + i * 70L, 440);
+        }
+        if (rail instanceof ViewGroup) {
+            ViewGroup list = (ViewGroup) rail;
+            for (int i = 0; i < list.getChildCount(); i++) {
+                slideIn(list.getChildAt(i), -24, 0, 120 + i * 45L, 380);
+            }
+        }
+    }
+
+    /** Смена игры: старый фон растворяется, новый мягко «отъезжает», текст въезжает по очереди. */
+    static void gameChanged(ImageView hero, Drawable old, List<View> story, View tile, boolean down) {
+        ViewGroup parent = (ViewGroup) hero.getParent();
+        View stale = parent.findViewWithTag(OVERLAY);
+        if (stale != null) {
+            stale.animate().cancel();
+            parent.removeView(stale);
+        }
+        hero.animate().cancel();
+        hero.setAlpha(1.0f);
+        if (old != null) {
+            final ImageView fade = new ImageView(hero.getContext());
+            fade.setTag(OVERLAY);
+            fade.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            fade.setImageDrawable(old);
+            parent.addView(fade, parent.indexOfChild(hero) + 1, HubBridge.match());
+            fade.animate().alpha(0.0f).scaleX(1.04f).scaleY(1.04f).setDuration(480)
+                    .withEndAction(() -> parent.removeView(fade)).start();
+        }
+        hero.setScaleX(1.10f);
+        hero.setScaleY(1.10f);
+        hero.animate().scaleX(1.0f).scaleY(1.0f).setStartDelay(0).setDuration(900).setInterpolator(EASE).start();
+        for (int i = 0; i < story.size(); i++) {
+            slideIn(story.get(i), 0, down ? 22 : -22, 60 + i * 55L, 380);
+        }
+        slideIn(tile, -14, 0, 0, 320);
+    }
+
+    // ------------------------------------------------------------ переходы между экранами
+
+    @Override
+    public void onActivityCreated(Activity activity, Bundle state) {
+        fresh.add(activity);
+        activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+    }
+
+    @Override
+    public void onActivityResumed(Activity activity) {
+        boolean first = fresh.remove(activity);
+        String name = activity.getClass().getName();
+        // у хаба своё появление; игру не трогаем
+        if (name.endsWith("GameActivity") || (first && name.endsWith("HubActivity"))) {
+            return;
+        }
+        View content = activity.findViewById(android.R.id.content);
+        if (content != null) {
+            content.setScaleX(0.97f);
+            content.setScaleY(0.97f);
+            content.setAlpha(0.0f);
+            content.animate().alpha(1.0f).scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(EASE).start();
+        }
+    }
+
+    @Override
+    public void onActivityPaused(Activity activity) {
+        if (activity.isFinishing()) {
+            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        }
+    }
+
+    @Override public void onActivityStarted(Activity activity) { }
+    @Override public void onActivityStopped(Activity activity) { }
+    @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
+    @Override public void onActivityDestroyed(Activity activity) { fresh.remove(activity); }
+
+    // ------------------------------------------------------------ нажатия и новые разделы
+
+    static void touch(Activity activity, View root, MotionEvent event) {
+        String name = activity.getClass().getName();
+        // в редакторе кнопок и настройке геймпада ничего не должно двигаться под пальцем
+        if (name.endsWith("ControlsActivity") || name.endsWith("GamepadActivity")) {
+            return;
+        }
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            release();
+            downX = event.getRawX();
+            downY = event.getRawY();
+            press(target(root, (int) downX, (int) downY, root));
+        } else if (action == MotionEvent.ACTION_UP) {
+            float slop = ViewConfiguration.get(root.getContext()).getScaledTouchSlop();
+            release();
+            if (Math.abs(event.getRawX() - downX) <= slop && Math.abs(event.getRawY() - downY) <= slop) {
+                watchSections(root);
+            }
+        } else if (action == MotionEvent.ACTION_CANCEL || (action == MotionEvent.ACTION_MOVE && pressed != null
+                && Math.hypot(event.getRawX() - downX, event.getRawY() - downY) > dp(root, 12))) {
+            release();
+        }
+    }
+
+    /** Кнопка под пальцем. Большие панели и поля ввода не сжимаются. */
+    private static View target(View view, int x, int y, View root) {
+        if (view.getVisibility() != View.VISIBLE) {
+            return null;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                View found = target(group.getChildAt(i), x, y, root);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        int[] at = new int[2];
+        view.getLocationOnScreen(at);
+        boolean inside = x >= at[0] && y >= at[1] && x < at[0] + view.getWidth() && y < at[1] + view.getHeight();
+        boolean small = (long) view.getWidth() * view.getHeight() * 5 < (long) root.getWidth() * root.getHeight();
+        return inside && small && view.isClickable() && view.isEnabled()
+                && !(view instanceof EditText) && !(view instanceof SeekBar) ? view : null;
+    }
+
+    private static void press(View view) {
+        if (view == null) {
+            return;
+        }
+        // меняется только масштаб: идущее проявление того же вида не прерывается
+        pressed = view;
+        pressedScaleX = Math.abs(view.getScaleX() - 1.0f) < 0.08f ? 1.0f : view.getScaleX();
+        pressedScaleY = Math.abs(view.getScaleY() - 1.0f) < 0.08f ? 1.0f : view.getScaleY();
+        view.animate().scaleX(pressedScaleX * 0.94f).scaleY(pressedScaleY * 0.94f).setStartDelay(0).setDuration(90).setInterpolator(EASE).start();
+    }
+
+    private static void release() {
+        if (pressed != null) {
+            pressed.animate().scaleX(pressedScaleX).scaleY(pressedScaleY).setStartDelay(0).setDuration(260)
+                    .setInterpolator(new OvershootInterpolator(2.5f)).start();
+            pressed = null;
+        }
+    }
+
+    /**
+     * Нажатие может открыть раздел, вкладку или панель внутри того же экрана. Запоминаем крупные блоки,
+     * видимые сейчас, и всё новое, что появится в ближайшие 0,7 с, плавно проявляем ещё до первого кадра.
+     */
+    private static void watchSections(final View root) {
+        final IdentityHashMap<View, Boolean> existed = new IdentityHashMap<>();
+        final IdentityHashMap<View, Boolean> shown = new IdentityHashMap<>();
+        final Set<String> shapes = new HashSet<>();
+        remember(root, existed);
+        sections(root, root, shown, shapes, null, 0);
+        final ViewTreeObserver.OnPreDrawListener listener = () -> {
+            sections(root, root, shown, shapes, existed, 0);
+            return true;
+        };
+        root.getViewTreeObserver().addOnPreDrawListener(listener);
+        root.postDelayed(() -> root.getViewTreeObserver().removeOnPreDrawListener(listener), 700);
+    }
+
+    private static void remember(View view, IdentityHashMap<View, Boolean> existed) {
+        existed.put(view, true);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                remember(group.getChildAt(i), existed);
+            }
+        }
+    }
+
+    /** existed == null — только запоминаем то, что видно до нажатия. */
+    private static void sections(View view, View root, IdentityHashMap<View, Boolean> shown, Set<String> shapes,
+                                 IdentityHashMap<View, Boolean> existed, int depth) {
+        if (view.getVisibility() != View.VISIBLE || view instanceof SurfaceView || OVERLAY.equals(view.getTag())
+                || (long) view.getWidth() * view.getHeight() * 6 < (long) root.getWidth() * root.getHeight()) {
+            return;
+        }
+        boolean added = shown.put(view, true) == null;
+        String shape = view.getClass().getName() + view.getWidth() + "x" + view.getHeight();
+        boolean animated = false;
+        if (existed == null) {
+            shapes.add(shape);
+        } else if (added && (existed.containsKey(view) || !shapes.contains(shape))
+                && view.getAlpha() == 1.0f && view.getTranslationY() == 0.0f) {
+            // заново нарисованный на том же месте блок (например, список после переключателя) не мигает
+            slideIn(view, 0, 18, 0, 300);
+            animated = true;
+        }
+        if (view instanceof ViewGroup && depth < 12 && !animated) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                sections(group.getChildAt(i), root, shown, shapes, existed, depth + 1);
             }
         }
     }
