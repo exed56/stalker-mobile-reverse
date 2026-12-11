@@ -44,6 +44,7 @@ jobs:
           python3 patch_mods_smali.py src/apk_full
           python3 patch_controls_smali.py src/apk_full
           python3 patch_launcher_smali.py src/apk_full
+          python3 patch_shop_smali.py src/apk_full
 
       - name: Собрать базовый APK (без старых экранов)
         run: |
@@ -69,10 +70,10 @@ jobs:
           javac --release 8 -encoding UTF-8 -nowarn -proc:none \
             -cp "$CP" -d newcls \
             Theme.java CsHome.java SettingsPage.java SettingsWidgets.java \
-            HubTheme.java HubViews.java HubScreen.java ModArt.java ModUi.java CtlPill.java
+            HubTheme.java HubViews.java HubScreen.java ModArt.java ModUi.java CtlPill.java ModShop.java
 
           echo "=== ПРОВЕРКА: новые классы скомпилированы ==="
-          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen ru/stalker/anomaly/ModArt ru/stalker/anomaly/ModUi ru/stalker/anomaly/CtlPill; do
+          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen ru/stalker/anomaly/ModArt ru/stalker/anomaly/ModUi ru/stalker/anomaly/CtlPill ru/stalker/anomaly/ModShop; do
             test -f "newcls/$c.class" || { echo "ERROR: нет $c.class"; exit 1; }
           done
           find newcls -name '*.class' | wc -l
