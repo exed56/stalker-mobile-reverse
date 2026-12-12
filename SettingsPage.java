@@ -166,6 +166,12 @@ final class SettingsPage {
         linearLayout.setBackgroundColor(0xF00C0E0D);
         linearLayout.setPadding(px(30.0f), 0, 0, 0);
 
+        // тонкая акцентная полоса сверху с затуханием к правому краю
+        View accentLine = new View(context);
+        accentLine.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Theme.PRIMARY, 0x66AFCB86, 0x00AFCB86}));
+        linearLayout.addView(accentLine, new LinearLayout.LayoutParams(-1, px(2.0f)));
+
         // ---- верхняя панель: назад, название вкладки, нагрузка ----
         LinearLayout topBar = new LinearLayout(context);
         topBar.setOrientation(0);

@@ -593,3 +593,102 @@ final class HubIcon extends View {
             canvas.drawPath(path, this.p);
         }
     }
+
+/** Угловые скобки в стиле прицела/КПК по краям сцены. Мягко «дышат», на касания не реагируют. */
+final class HubCorners extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float stroke;
+    private final float len;
+    private final float inset;
+    private android.animation.ValueAnimator pulse;
+    private float level = 0.6f;
+
+    HubCorners(Context context) {
+        super(context);
+        float d = context.getResources().getDisplayMetrics().density;
+        this.stroke = 1.6f * d;
+        this.len = 26.0f * d;
+        this.inset = 4.0f * d;
+        this.p.setStyle(Paint.Style.STROKE);
+        this.p.setStrokeWidth(this.stroke);
+        this.p.setStrokeCap(Paint.Cap.SQUARE);
+        setClickable(false);
+        setFocusable(false);
+    }
+
+    @Override // android.view.View
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        this.pulse = android.animation.ValueAnimator.ofFloat(0.35f, 0.85f);
+        this.pulse.setDuration(2800L);
+        this.pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        this.pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        this.pulse.addUpdateListener(a -> {
+            this.level = ((Float) a.getAnimatedValue()).floatValue();
+            invalidate();
+        });
+        this.pulse.start();
+    }
+
+    @Override // android.view.View
+    protected void onDetachedFromWindow() {
+        if (this.pulse != null) {
+            this.pulse.cancel();
+            this.pulse = null;
+        }
+        super.onDetachedFromWindow();
+    }
+
+    @Override // android.view.View
+    protected void onDraw(Canvas canvas) {
+        float w = getWidth();
+        float h = getHeight();
+        int c = HubTheme.PRIMARY;
+        this.p.setColor(Color.argb((int) (255.0f * this.level), Color.red(c), Color.green(c), Color.blue(c)));
+        float l = this.inset;
+        float t = this.inset;
+        float r = w - this.inset;
+        float b = h - this.inset;
+        Path path = new Path();
+        path.moveTo(l, t + this.len); path.lineTo(l, t); path.lineTo(l + this.len, t);
+        path.moveTo(r - this.len, t); path.lineTo(r, t); path.lineTo(r, t + this.len);
+        path.moveTo(l, b - this.len); path.lineTo(l, b); path.lineTo(l + this.len, b);
+        path.moveTo(r - this.len, b); path.lineTo(r, b); path.lineTo(r, b - this.len);
+        canvas.drawPath(path, this.p);
+    }
+}
+
+/** Тонкая линия-разделитель с затуханием к краям и ромбом посередине. */
+final class HubHairline extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    HubHairline(Context context) {
+        super(context);
+        setClickable(false);
+    }
+
+    @Override // android.view.View
+    protected void onDraw(Canvas canvas) {
+        float w = getWidth();
+        float h = getHeight();
+        float d = getResources().getDisplayMetrics().density;
+        float y = h / 2.0f;
+        int c = HubTheme.PRIMARY;
+        int solid = Color.argb(200, Color.red(c), Color.green(c), Color.blue(c));
+        int clear = Color.argb(0, Color.red(c), Color.green(c), Color.blue(c));
+        this.p.setStrokeWidth(Math.max(1.0f, d));
+        this.p.setShader(new LinearGradient(0.0f, 0.0f, w / 2.0f - 8.0f * d, 0.0f, clear, solid, Shader.TileMode.CLAMP));
+        canvas.drawLine(0.0f, y, w / 2.0f - 8.0f * d, y, this.p);
+        this.p.setShader(new LinearGradient(w / 2.0f + 8.0f * d, 0.0f, w, 0.0f, solid, clear, Shader.TileMode.CLAMP));
+        canvas.drawLine(w / 2.0f + 8.0f * d, y, w, y, this.p);
+        this.p.setShader(null);
+        this.p.setColor(solid);
+        this.p.setStyle(Paint.Style.FILL);
+        Path diamond = new Path();
+        float s = 3.5f * d;
+        diamond.moveTo(w / 2.0f, y - s); diamond.lineTo(w / 2.0f + s, y);
+        diamond.lineTo(w / 2.0f, y + s); diamond.lineTo(w / 2.0f - s, y);
+        diamond.close();
+        canvas.drawPath(diamond, this.p);
+    }
+}

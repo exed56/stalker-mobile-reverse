@@ -126,6 +126,20 @@ text = sub_once("fetchOnline", r"^(\.method private fetchOnline\(\)V\n).*?^(\.en
 path.write_text(text, encoding="utf-8")
 print("онлайн отключён")
 
+# ------------------------------------------------------------ экран «БЕТА-ТЕСТ» при запуске игры: сразу скрываем
+for game in GAMES:
+    path = one("ru/stalker/%s/BetaCredits.smali" % game)
+    text = path.read_text(encoding="utf-8")
+    cls = "Lru/stalker/%s/BetaCredits;" % game
+    # после вызова super в конструкторе: setVisibility(GONE); регистр v2 дальше сразу перезаписывается
+    pattern = (r"^(\.method constructor <init>\(Landroid/content/Context;Ljava/lang/String;Z\)V\n"
+               r"    \.locals 32\n.*?"
+               r"    invoke-direct/range \{p0 \.\. p1\}, Landroid/widget/FrameLayout;-><init>\(Landroid/content/Context;\)V\n)")
+    repl = (r"\g<1>\n    const/16 v2, 0x8\n\n    invoke-virtual {p0, v2}, %s->setVisibility(I)V\n" % cls)
+    text = sub_once(game + " BetaCredits", pattern, repl, text, re.M | re.S)
+    path.write_text(text, encoding="utf-8")
+print("экран БЕТА-ТЕСТ скрыт")
+
 # ------------------------------------------------------------ имя приложения и значок (адаптивный: фон + картинка)
 strings = root / "res" / "values" / "strings.xml"
 strings.write_text(sub_once("имя приложения", r'(<string name="app_name">)[^<]*(</string>)', r"\g<1>STALKER Mobile\g<2>",

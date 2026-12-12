@@ -238,6 +238,13 @@ final class HubScreen {
         nameLp.topMargin = u(28);
         host.addView(name, nameLp);
         story.add(name);
+        // тонкая линия с ромбом под названием и угловые скобки по краям сцены
+        FrameLayout.LayoutParams lineLp = new FrameLayout.LayoutParams(u(240), u(10), 49);
+        lineLp.topMargin = u(28 + 62);
+        HubHairline line = new HubHairline(hub);
+        host.addView(line, lineLp);
+        story.add(line);
+        host.addView(new HubCorners(hub), new FrameLayout.LayoutParams(-1, -1));
 
         TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
         set("tagline", tagline);
