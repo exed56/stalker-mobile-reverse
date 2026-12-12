@@ -126,6 +126,16 @@ text = sub_once("fetchOnline", r"^(\.method private fetchOnline\(\)V\n).*?^(\.en
 path.write_text(text, encoding="utf-8")
 print("онлайн отключён")
 
+# ------------------------------------------------------------ имя приложения и значок (адаптивный: фон + картинка)
+strings = root / "res" / "values" / "strings.xml"
+strings.write_text(sub_once("имя приложения", r'(<string name="app_name">)[^<]*(</string>)', r"\g<1>STALKER Mobile\g<2>",
+                            strings.read_text(encoding="utf-8")), encoding="utf-8")
+for icon in ("ns__ic_launcher_bg.webp", "ns__ic_launcher_fg.webp"):
+    if not (here / icon).is_file():
+        sys.exit("ОШИБКА: в корне репозитория нет файла " + icon)
+    shutil.copyfile(here / icon, root / "res" / "drawable-nodpi" / icon)
+print("имя: STALKER Mobile, значок заменён")
+
 # ------------------------------------------------------------ новые фоны
 for game in GAMES:
     name = "hub_hero_%s.webp" % game

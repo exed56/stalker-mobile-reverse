@@ -222,15 +222,21 @@ final class HubScreen {
 
         FrameLayout name = new FrameLayout(hub);
         ImageView art = new ImageView(hub);
-        art.setScaleType(ImageView.ScaleType.FIT_START);
+        art.setScaleType(ImageView.ScaleType.FIT_CENTER);
         set("title", art);
         name.addView(art, HubBridge.match());
         TextView plain = text(44.0f, HubTheme.ON_SURFACE, true);
-        plain.setGravity(16);
+        plain.setGravity(17);
         set("textTitle", plain);
         shadow(plain);
         name.addView(plain, HubBridge.match());
-        stage.addView(name, new LinearLayout.LayoutParams(u(340), u(58)));
+        // название игры по центру сверху, на уровне бывшей верхней строки
+        FrameLayout host = new FrameLayout(hub);
+        host.setClipChildren(false);
+        host.addView(stage, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(u(380), u(64), 49);
+        nameLp.topMargin = -u(55);
+        host.addView(name, nameLp);
         story.add(name);
 
         TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
@@ -273,7 +279,7 @@ final class HubScreen {
         actionsLp.topMargin = u(14);
         stage.addView(actions, actionsLp);
         story.add(actions);
-        return stage;
+        return host;
     }
 
     // ------------------------------------------------------------ нижняя панель
