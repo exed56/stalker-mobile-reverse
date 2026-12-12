@@ -594,70 +594,6 @@ final class HubIcon extends View {
         }
     }
 
-/** Угловые скобки в стиле прицела/КПК по краям сцены. Мягко «дышат», на касания не реагируют. */
-final class HubCorners extends View {
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final float stroke;
-    private final float len;
-    private final float inset;
-    private android.animation.ValueAnimator pulse;
-    private float level = 0.6f;
-
-    HubCorners(Context context) {
-        super(context);
-        float d = context.getResources().getDisplayMetrics().density;
-        this.stroke = 1.6f * d;
-        this.len = 26.0f * d;
-        this.inset = 4.0f * d;
-        this.p.setStyle(Paint.Style.STROKE);
-        this.p.setStrokeWidth(this.stroke);
-        this.p.setStrokeCap(Paint.Cap.SQUARE);
-        setClickable(false);
-        setFocusable(false);
-    }
-
-    @Override // android.view.View
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        this.pulse = android.animation.ValueAnimator.ofFloat(0.35f, 0.85f);
-        this.pulse.setDuration(2800L);
-        this.pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        this.pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        this.pulse.addUpdateListener(a -> {
-            this.level = ((Float) a.getAnimatedValue()).floatValue();
-            invalidate();
-        });
-        this.pulse.start();
-    }
-
-    @Override // android.view.View
-    protected void onDetachedFromWindow() {
-        if (this.pulse != null) {
-            this.pulse.cancel();
-            this.pulse = null;
-        }
-        super.onDetachedFromWindow();
-    }
-
-    @Override // android.view.View
-    protected void onDraw(Canvas canvas) {
-        float w = getWidth();
-        float h = getHeight();
-        int c = HubTheme.PRIMARY;
-        this.p.setColor(Color.argb((int) (255.0f * this.level), Color.red(c), Color.green(c), Color.blue(c)));
-        float l = this.inset;
-        float t = this.inset;
-        float r = w - this.inset;
-        float b = h - this.inset;
-        Path path = new Path();
-        path.moveTo(l, t + this.len); path.lineTo(l, t); path.lineTo(l + this.len, t);
-        path.moveTo(r - this.len, t); path.lineTo(r, t); path.lineTo(r, t + this.len);
-        path.moveTo(l, b - this.len); path.lineTo(l, b); path.lineTo(l + this.len, b);
-        path.moveTo(r - this.len, b); path.lineTo(r, b); path.lineTo(r, b - this.len);
-        canvas.drawPath(path, this.p);
-    }
-}
-
 /** Тонкая линия-разделитель с затуханием к краям и ромбом посередине. */
 final class HubHairline extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -690,5 +626,66 @@ final class HubHairline extends View {
         diamond.lineTo(w / 2.0f, y + s); diamond.lineTo(w / 2.0f - s, y);
         diamond.close();
         canvas.drawPath(diamond, this.p);
+    }
+}
+
+/** Круглая кнопка музыки: kind 0 - пауза/продолжить, kind 1 - следующий трек. */
+final class HubMusicButton extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int kind;
+
+    HubMusicButton(Context context, int kind) {
+        super(context);
+        this.kind = kind;
+        setClickable(true);
+        setOnClickListener(v -> {
+            if (this.kind == 0) {
+                HubSound.toggle();
+            } else {
+                HubSound.skip();
+            }
+            invalidate();
+        });
+    }
+
+    @Override // android.view.View
+    protected void onDraw(Canvas canvas) {
+        float w = getWidth();
+        float h = getHeight();
+        float d = getResources().getDisplayMetrics().density;
+        float cx = w / 2.0f;
+        float cy = h / 2.0f;
+        float r = Math.min(w, h) / 2.0f - 1.0f * d;
+        this.p.setShader(null);
+        this.p.setStyle(Paint.Style.FILL);
+        this.p.setColor(isPressed() ? HubTheme.PRIMARY_CONTAINER : 0x33FFFFFF & HubTheme.ON_SURFACE | 0x22000000);
+        canvas.drawCircle(cx, cy, r, this.p);
+        this.p.setStyle(Paint.Style.STROKE);
+        this.p.setStrokeWidth(1.2f * d);
+        this.p.setColor(HubTheme.PRIMARY);
+        canvas.drawCircle(cx, cy, r, this.p);
+        this.p.setStyle(Paint.Style.FILL);
+        float s = r * 0.42f;
+        Path path = new Path();
+        if (this.kind == 0 && !HubSound.paused()) {
+            // пауза: две планки
+            canvas.drawRect(cx - s * 0.85f, cy - s, cx - s * 0.2f, cy + s, this.p);
+            canvas.drawRect(cx + s * 0.2f, cy - s, cx + s * 0.85f, cy + s, this.p);
+            return;
+        }
+        if (this.kind == 0) {
+            // играть: треугольник
+            path.moveTo(cx - s * 0.7f, cy - s);
+            path.lineTo(cx + s * 0.95f, cy);
+            path.lineTo(cx - s * 0.7f, cy + s);
+        } else {
+            // следующий: треугольник и планка
+            path.moveTo(cx - s * 0.9f, cy - s);
+            path.lineTo(cx + s * 0.5f, cy);
+            path.lineTo(cx - s * 0.9f, cy + s);
+            canvas.drawRect(cx + s * 0.6f, cy - s, cx + s * 0.95f, cy + s, this.p);
+        }
+        path.close();
+        canvas.drawPath(path, this.p);
     }
 }

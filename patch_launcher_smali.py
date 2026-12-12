@@ -112,7 +112,7 @@ text = sub_once("запуск звука",
 path.write_text(text, encoding="utf-8")
 sounds = root / "assets" / "hubsound"
 sounds.mkdir(parents=True, exist_ok=True)
-for source, target in (("menu_music.mp3", "menu.mp3"), ("ui_click.wav", "click.wav")):
+for source, target in (("menu_music.mp3", "menu.mp3"), ("menu_music2.mp3", "menu2.mp3"), ("ui_click.wav", "click.wav")):
     if not (here / source).is_file():
         sys.exit("ОШИБКА: в корне репозитория нет файла " + source)
     shutil.copyfile(here / source, sounds / target)

@@ -21,8 +21,8 @@ final class HubTheme {
     static final int ONLINE           = 0xFF5ED08A;
 
     // Полупрозрачные поверхности поверх фона-сцены
-    static final int CARD = 0xCC1C211F;
-    static final int CHIP = 0xCC1C211F;
+    static final int CARD = 0xE60A0C0B;
+    static final int CHIP = 0xE60A0C0B;
     static final int TILE_DIM = 0x660C0E0D;
 
     // Лёгкая тень под текстом: фотография видна целиком, без чёрной закраски

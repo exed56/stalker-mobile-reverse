@@ -15,6 +15,7 @@ import java.util.List;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
@@ -90,7 +91,7 @@ final class HubScreen {
 
         LinearLayout main = column();
         main.setClipChildren(false);
-        main.addView(topBar(), new LinearLayout.LayoutParams(-1, u(46)));
+        main.addView(topBar(), new LinearLayout.LayoutParams(-1, u(54)));
         main.addView(stage(), new LinearLayout.LayoutParams(-1, 0, 1.0f));
         main.addView(dock(), new LinearLayout.LayoutParams(-1, u(64)));
         LinearLayout.LayoutParams mainLp = new LinearLayout.LayoutParams(0, -1, 1.0f);
@@ -148,6 +149,8 @@ final class HubScreen {
         bar.setClipChildren(false);
 
         bar.addView(new View(hub), new LinearLayout.LayoutParams(0, 1, 1.0f));
+        bar.setGravity(48);
+        bar.addView(musicPanel(), new LinearLayout.LayoutParams(-2, -2));
 
         // Онлайна в лаунчере нет: плашки создаём, потому что HubActivity пишет в них текст, но на экран не ставим
         FrameLayout community = new FrameLayout(hub);
@@ -235,16 +238,15 @@ final class HubScreen {
         host.setClipChildren(false);
         host.addView(stage, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(u(380), u(64), 49);
-        nameLp.topMargin = u(28);
+        nameLp.topMargin = u(20);
         host.addView(name, nameLp);
         story.add(name);
         // тонкая линия с ромбом под названием и угловые скобки по краям сцены
         FrameLayout.LayoutParams lineLp = new FrameLayout.LayoutParams(u(240), u(10), 49);
-        lineLp.topMargin = u(28 + 62);
+        lineLp.topMargin = u(20 + 62);
         HubHairline line = new HubHairline(hub);
         host.addView(line, lineLp);
         story.add(line);
-        host.addView(new HubCorners(hub), new FrameLayout.LayoutParams(-1, -1));
 
         TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
         set("tagline", tagline);
@@ -287,6 +289,47 @@ final class HubScreen {
         stage.addView(actions, actionsLp);
         story.add(actions);
         return host;
+    }
+
+
+    /** Справа сверху: пауза, громкость, следующий трек и подпись авторов. */
+    private View musicPanel() {
+        LinearLayout col = column();
+        col.setGravity(5);
+        LinearLayout controls = row();
+        controls.setGravity(16);
+        controls.setPadding(u(8), 0, u(8), 0);
+        controls.setBackground(panel(HubTheme.CARD, 16));
+        controls.addView(new HubMusicButton(hub, 0), new LinearLayout.LayoutParams(u(26), u(26)));
+        SeekBar volume = new SeekBar(hub);
+        volume.setMax(100);
+        volume.setProgress(Math.round(HubSound.volume() * 100.0f));
+        volume.setProgressTintList(android.content.res.ColorStateList.valueOf(HubTheme.PRIMARY));
+        volume.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(HubTheme.OUTLINE));
+        volume.setThumbTintList(android.content.res.ColorStateList.valueOf(HubTheme.PRIMARY));
+        volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    HubSound.setVolume(progress / 100.0f);
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { HubSound.saveVolume(); }
+        });
+        LinearLayout.LayoutParams volumeLp = new LinearLayout.LayoutParams(u(104), -2);
+        volumeLp.leftMargin = u(4);
+        volumeLp.rightMargin = u(4);
+        controls.addView(volume, volumeLp);
+        controls.addView(new HubMusicButton(hub, 1), new LinearLayout.LayoutParams(u(26), u(26)));
+        col.addView(controls, new LinearLayout.LayoutParams(-2, u(34)));
+        TextView credit = text(10.0f, HubTheme.ON_SURFACE_VAR, false);
+        credit.setText("build by exed156 and meyson");
+        credit.setLetterSpacing(0.05f);
+        shadow(credit);
+        LinearLayout.LayoutParams creditLp = new LinearLayout.LayoutParams(-2, -2);
+        creditLp.topMargin = u(3);
+        col.addView(credit, creditLp);
+        return col;
     }
 
     // ------------------------------------------------------------ нижняя панель
@@ -437,6 +480,13 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
     private final Set<Activity> visible = new HashSet<>();
     private final Set<View> activityRoots = Collections.newSetFromMap(new WeakHashMap<View, Boolean>());
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private static final String[] TRACKS = {"menu.mp3", "menu2.mp3"};
+    private static HubSound instance;
+    private Context app;
+    private SharedPreferences prefs;
+    private int track;
+    private boolean userPaused;
+    private float volume = MUSIC_VOLUME;
     private MediaPlayer music;
     private SoundPool pool;
     private int click;
@@ -446,6 +496,7 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
         try {
             HubSound sound = new HubSound();
             sound.load(app);
+            instance = sound;
             app.registerActivityLifecycleCallbacks(sound);
             app.registerActivityLifecycleCallbacks(new HubAnim());
         } catch (Throwable e) {
@@ -461,15 +512,87 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
         pool = new SoundPool.Builder().setMaxStreams(3).setAudioAttributes(effects).build();
         click = pool.load(unpack(context, "click.wav").getPath(), 1);
 
-        music = new MediaPlayer();
-        music.setAudioAttributes(new AudioAttributes.Builder()
+        app = context.getApplicationContext();
+        prefs = app.getSharedPreferences("hubsound", Context.MODE_PRIVATE);
+        userPaused = prefs.getBoolean("paused", false);
+        volume = prefs.getFloat("volume", MUSIC_VOLUME);
+        openTrack(0);
+    }
+
+    private void openTrack(int index) throws Exception {
+        if (music != null) {
+            music.release();
+            music = null;
+        }
+        MediaPlayer player = new MediaPlayer();
+        player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build());
-        music.setDataSource(unpack(context, "menu.mp3").getPath());
-        music.setLooping(true);
-        music.setVolume(MUSIC_VOLUME, MUSIC_VOLUME);
-        music.prepare();
+        player.setDataSource(unpack(app, TRACKS[index]).getPath());
+        player.setVolume(volume, volume);
+        player.setOnCompletionListener(m -> handler.post(this::advance));
+        player.prepare();
+        music = player;
+        track = index;
+    }
+
+    /** Следующий трек по кругу; если музыка на паузе, он только готовится. */
+    private void advance() {
+        try {
+            openTrack((track + 1) % TRACKS.length);
+            if (!visible.isEmpty() && !userPaused) {
+                music.start();
+            }
+        } catch (Throwable e) {
+            Log.w(TAG, "трек не переключён", e);
+        }
+    }
+
+    static boolean paused() {
+        return instance == null || instance.userPaused;
+    }
+
+    static float volume() {
+        return instance == null ? MUSIC_VOLUME : instance.volume;
+    }
+
+    static void toggle() {
+        HubSound s = instance;
+        if (s == null || s.music == null) {
+            return;
+        }
+        s.userPaused = !s.userPaused;
+        s.prefs.edit().putBoolean("paused", s.userPaused).apply();
+        if (s.userPaused) {
+            if (s.music.isPlaying()) {
+                s.music.pause();
+            }
+        } else if (!s.visible.isEmpty()) {
+            s.music.start();
+        }
+    }
+
+    static void skip() {
+        HubSound s = instance;
+        if (s != null && s.music != null) {
+            s.handler.post(s::advance);
+        }
+    }
+
+    static void setVolume(float value) {
+        HubSound s = instance;
+        if (s != null && s.music != null) {
+            s.volume = Math.max(0.0f, Math.min(1.0f, value));
+            s.music.setVolume(s.volume, s.volume);
+        }
+    }
+
+    static void saveVolume() {
+        HubSound s = instance;
+        if (s != null) {
+            s.prefs.edit().putFloat("volume", s.volume).apply();
+        }
     }
 
     private static File unpack(Context context, String name) throws Exception {
@@ -500,14 +623,14 @@ final class HubSound implements Application.ActivityLifecycleCallbacks {
             return;
         }
         visible.add(activity);
-        if (!music.isPlaying()) {
+        if (music != null && !userPaused && !music.isPlaying()) {
             music.start();
         }
     }
 
     @Override
     public void onActivityStopped(Activity activity) {
-        if (visible.remove(activity) && visible.isEmpty() && music.isPlaying()) {
+        if (visible.remove(activity) && visible.isEmpty() && music != null && music.isPlaying()) {
             music.pause();
         }
     }
