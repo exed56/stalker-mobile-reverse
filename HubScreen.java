@@ -119,14 +119,7 @@ final class HubScreen {
         ImageView logo = new ImageView(hub);
         logo.setImageResource(ru.stalker.soc.R.drawable.hub_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
-        brand.addView(logo, new LinearLayout.LayoutParams(u(150), u(26)));
-        TextView sub = text(9.0f, HubTheme.ON_SURFACE_VAR, false);
-        sub.setText("—  Л А У Н Ч Е Р  —");
-        sub.setSingleLine(true);
-        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
-        subLp.leftMargin = u(10);
-        subLp.topMargin = u(1);
-        brand.addView(sub, subLp);
+        brand.addView(logo, new LinearLayout.LayoutParams(u(142), u(52)));
         FrameLayout.LayoutParams brandLp = new FrameLayout.LayoutParams(-2, -2, 8388627);
         brandLp.leftMargin = u(8);
         head.addView(brand, brandLp);
@@ -135,7 +128,7 @@ final class HubScreen {
         menu.setPadding(u(5), u(5), u(5), u(5));
         menu.setOnClickListener(v -> open("settings"));
         head.addView(menu, new FrameLayout.LayoutParams(u(30), u(30), 8388629));
-        rail.addView(head, new LinearLayout.LayoutParams(-1, u(42)));
+        rail.addView(head, new LinearLayout.LayoutParams(-1, u(56)));
 
         HubTile[] tiles = (HubTile[]) get("tiles");
         for (int i = 0; i < tiles.length; i++) {

@@ -707,7 +707,7 @@ final class HubIcon extends View {
             paint.setStrokeWidth(Math.max(1.5f, HubBridge.u(hub, 1.6f)));
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
-            paint.setColor(HubTheme.ON_SURFACE);
+            paint.setColor(0xFFEBE3B4);
         }
 
         @Override // android.view.View

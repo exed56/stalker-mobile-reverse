@@ -150,6 +150,16 @@ for icon in ("ns__ic_launcher_bg.webp", "ns__ic_launcher_fg.webp"):
     shutil.copyfile(here / icon, root / "res" / "drawable-nodpi" / icon)
 print("имя: STALKER Mobile, значок заменён")
 
+# ------------------------------------------------------------ графика как на макете: логотип лаунчера и заголовок Anomaly
+for name in ("hub_logo.webp", "hub_title_anomaly.webp"):
+    target = root / "res" / "drawable-nodpi" / name
+    if not (here / name).is_file():
+        sys.exit("ОШИБКА: в корне репозитория нет картинки " + name)
+    if not target.is_file():
+        sys.exit("ОШИБКА: не найден старый файл " + str(target))
+    shutil.copyfile(here / name, target)
+print("логотип и заголовок Anomaly заменены")
+
 # ------------------------------------------------------------ новые фоны
 for game in GAMES:
     name = "hub_hero_%s.webp" % game
