@@ -54,7 +54,7 @@ body = ctor.group(0)
 if body.count("    return-void\n") != 1:
     sys.exit("ОШИБКА: в конструкторе не один return-void")
 body = body.replace("    return-void\n",
-                    "    invoke-static {p0}, Lru/stalker/anomaly/ModShop;->shell(Ljava/lang/Object;)V\n\n    return-void\n")
+                    "    invoke-static/range {p0 .. p0}, Lru/stalker/anomaly/ModShop;->shell(Ljava/lang/Object;)V\n\n    return-void\n")
 text = text[:ctor.start()] + body + text[ctor.end():]
 path.write_text(text, encoding="utf-8")
 print("менеджер модов: вкладки сверху, новая витрина")
