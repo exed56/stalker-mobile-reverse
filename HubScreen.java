@@ -87,13 +87,13 @@ final class HubScreen {
         root.setPadding(num("cutL") + u(12), u(12), num("cutR") + u(14), u(12));
         root.setClipChildren(false);
         root.setClipToPadding(false);
-        root.addView(rail(), new LinearLayout.LayoutParams(u(214), -1));
+        root.addView(rail(), new LinearLayout.LayoutParams(u(232), -1));
 
         LinearLayout main = column();
         main.setClipChildren(false);
-        main.addView(topBar(), new LinearLayout.LayoutParams(-1, u(54)));
+        main.addView(topBar(), new LinearLayout.LayoutParams(-1, u(46)));
         main.addView(stage(), new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        main.addView(dock(), new LinearLayout.LayoutParams(-1, u(64)));
+        main.addView(dock(), new LinearLayout.LayoutParams(-1, u(60)));
         LinearLayout.LayoutParams mainLp = new LinearLayout.LayoutParams(0, -1, 1.0f);
         mainLp.leftMargin = u(18);
         root.addView(main, mainLp);
@@ -110,16 +110,32 @@ final class HubScreen {
 
     private View rail() {
         LinearLayout rail = column();
-        rail.setPadding(u(7), u(10), u(7), u(7));
-        rail.setBackground(panel(HubTheme.CARD, 20));
+        rail.setPadding(u(8), u(10), u(8), u(8));
+        rail.setBackground(outlined(HubTheme.CARD, 22));
 
+        // шапка: логотип, подпись «лаунчер» и значок меню
+        FrameLayout head = new FrameLayout(hub);
+        LinearLayout brand = column();
         ImageView logo = new ImageView(hub);
         logo.setImageResource(ru.stalker.soc.R.drawable.hub_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_START);
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(-1, u(28));
-        logoLp.leftMargin = u(8);
-        logoLp.bottomMargin = u(8);
-        rail.addView(logo, logoLp);
+        brand.addView(logo, new LinearLayout.LayoutParams(u(150), u(26)));
+        TextView sub = text(9.0f, HubTheme.ON_SURFACE_VAR, false);
+        sub.setText("—  Л А У Н Ч Е Р  —");
+        sub.setSingleLine(true);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
+        subLp.leftMargin = u(10);
+        subLp.topMargin = u(1);
+        brand.addView(sub, subLp);
+        FrameLayout.LayoutParams brandLp = new FrameLayout.LayoutParams(-2, -2, 8388627);
+        brandLp.leftMargin = u(8);
+        head.addView(brand, brandLp);
+        ImageView menu = new ImageView(hub);
+        menu.setImageDrawable(new HubGlyph(HubGlyph.MENU, HubTheme.PRIMARY, u(1.6f)));
+        menu.setPadding(u(5), u(5), u(5), u(5));
+        menu.setOnClickListener(v -> open("settings"));
+        head.addView(menu, new FrameLayout.LayoutParams(u(30), u(30), 8388629));
+        rail.addView(head, new LinearLayout.LayoutParams(-1, u(42)));
 
         HubTile[] tiles = (HubTile[]) get("tiles");
         for (int i = 0; i < tiles.length; i++) {
@@ -135,10 +151,29 @@ final class HubScreen {
                 }
             });
             tiles[i] = tile;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 0, 1.0f);
-            lp.topMargin = i == 0 ? 0 : u(3);
-            rail.addView(tile, lp);
+            rail.addView(tile, new LinearLayout.LayoutParams(-1, 0, 1.0f));
         }
+
+        // низ панели: число игр и подпись авторов
+        LinearLayout foot = column();
+        foot.setPadding(u(8), u(5), u(4), 0);
+        LinearLayout total = row();
+        View bar = new View(hub);
+        bar.setBackgroundColor(HubTheme.PRIMARY);
+        total.addView(bar, new LinearLayout.LayoutParams(u(2), u(11)));
+        TextView count = text(11.0f, HubTheme.ON_SURFACE_VAR, false);
+        count.setText("Всего игр: " + tiles.length);
+        total.addView(count, margin(7));
+        foot.addView(total, new LinearLayout.LayoutParams(-2, -2));
+        TextView credit = text(9.5f, HubTheme.ON_SURFACE_VAR, false);
+        credit.setText("build by exed156 and meyson");
+        credit.setAlpha(0.8f);
+        credit.setSingleLine(true);
+        LinearLayout.LayoutParams creditLp = new LinearLayout.LayoutParams(-2, -2);
+        creditLp.topMargin = u(3);
+        creditLp.leftMargin = u(9);
+        foot.addView(credit, creditLp);
+        rail.addView(foot, new LinearLayout.LayoutParams(-1, -2));
         return rail;
     }
 
@@ -149,8 +184,8 @@ final class HubScreen {
         bar.setClipChildren(false);
 
         bar.addView(new View(hub), new LinearLayout.LayoutParams(0, 1, 1.0f));
-        bar.setGravity(48);
-        bar.addView(musicPanel(), new LinearLayout.LayoutParams(-2, -2));
+        bar.setGravity(16);
+        bar.addView(musicPanel(), new LinearLayout.LayoutParams(-2, u(34)));
 
         // Онлайна в лаунчере нет: плашки создаём, потому что HubActivity пишет в них текст, но на экран не ставим
         FrameLayout community = new FrameLayout(hub);
@@ -217,89 +252,111 @@ final class HubScreen {
     private View stage() {
         LinearLayout stage = column();
         stage.setGravity(80);
-        stage.setPadding(u(4), 0, 0, u(10));
+        stage.setPadding(u(6), 0, 0, u(8));
         stage.setClipChildren(false);
 
         // панель новостей на экран не ставим; сам вид создаём, потому что HubActivity обновляет его поля
         call("promoLineView", new Class<?>[0]);
 
+        // название игры слева над описанием, как на макете
         FrameLayout name = new FrameLayout(hub);
         ImageView art = new ImageView(hub);
-        art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        art.setScaleType(ImageView.ScaleType.FIT_START);
         set("title", art);
         name.addView(art, HubBridge.match());
-        TextView plain = text(44.0f, HubTheme.ON_SURFACE, true);
-        plain.setGravity(17);
+        TextView plain = text(40.0f, HubTheme.ON_SURFACE, true);
+        plain.setGravity(8388627);
         set("textTitle", plain);
         shadow(plain);
         name.addView(plain, HubBridge.match());
-        // название игры по центру сверху, на уровне бывшей верхней строки
-        FrameLayout host = new FrameLayout(hub);
-        host.setClipChildren(false);
-        host.addView(stage, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(u(380), u(64), 49);
-        nameLp.topMargin = u(20);
-        host.addView(name, nameLp);
+        stage.addView(name, new LinearLayout.LayoutParams(u(380), u(78)));
         story.add(name);
-        // тонкая линия с ромбом под названием и угловые скобки по краям сцены
-        FrameLayout.LayoutParams lineLp = new FrameLayout.LayoutParams(u(240), u(10), 49);
-        lineLp.topMargin = u(20 + 62);
-        HubHairline line = new HubHairline(hub);
-        host.addView(line, lineLp);
-        story.add(line);
 
-        TextView tagline = text(13.0f, HubTheme.PRIMARY, true);
+        TextView tagline = text(13.0f, HubTheme.ON_SURFACE, false);
+        tagline.setLetterSpacing(0.32f);
+        tagline.setSingleLine(true);
         set("tagline", tagline);
         shadow(tagline);
-        stage.addView(tagline, below(8));
+        stage.addView(tagline, below(6));
         story.add(tagline);
 
         TextView desc = text(14.0f, HubTheme.ON_SURFACE, false);
         desc.setLineSpacing(0.0f, 1.15f);
         set("desc", desc);
         shadow(desc);
-        stage.addView(desc, below(7));
+        stage.addView(desc, below(10));
         story.add(desc);
+
+        // версия, дата и размер: настоящие данные установленной игры
+        LinearLayout facts = row();
+        final TextView[] values = new TextView[3];
+        final int[] glyphs = {HubGlyph.GEAR, HubGlyph.CALENDAR, HubGlyph.DISK};
+        for (int i = 0; i < 3; i++) {
+            ImageView icon = new ImageView(hub);
+            icon.setImageDrawable(new HubGlyph(glyphs[i], HubTheme.ON_SURFACE_VAR, u(1.3f)));
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(u(16), u(16));
+            iconLp.leftMargin = i == 0 ? 0 : u(22);
+            facts.addView(icon, iconLp);
+            values[i] = text(12.0f, HubTheme.ON_SURFACE_VAR, false);
+            values[i].setSingleLine(true);
+            shadow(values[i]);
+            facts.addView(values[i], margin(7));
+        }
+        stage.addView(facts, below(12));
+        story.add(facts);
 
         LinearLayout actions = row();
         HubPlayButton play = new HubPlayButton(hub, hub);
         play.setOnClickListener(v -> call("playGame", new Class<?>[0]));
         set("play", play);
-        actions.addView(play, new LinearLayout.LayoutParams(u(190), u(52)));
+        actions.addView(play, new LinearLayout.LayoutParams(u(214), u(64)));
 
-        LinearLayout info = column();
-        TextView status = text(11.5f, HubTheme.ON_SURFACE_VAR, false);
-        status.setMaxLines(3);
+        TextView log = text(13.5f, HubTheme.ON_SURFACE, true);
+        log.setText("Подробнее  ›");
+        log.setGravity(17);
+        log.setPadding(u(18), 0, u(18), 0);
+        log.setBackground(outlined(0x990A0C0B, 16));
+        ((GradientDrawable) log.getBackground()).setStroke(Math.max(1, u(1.0f)), 0x59FFFFFF);
+        log.setOnClickListener(v -> open("log"));
+        HubGlyph sliders = new HubGlyph(HubGlyph.SLIDERS, HubTheme.ON_SURFACE, u(1.3f));
+        sliders.setBounds(0, 0, u(17), u(17));
+        log.setCompoundDrawablesRelative(sliders, null, null, null);
+        log.setCompoundDrawablePadding(u(10));
+        set("logLink", log);
+        LinearLayout.LayoutParams logLp = new LinearLayout.LayoutParams(-2, u(46));
+        logLp.leftMargin = u(2);
+        actions.addView(log, logLp);
+        LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(-1, -2);
+        actionsLp.topMargin = u(6);
+        stage.addView(actions, actionsLp);
+        story.add(actions);
+
+        TextView status = text(11.0f, HubTheme.ON_SURFACE_VAR, false);
+        status.setMaxLines(2);
         status.setEllipsize(TextUtils.TruncateAt.END);
         set("status", status);
         shadow(status);
-        info.addView(status);
-        TextView log = text(11.5f, HubTheme.ON_SURFACE, true);
-        log.setText("Журнал  ›");
-        log.setPadding(0, u(5), u(12), u(3));
-        log.setOnClickListener(v -> open("log"));
-        set("logLink", log);
-        shadow(log);
-        info.addView(log, new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
-        infoLp.leftMargin = u(16);
-        actions.addView(info, infoLp);
-        LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(-1, -2);
-        actionsLp.topMargin = u(14);
-        stage.addView(actions, actionsLp);
-        story.add(actions);
-        return host;
+        stage.addView(status, below(0));
+        // HubActivity пишет в status при каждом выборе игры; по этому же сигналу обновляем строку фактов
+        status.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                try {
+                    HubFacts.show(hub, HubActivity.GAMES[num("sel")], values);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+        return stage;
     }
 
-
-    /** Справа сверху: пауза, громкость, следующий трек и подпись авторов. */
+    /** Справа сверху: пауза, громкость и следующий трек. */
     private View musicPanel() {
-        LinearLayout col = column();
-        col.setGravity(5);
         LinearLayout controls = row();
         controls.setGravity(16);
-        controls.setPadding(u(8), 0, u(8), 0);
-        controls.setBackground(panel(HubTheme.CARD, 16));
+        controls.setPadding(u(8), 0, u(10), 0);
+        controls.setBackground(outlined(HubTheme.CARD, 18));
         controls.addView(new HubMusicButton(hub, 0), new LinearLayout.LayoutParams(u(26), u(26)));
         SeekBar volume = new SeekBar(hub);
         volume.setMax(100);
@@ -316,20 +373,16 @@ final class HubScreen {
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { HubSound.saveVolume(); }
         });
-        LinearLayout.LayoutParams volumeLp = new LinearLayout.LayoutParams(u(104), -2);
-        volumeLp.leftMargin = u(4);
-        volumeLp.rightMargin = u(4);
+        LinearLayout.LayoutParams volumeLp = new LinearLayout.LayoutParams(u(100), -2);
+        volumeLp.leftMargin = u(2);
         controls.addView(volume, volumeLp);
-        controls.addView(new HubMusicButton(hub, 1), new LinearLayout.LayoutParams(u(26), u(26)));
-        col.addView(controls, new LinearLayout.LayoutParams(-2, u(34)));
-        TextView credit = text(10.0f, HubTheme.ON_SURFACE_VAR, false);
-        credit.setText("build by exed156 and meyson");
-        credit.setLetterSpacing(0.05f);
-        shadow(credit);
-        LinearLayout.LayoutParams creditLp = new LinearLayout.LayoutParams(-2, -2);
-        creditLp.topMargin = u(3);
-        col.addView(credit, creditLp);
-        return col;
+        ImageView speaker = new ImageView(hub);
+        speaker.setImageDrawable(new HubGlyph(HubGlyph.SPEAKER, HubTheme.ON_SURFACE_VAR, u(1.3f)));
+        LinearLayout.LayoutParams speakerLp = new LinearLayout.LayoutParams(u(16), u(16));
+        speakerLp.rightMargin = u(8);
+        controls.addView(speaker, speakerLp);
+        controls.addView(new HubMusicButton(hub, 1), new LinearLayout.LayoutParams(u(24), u(24)));
+        return controls;
     }
 
     // ------------------------------------------------------------ нижняя панель
@@ -337,7 +390,13 @@ final class HubScreen {
     private View dock() {
         LinearLayout dock = row();
         dock.setPadding(u(4), u(3), u(4), u(3));
-        dock.setBackground(panel(HubTheme.CARD, 20));
+        dock.setBackground(outlined(HubTheme.CARD, 22));
+        dock.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+        GradientDrawable divider = new GradientDrawable();
+        divider.setColor(0x33FFFFFF);
+        divider.setSize(Math.max(1, u(1.0f)), 1);
+        dock.setDividerDrawable(divider);
+        dock.setDividerPadding(u(14));
         // пункты меню разных игр отличаются: остальные плавно раздвигаются
         LayoutTransition transition = new LayoutTransition();
         transition.enableTransitionType(LayoutTransition.CHANGING);
@@ -350,8 +409,8 @@ final class HubScreen {
         for (int i = 0; i < names.length; i++) {
             LinearLayout item = column();
             item.setGravity(17);
-            item.addView(new HubIcon(hub, hub, i), new LinearLayout.LayoutParams(u(20), u(20)));
-            TextView label = text(10.5f, HubTheme.ON_SURFACE, true);
+            item.addView(new HubIcon(hub, hub, i), new LinearLayout.LayoutParams(u(22), u(22)));
+            TextView label = text(11.5f, HubTheme.ON_SURFACE, false);
             label.setText(names[i]);
             label.setSingleLine(true);
             label.setGravity(17);
@@ -410,6 +469,13 @@ final class HubScreen {
         GradientDrawable background = new GradientDrawable();
         background.setColor(color);
         background.setCornerRadius(u(radius));
+        return background;
+    }
+
+    /** Тёмная панель с тонкой светлой рамкой, как на макете. */
+    private GradientDrawable outlined(int color, float radius) {
+        GradientDrawable background = panel(color, radius);
+        background.setStroke(Math.max(1, u(1.0f)), 0x40FFFFFF);
         return background;
     }
 
@@ -997,5 +1063,90 @@ final class HubAnim implements Application.ActivityLifecycleCallbacks {
                 sections(group.getChildAt(i), root, shown, shapes, existed, depth + 1);
             }
         }
+    }
+}
+
+/** Строка фактов под описанием: версия лаунчера, дата и размер папки игры. Размер считается в фоне и запоминается. */
+final class HubFacts {
+    private static final java.util.Map<String, Long> SIZES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<String> BUSY = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+
+    private HubFacts() {}
+
+    static void show(HubActivity hub, HubActivity.Game game, TextView[] views) {
+        String version = "—";
+        try {
+            version = hub.getPackageManager().getPackageInfo(hub.getPackageName(), 0).versionName;
+        } catch (Throwable ignored) {
+        }
+        views[0].setText("Лаунчер: " + version);
+        final File dir = dirOf(hub, game);
+        if (dir == null) {
+            views[1].setText("Обновлено: —");
+            views[2].setText("Размер: —");
+            views[2].setTag(null);
+            return;
+        }
+        views[1].setText("Обновлено: " + new java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault())
+                .format(new java.util.Date(dir.lastModified())));
+        final String key = dir.getPath();
+        Long known = SIZES.get(key);
+        views[2].setTag(key);
+        if (known != null) {
+            views[2].setText("Размер: " + gb(known));
+            return;
+        }
+        views[2].setText("Размер: считаю…");
+        if (!BUSY.add(key)) {
+            return;
+        }
+        final TextView target = views[2];
+        new Thread(() -> {
+            long total = size(dir);
+            SIZES.put(key, total);
+            BUSY.remove(key);
+            target.post(() -> {
+                if (key.equals(target.getTag())) {
+                    target.setText("Размер: " + gb(total));
+                }
+            });
+        }, "hub-size").start();
+    }
+
+    private static File dirOf(HubActivity hub, HubActivity.Game game) {
+        try {
+            String path = hub.getSharedPreferences(game.prefs, 4).getString("game_dir", null);
+            File dir = path == null ? null : new File(path);
+            return dir != null && dir.isDirectory() ? dir : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static long size(File root) {
+        long total = 0;
+        java.util.ArrayDeque<File> stack = new java.util.ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            File[] list = stack.pop().listFiles();
+            if (list == null) {
+                continue;
+            }
+            for (File f : list) {
+                if (f.isDirectory()) {
+                    stack.push(f);
+                } else {
+                    total += f.length();
+                }
+            }
+        }
+        return total;
+    }
+
+    private static String gb(long bytes) {
+        if (bytes >= 1073741824L) {
+            return String.format(java.util.Locale.getDefault(), "%.1f ГБ", bytes / 1073741824.0);
+        }
+        return (bytes / 1048576L) + " МБ";
     }
 }

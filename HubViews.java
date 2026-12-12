@@ -2,6 +2,12 @@ package ru.stalker.hub;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -226,66 +232,126 @@ final class HubPlayButton extends View {
         protected void onDraw(Canvas canvas) {
             float width = getWidth();
             float height = getHeight();
-            float r = height / 2.0f;
+            float spread = HubBridge.u(hub, 7.0f);
+            float rad = HubBridge.u(hub, 14.0f);
+            RectF r = new RectF(spread, spread, width - spread, height - spread);
+            HubFx.glow(canvas, r, rad, this.accent, spread, 7, this.down ? 60 : 95);
+            int top = HubTheme.blend(this.accent, 0xFFFFFFFF, 0.08f);
+            int bottom = HubTheme.blend(this.accent, 0xFF000000, this.down ? 0.55f : 0.40f);
+            this.fill.setStyle(Paint.Style.FILL);
+            this.fill.setShader(new LinearGradient(0.0f, r.top, 0.0f, r.bottom, top, bottom, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(r, rad, rad, this.fill);
             this.fill.setShader(null);
-            this.fill.setColor(this.down ? HubTheme.blend(this.accent, -16777216, 0.18f) : this.accent);
-            canvas.drawRoundRect(new RectF(0.0f, 0.0f, width, height), r, r, this.fill);
-            this.txt.setTextSize(HubBridge.u(hub, 19.0f));
-            this.txt.setColor(HubTheme.blend(this.accent, -16777216, 0.88f));
-            canvas.drawText("Играть  ›", width / 2.0f, (height / 2.0f) - ((this.txt.descent() + this.txt.ascent()) / 2.0f), this.txt);
+            this.line.setStrokeWidth(HubBridge.u(hub, 1.6f));
+            this.line.setColor(HubTheme.blend(this.accent, 0xFFFFFFFF, 0.30f));
+            canvas.drawRoundRect(r, rad, rad, this.line);
+            String label = "Играть";
+            this.txt.setTextSize(HubBridge.u(hub, 20.0f));
+            this.txt.setColor(HubTheme.blend(this.accent, 0xFFFFFFFF, 0.88f));
+            this.txt.setTextAlign(Paint.Align.LEFT);
+            float tri = HubBridge.u(hub, 15.0f);
+            float gap = HubBridge.u(hub, 12.0f);
+            float textW = this.txt.measureText(label);
+            float x = (width - (tri + gap + textW)) / 2.0f;
+            float cy = height / 2.0f;
+            Path play = new Path();
+            play.moveTo(x, cy - tri * 0.62f);
+            play.lineTo(x + tri, cy);
+            play.lineTo(x, cy + tri * 0.62f);
+            play.close();
+            this.fill.setColor(this.txt.getColor());
+            canvas.drawPath(play, this.fill);
+            canvas.drawText(label, x + tri + gap, cy - ((this.txt.descent() + this.txt.ascent()) / 2.0f), this.txt);
         }
     }
 
-/** Строка списка игр слева: обложка, название, сколько человек играет. */
+/** Строка списка игр слева: обложка, название, «Установлена / Не установлена», у выбранной свечение и стрелка. */
 final class HubTile extends FrameLayout {
+    private static final int GREEN = 0xFF9BD45A;
+    private static final int GREY = 0xFF8A918D;
     private final HubActivity hub;
+    private final HubActivity.Game game;
     private final PromoBadge badge;
     private final TextView live;
     private final TextView name;
-    private final View marker;
+    private final TextView state;
+    private final TextView chevron;
+    private final View divider;
 
     HubTile(HubActivity hub, Context context, HubActivity.Game game) {
         super(context);
         this.hub = hub;
+        this.game = game;
         setClickable(true);
 
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(16);
-        row.setPadding(HubBridge.u(hub, 8.0f), HubBridge.u(hub, 5.0f), HubBridge.u(hub, 6.0f), HubBridge.u(hub, 5.0f));
+        row.setPadding(HubBridge.u(hub, 10.0f), HubBridge.u(hub, 6.0f), HubBridge.u(hub, 8.0f), HubBridge.u(hub, 6.0f));
 
         ImageView art = new ImageView(context);
         art.setImageResource(game.tile);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         GradientDrawable round = new GradientDrawable();
-        round.setCornerRadius(HubBridge.u(hub, 10.0f));
+        round.setCornerRadius(HubBridge.u(hub, 6.0f));
         art.setBackground(round);
         art.setClipToOutline(true);
-        row.addView(art, new LinearLayout.LayoutParams(HubBridge.u(hub, 58.0f), -1));
+        row.addView(art, new LinearLayout.LayoutParams(HubBridge.u(hub, 56.0f), -1));
 
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
-        this.name = HubBridge.text(hub, 13.5f, HubTheme.ON_SURFACE_VAR, HubTheme.MEDIUM);
+        texts.setGravity(16);
+        this.name = HubBridge.text(hub, 14.0f, HubTheme.ON_SURFACE, HubTheme.MEDIUM);
         this.name.setText(HubTheme.title(game.localOnly() ? HubBridge.gamma(hub, game.title) : game.title));
         this.name.setMaxLines(2);
         this.name.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(this.name);
+        this.state = HubBridge.text(hub, 10.5f, GREY, HubTheme.REGULAR);
+        this.state.setSingleLine(true);
+        LinearLayout.LayoutParams stateLp = new LinearLayout.LayoutParams(-2, -2);
+        stateLp.topMargin = HubBridge.u(hub, 2.0f);
+        texts.addView(this.state, stateLp);
+        // счётчик «в игре» оставлен для HubActivity, на экран не выводится: онлайна в лаунчере нет
         this.live = HubBridge.text(hub, 10.5f, HubTheme.ONLINE, HubTheme.REGULAR);
-        this.live.setSingleLine(true);
         this.live.setVisibility(8);
-        LinearLayout.LayoutParams liveLp = new LinearLayout.LayoutParams(-2, -2);
-        liveLp.topMargin = HubBridge.u(hub, 3.0f);
-        texts.addView(this.live, liveLp);
         LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
         textLp.leftMargin = HubBridge.u(hub, 10.0f);
         row.addView(texts, textLp);
+
+        this.chevron = HubBridge.text(hub, 24.0f, HubTheme.PRIMARY, HubTheme.MEDIUM);
+        this.chevron.setText("›");
+        this.chevron.setVisibility(8);
+        row.addView(this.chevron, new LinearLayout.LayoutParams(-2, -2));
         addView(row, HubBridge.match());
 
-        this.marker = new View(context);
-        addView(this.marker, new FrameLayout.LayoutParams(HubBridge.u(hub, 3.0f), HubBridge.u(hub, 28.0f), 8388627));
+        this.divider = new View(context);
+        this.divider.setBackgroundColor(0x1AFFFFFF);
+        FrameLayout.LayoutParams dividerLp = new FrameLayout.LayoutParams(-1, 1, 80);
+        dividerLp.leftMargin = HubBridge.u(hub, 12.0f);
+        dividerLp.rightMargin = HubBridge.u(hub, 12.0f);
+        addView(this.divider, dividerLp);
 
         this.badge = new PromoBadge(context, HubBridge.scale(hub));
         addView(this.badge, new FrameLayout.LayoutParams(-2, -2, 8388661));
+        refreshState();
+    }
+
+    /** Игра считается установленной, если лаунчер знает папку и она есть на телефоне. */
+    boolean installed() {
+        try {
+            String dir = this.hub.getSharedPreferences(this.game.prefs, 4).getString("game_dir", null);
+            return dir != null && new java.io.File(dir).isDirectory();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private void refreshState() {
+        boolean ok = installed();
+        SpannableString text = new SpannableString("● " + (ok ? "Установлена" : "Не установлена"));
+        text.setSpan(new ForegroundColorSpan(ok ? GREEN : GREY), 0, 1, 0);
+        this.state.setTextColor(ok ? GREEN : GREY);
+        this.state.setText(text);
     }
 
     void setBadge(JSONObject json, int accent) {
@@ -293,26 +359,166 @@ final class HubTile extends FrameLayout {
     }
 
     void setPlaying(int count) {
-        if (count < 0) {
-            this.live.setVisibility(8);
-            return;
-        }
-        this.live.setText("● " + HubBridge.group(count) + " в игре");
-        this.live.setVisibility(0);
+        // онлайна нет: ничего не показываем
+        this.live.setVisibility(8);
     }
 
     void setSelected(boolean selected, int accent) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(HubBridge.u(hub, 14.0f));
-        bg.setColor(selected ? (accent & 0x00FFFFFF) | 0x33000000 : 0);
-        setBackground(bg);
-        GradientDrawable line = new GradientDrawable();
-        line.setCornerRadius(HubBridge.u(hub, 2.0f));
-        line.setColor(accent);
-        this.marker.setBackground(line);
-        this.marker.setVisibility(selected ? 0 : 4);
-        this.name.setTextColor(selected ? HubTheme.ON_SURFACE : HubTheme.ON_SURFACE_VAR);
+        setBackground(selected ? new HubSelected(this.hub, accent) : null);
+        this.chevron.setTextColor(accent);
+        this.chevron.setVisibility(selected ? 0 : 8);
+        this.divider.setVisibility(selected ? 4 : 0);
+        refreshState();
     }
+}
+
+/** Рамка выбранной игры: полупрозрачная заливка, яркий контур и мягкое свечение. */
+final class HubSelected extends Drawable {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int accent;
+    private final float radius;
+    private final float spread;
+    private final float stroke;
+
+    HubSelected(HubActivity hub, int accent) {
+        this.accent = accent;
+        this.radius = HubBridge.u(hub, 12.0f);
+        this.spread = HubBridge.u(hub, 5.0f);
+        this.stroke = Math.max(1.5f, HubBridge.u(hub, 1.3f));
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        Rect b = getBounds();
+        RectF r = new RectF(b.left + this.spread, b.top + this.spread, b.right - this.spread, b.bottom - this.spread);
+        HubFx.glow(canvas, r, this.radius, this.accent, this.spread, 5, 80);
+        this.p.setStyle(Paint.Style.FILL);
+        int hi = (this.accent & 0x00FFFFFF) | 0x40000000;
+        int lo = (this.accent & 0x00FFFFFF) | 0x12000000;
+        this.p.setShader(new LinearGradient(r.left, 0.0f, r.right, 0.0f, hi, lo, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(r, this.radius, this.radius, this.p);
+        this.p.setShader(null);
+        this.p.setStyle(Paint.Style.STROKE);
+        this.p.setStrokeWidth(this.stroke);
+        this.p.setColor(this.accent);
+        canvas.drawRoundRect(r, this.radius, this.radius, this.p);
+    }
+
+    @Override public void setAlpha(int alpha) { }
+    @Override public void setColorFilter(ColorFilter filter) { }
+    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+}
+
+/** Общие эффекты рисования. */
+final class HubFx {
+    private HubFx() {}
+
+    /** Свечение вокруг скруглённого прямоугольника: несколько обводок с затуханием наружу. */
+    static void glow(Canvas canvas, RectF r, float radius, int color, float spread, int steps, int maxAlpha) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        float w = spread / steps;
+        p.setStrokeWidth(w + 0.6f);
+        for (int i = 0; i < steps; i++) {
+            float grow = i * w + w / 2.0f;
+            float t = 1.0f - (float) i / steps;
+            int alpha = (int) (maxAlpha * t * t);
+            p.setColor((color & 0x00FFFFFF) | (alpha << 24));
+            RectF q = new RectF(r.left - grow, r.top - grow, r.right + grow, r.bottom + grow);
+            canvas.drawRoundRect(q, radius + grow, radius + grow, p);
+        }
+    }
+}
+
+/** Линейные значки в стиле макета: шестерёнка, календарь, диск, ползунки, меню, динамик. */
+final class HubGlyph extends Drawable {
+    static final int GEAR = 0;
+    static final int CALENDAR = 1;
+    static final int DISK = 2;
+    static final int SLIDERS = 3;
+    static final int MENU = 4;
+    static final int SPEAKER = 5;
+    private final int kind;
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    HubGlyph(int kind, int color, float stroke) {
+        this.kind = kind;
+        this.p.setStyle(Paint.Style.STROKE);
+        this.p.setStrokeWidth(stroke);
+        this.p.setStrokeCap(Paint.Cap.ROUND);
+        this.p.setStrokeJoin(Paint.Join.ROUND);
+        this.p.setColor(color);
+    }
+
+    @Override
+    public void draw(Canvas c) {
+        Rect b = getBounds();
+        float cx = b.exactCenterX();
+        float cy = b.exactCenterY();
+        float r = Math.min(b.width(), b.height()) / 2.0f - this.p.getStrokeWidth();
+        switch (this.kind) {
+            case GEAR:
+                c.drawCircle(cx, cy, r * 0.42f, this.p);
+                for (int i = 0; i < 8; i++) {
+                    double a = i * Math.PI / 4.0;
+                    float cos = (float) Math.cos(a);
+                    float sin = (float) Math.sin(a);
+                    c.drawLine(cx + cos * r * 0.68f, cy + sin * r * 0.68f, cx + cos * r, cy + sin * r, this.p);
+                }
+                c.drawCircle(cx, cy, r * 0.68f, this.p);
+                break;
+            case CALENDAR:
+                c.drawRoundRect(new RectF(cx - r, cy - r * 0.78f, cx + r, cy + r), r * 0.22f, r * 0.22f, this.p);
+                c.drawLine(cx - r, cy - r * 0.25f, cx + r, cy - r * 0.25f, this.p);
+                c.drawLine(cx - r * 0.5f, cy - r, cx - r * 0.5f, cy - r * 0.55f, this.p);
+                c.drawLine(cx + r * 0.5f, cy - r, cx + r * 0.5f, cy - r * 0.55f, this.p);
+                break;
+            case DISK: {
+                float w = r * 0.85f;
+                c.drawOval(new RectF(cx - w, cy - r, cx + w, cy - r * 0.35f), this.p);
+                c.drawLine(cx - w, cy - r * 0.68f, cx - w, cy + r * 0.68f, this.p);
+                c.drawLine(cx + w, cy - r * 0.68f, cx + w, cy + r * 0.68f, this.p);
+                c.drawArc(new RectF(cx - w, cy - r * 0.35f, cx + w, cy + r * 0.3f), 0.0f, 180.0f, false, this.p);
+                c.drawArc(new RectF(cx - w, cy + r * 0.03f, cx + w, cy + r), 0.0f, 180.0f, false, this.p);
+                break;
+            }
+            case SLIDERS: {
+                float k = r * 0.2f;
+                c.drawLine(cx - r, cy - r * 0.6f, cx + r, cy - r * 0.6f, this.p);
+                c.drawLine(cx - r, cy, cx + r, cy, this.p);
+                c.drawLine(cx - r, cy + r * 0.6f, cx + r, cy + r * 0.6f, this.p);
+                this.p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx + r * 0.35f, cy - r * 0.6f, k * 1.4f, this.p);
+                c.drawCircle(cx - r * 0.4f, cy, k * 1.4f, this.p);
+                c.drawCircle(cx + r * 0.2f, cy + r * 0.6f, k * 1.4f, this.p);
+                this.p.setStyle(Paint.Style.STROKE);
+                break;
+            }
+            case MENU:
+                c.drawLine(cx - r, cy - r * 0.6f, cx + r, cy - r * 0.6f, this.p);
+                c.drawLine(cx - r, cy, cx + r, cy, this.p);
+                c.drawLine(cx - r, cy + r * 0.6f, cx + r, cy + r * 0.6f, this.p);
+                break;
+            default: {
+                Path path = new Path();
+                path.moveTo(cx - r, cy - r * 0.3f);
+                path.lineTo(cx - r * 0.5f, cy - r * 0.3f);
+                path.lineTo(cx, cy - r * 0.75f);
+                path.lineTo(cx, cy + r * 0.75f);
+                path.lineTo(cx - r * 0.5f, cy + r * 0.3f);
+                path.lineTo(cx - r, cy + r * 0.3f);
+                path.close();
+                c.drawPath(path, this.p);
+                c.drawArc(new RectF(cx - r * 0.2f, cy - r * 0.45f, cx + r * 0.5f, cy + r * 0.45f), -50.0f, 100.0f, false, this.p);
+                c.drawArc(new RectF(cx - r * 0.2f, cy - r * 0.85f, cx + r * 0.9f, cy + r * 0.85f), -50.0f, 100.0f, false, this.p);
+                break;
+            }
+        }
+    }
+
+    @Override public void setAlpha(int alpha) { this.p.setAlpha(alpha); }
+    @Override public void setColorFilter(ColorFilter filter) { this.p.setColorFilter(filter); }
+    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }
 
 final class HubPill extends LinearLayout {
@@ -593,41 +799,6 @@ final class HubIcon extends View {
             canvas.drawPath(path, this.p);
         }
     }
-
-/** Тонкая линия-разделитель с затуханием к краям и ромбом посередине. */
-final class HubHairline extends View {
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-    HubHairline(Context context) {
-        super(context);
-        setClickable(false);
-    }
-
-    @Override // android.view.View
-    protected void onDraw(Canvas canvas) {
-        float w = getWidth();
-        float h = getHeight();
-        float d = getResources().getDisplayMetrics().density;
-        float y = h / 2.0f;
-        int c = HubTheme.PRIMARY;
-        int solid = Color.argb(200, Color.red(c), Color.green(c), Color.blue(c));
-        int clear = Color.argb(0, Color.red(c), Color.green(c), Color.blue(c));
-        this.p.setStrokeWidth(Math.max(1.0f, d));
-        this.p.setShader(new LinearGradient(0.0f, 0.0f, w / 2.0f - 8.0f * d, 0.0f, clear, solid, Shader.TileMode.CLAMP));
-        canvas.drawLine(0.0f, y, w / 2.0f - 8.0f * d, y, this.p);
-        this.p.setShader(new LinearGradient(w / 2.0f + 8.0f * d, 0.0f, w, 0.0f, solid, clear, Shader.TileMode.CLAMP));
-        canvas.drawLine(w / 2.0f + 8.0f * d, y, w, y, this.p);
-        this.p.setShader(null);
-        this.p.setColor(solid);
-        this.p.setStyle(Paint.Style.FILL);
-        Path diamond = new Path();
-        float s = 3.5f * d;
-        diamond.moveTo(w / 2.0f, y - s); diamond.lineTo(w / 2.0f + s, y);
-        diamond.lineTo(w / 2.0f, y + s); diamond.lineTo(w / 2.0f - s, y);
-        diamond.close();
-        canvas.drawPath(diamond, this.p);
-    }
-}
 
 /** Круглая кнопка музыки: kind 0 - пауза/продолжить, kind 1 - следующий трек. */
 final class HubMusicButton extends View {
