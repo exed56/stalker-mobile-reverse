@@ -235,7 +235,7 @@ final class HubScreen {
         host.setClipChildren(false);
         host.addView(stage, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(u(380), u(64), 49);
-        nameLp.topMargin = -u(55);
+        nameLp.topMargin = u(28);
         host.addView(name, nameLp);
         story.add(name);
 
