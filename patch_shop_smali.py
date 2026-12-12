@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Подменяет вывод списка на витрине модов: ModsPage.fillCatalog() теперь рисует ModShop.render().
+"""Новый менеджер модов: вкладки сверху вместо левой панели (ModShop.shell/tab) и новая витрина (ModShop.render).
+
+ModsPage.fillCatalog() теперь рисует ModShop.render().
 
 Старый метод остаётся под именем fillCatalogOld (его никто не вызывает).
 Использование: python3 patch_shop_smali.py src/apk_full
@@ -27,5 +29,32 @@ text = text.rstrip("\n") + """
     return-void
 .end method
 """
+
+# вкладки сверху: styleNav -> ModShop.tab, а после сборки конструктора перекладываем разметку
+old = ".method styleNav(Landroid/widget/TextView;Z)V"
+if text.count(old) != 1:
+    sys.exit("ОШИБКА: styleNav не найден")
+text = text.replace(old, old.replace("styleNav", "styleNavOld"))
+text = text.rstrip("\n") + """
+
+.method styleNav(Landroid/widget/TextView;Z)V
+    .locals 0
+
+    invoke-static {p1, p2}, Lru/stalker/anomaly/ModShop;->tab(Landroid/widget/TextView;Z)V
+
+    return-void
+.end method
+"""
+import re
+ctor = re.search(r"^\.method constructor <init>\(Landroid/content/Context;Lru/stalker/anomaly/ModsPage\$Host;\)V\n.*?^\.end method$",
+                 text, re.M | re.S)
+if not ctor:
+    sys.exit("ОШИБКА: конструктор ModsPage не найден")
+body = ctor.group(0)
+if body.count("    return-void\n") != 1:
+    sys.exit("ОШИБКА: в конструкторе не один return-void")
+body = body.replace("    return-void\n",
+                    "    invoke-static {p0}, Lru/stalker/anomaly/ModShop;->shell(Ljava/lang/Object;)V\n\n    return-void\n")
+text = text[:ctor.start()] + body + text[ctor.end():]
 path.write_text(text, encoding="utf-8")
-print("витрина модов: fillCatalog -> ModShop.render")
+print("менеджер модов: вкладки сверху, новая витрина")

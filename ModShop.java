@@ -257,6 +257,125 @@ final class ModShop {
         return card;
     }
 
+    // ------------------------------------------------------------ оболочка менеджера: вкладки сверху вместо левой панели
+
+    private static Object field(Object page, String name) throws Exception {
+        Field f = page.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(page);
+    }
+
+    private static void detach(View v) {
+        if (v != null && v.getParent() instanceof ViewGroup) {
+            ((ViewGroup) v.getParent()).removeView(v);
+        }
+    }
+
+    /** Вызывается из конструктора ModsPage. Если что-то пошло не так, остаётся прежняя разметка. */
+    static void shell(Object page) {
+        try {
+            LinearLayout root = (LinearLayout) field(page, "root");
+            Context ctx = root.getContext();
+            float d = ctx.getResources().getDisplayMetrics().density;
+            View screen = (View) field(page, "screen");
+            TextView back = (TextView) field(page, "backBtn");
+            TextView count = (TextView) field(page, "railCount");
+            TextView state = (TextView) field(page, "railState");
+            TextView note = (TextView) field(page, "railNote");
+            TextView[] tabs = {(TextView) field(page, "navShop"), (TextView) field(page, "navInstalled"),
+                    (TextView) field(page, "navBuilds"), (TextView) field(page, "navAdd")};
+            detach(back);
+            detach(count);
+            detach(state);
+            detach(note);
+            for (TextView tab : tabs) {
+                detach(tab);
+            }
+            detach(screen);
+            root.removeAllViews();
+            root.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xFF141B16, 0xFF0C0E0D});
+            root.setBackground(bg);
+
+            LinearLayout bar = new LinearLayout(ctx);
+            bar.setGravity(16);
+            bar.setPadding((int) (18 * d), (int) (10 * d), (int) (18 * d), (int) (10 * d));
+
+            back.setText("‹  Назад");
+            bar.addView(back, new LinearLayout.LayoutParams(-2, (int) (42 * d)));
+
+            LinearLayout titles = new LinearLayout(ctx);
+            titles.setOrientation(LinearLayout.VERTICAL);
+            TextView title = text(ctx, "Моды", 22, ON_SURFACE, true);
+            titles.addView(title);
+            count.setVisibility(View.GONE);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+            tl.leftMargin = (int) (16 * d);
+            bar.addView(titles, tl);
+
+            View spring = new View(ctx);
+            bar.addView(spring, new LinearLayout.LayoutParams(0, 1, 1.0f));
+
+            LinearLayout segment = new LinearLayout(ctx);
+            segment.setGravity(16);
+            segment.setPadding((int) (4 * d), (int) (4 * d), (int) (4 * d), (int) (4 * d));
+            segment.setBackground(shape(SURFACE, OUTLINE, 100, d));
+            for (TextView tab : tabs) {
+                segment.addView(tab, new LinearLayout.LayoutParams(-2, (int) (40 * d)));
+            }
+            bar.addView(segment, new LinearLayout.LayoutParams(-2, -2));
+
+            View spring2 = new View(ctx);
+            bar.addView(spring2, new LinearLayout.LayoutParams(0, 1, 1.0f));
+
+            LinearLayout info = new LinearLayout(ctx);
+            info.setOrientation(LinearLayout.VERTICAL);
+            info.setGravity(8388613);
+            state.setTextSize(13);
+            state.setLetterSpacing(0);
+            note.setTextSize(11.5f);
+            note.setTextColor(ON_VAR);
+            info.addView(state);
+            info.addView(note);
+            bar.addView(info, new LinearLayout.LayoutParams(-2, -2));
+
+            root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+            View line = new View(ctx);
+            line.setBackgroundColor(OUTLINE);
+            root.addView(line, new LinearLayout.LayoutParams(-1, Math.max(1, (int) d)));
+            root.addView(screen, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        } catch (Throwable e) {
+            android.util.Log.w("ModShop", "оболочка не применена", e);
+        }
+    }
+
+    /** Вид вкладки сверху; вызывается вместо ModsPage.styleNav(). */
+    static void tab(TextView tab, boolean on) {
+        float d = tab.getResources().getDisplayMetrics().density;
+        String s = tab.getText().toString();
+        if (!s.isEmpty()) {
+            tab.setText(s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1).toLowerCase(Locale.ROOT));
+        }
+        tab.setAllCaps(false);
+        tab.setLetterSpacing(0);
+        tab.setTextSize(14);
+        tab.setGravity(17);
+        tab.setPadding((int) (18 * d), 0, (int) (18 * d), 0);
+        tab.setCompoundDrawables(null, null, null, null);
+        tab.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        tab.setTextColor(on ? ON_PRIMARY : ON_VAR);
+        tab.setBackground(on ? shape(PRIMARY, 0, 100, d) : null);
+        ViewGroup.LayoutParams lp = tab.getLayoutParams();
+        if (lp != null) {
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.height = (int) (40 * d);
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) lp).setMargins(0, 0, 0, 0);
+            }
+        }
+    }
+
     // ------------------------------------------------------------ мелочи
 
     private static String keyOf(ModDownload.Mod mod) {
