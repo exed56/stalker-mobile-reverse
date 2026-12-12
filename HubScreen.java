@@ -149,20 +149,17 @@ final class HubScreen {
 
         bar.addView(new View(hub), new LinearLayout.LayoutParams(0, 1, 1.0f));
 
+        // Онлайна в лаунчере нет: плашки создаём, потому что HubActivity пишет в них текст, но на экран не ставим
         FrameLayout community = new FrameLayout(hub);
         community.setClipChildren(false);
-        community.addView(onlineChip(), new FrameLayout.LayoutParams(-2, -1));
+        onlineChip();
         PromoBadge social = new PromoBadge(hub, HubBridge.scale(hub));
         set("socialBadge", social);
         FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(-2, -2, 8388661);
         badgeLp.topMargin = -u(8);
         community.addView(social, badgeLp);
         set("community", community);
-        bar.addView(community, new LinearLayout.LayoutParams(-2, -1));
-
-        LinearLayout.LayoutParams netLp = new LinearLayout.LayoutParams(-2, -1);
-        netLp.leftMargin = u(8);
-        bar.addView(netChip(), netLp);
+        netChip();
         return bar;
     }
 
@@ -317,8 +314,8 @@ final class HubScreen {
             });
             slots[i] = slot;
             menu[i] = slot;
-            // «Пожертвовать» в панель не ставим; сама ячейка нужна HubActivity, он меняет её видимость
-            if (!"donate".equals(place)) {
+            // «Сетевая игра», «Магазин» и «Пожертвовать» в панель не ставим; сама ячейка нужна HubActivity, он меняет её видимость
+            if (!"donate".equals(place) && !"mp".equals(place) && !"shop".equals(place)) {
                 dock.addView(slot, new LinearLayout.LayoutParams(0, -1, 1.0f));
             }
         }

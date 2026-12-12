@@ -118,6 +118,14 @@ for source, target in (("menu_music.mp3", "menu.mp3"), ("ui_click.wav", "click.w
     shutil.copyfile(here / source, sounds / target)
 print("музыка и звук нажатия подключены")
 
+# ------------------------------------------------------------ онлайн: счётчики игроков, призы, связь больше не запрашиваются
+path = one("ru/stalker/hub/HubActivity.smali")
+text = path.read_text(encoding="utf-8")
+text = sub_once("fetchOnline", r"^(\.method private fetchOnline\(\)V\n).*?^(\.end method)$",
+                lambda m: m.group(1) + "    .locals 0\n\n    return-void\n" + m.group(2), text, re.M | re.S)
+path.write_text(text, encoding="utf-8")
+print("онлайн отключён")
+
 # ------------------------------------------------------------ новые фоны
 for game in GAMES:
     name = "hub_hero_%s.webp" % game
@@ -128,4 +136,9 @@ for game in GAMES:
         sys.exit("ОШИБКА: не найден старый фон " + str(target))
     shutil.copyfile(here / name, target)
     print("фон заменён:", name)
+    tile = "hub_tile_%s.webp" % game
+    if not (here / tile).is_file():
+        sys.exit("ОШИБКА: в корне репозитория нет картинки " + tile)
+    shutil.copyfile(here / tile, root / "res" / "drawable-nodpi" / tile)
+    print("значок заменён:", tile)
 print("OK")
