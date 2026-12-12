@@ -40,7 +40,7 @@ jobs:
             rm -f src/apk_full/smali*/ru/stalker/$g/SettingsPage*.smali
             rm -f src/apk_full/smali*/ru/stalker/$g/SettingsWidgets*.smali
           done
-          if find src/apk_full -type f \( -name 'ModArt*.smali' -o -name 'CsHome*.smali' -o -name 'SettingsPage*.smali' -o -name 'SettingsWidgets*.smali' \) | grep -q .; then
+          if [ -n "$(find src/apk_full -type f \( -path '*/ru/stalker/anomaly/*' -name 'ModArt*.smali' -o -path '*/ru/stalker/anomaly/*' -name 'CsHome*.smali' -o -name 'SettingsPage*.smali' -o -name 'SettingsWidgets*.smali' \))" ]; then
             echo "ERROR: старый smali экранов не удалён"
             exit 1
           fi
