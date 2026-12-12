@@ -135,7 +135,7 @@ for game in GAMES:
     pattern = (r"^(\.method constructor <init>\(Landroid/content/Context;Ljava/lang/String;Z\)V\n"
                r"    \.locals 32\n.*?"
                r"    invoke-direct/range \{p0 \.\. p1\}, Landroid/widget/FrameLayout;-><init>\(Landroid/content/Context;\)V\n)")
-    repl = (r"\g<1>\n    const/16 v2, 0x8\n\n    invoke-virtual {p0, v2}, %s->setVisibility(I)V\n" % cls)
+    repl = (r"\g<1>\n    const/16 v2, 0x8\n\n    invoke-virtual {v0, v2}, %s->setVisibility(I)V\n" % cls)
     text = sub_once(game + " BetaCredits", pattern, repl, text, re.M | re.S)
     path.write_text(text, encoding="utf-8")
 print("экран БЕТА-ТЕСТ скрыт")
