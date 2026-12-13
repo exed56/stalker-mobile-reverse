@@ -75,11 +75,11 @@ jobs:
           javac --release 8 -encoding UTF-8 -nowarn -proc:none \
             -cp "$CP" -d newcls \
             Theme.java CsHome.java SettingsPage.java SettingsWidgets.java \
-            HubTheme.java HubViews.java HubScreen.java ModArt.java ModUi.java CtlPill.java ModShop.java \
+            HubSkin.java HubTheme.java HubViews.java HubScreen.java ModArt.java ModUi.java CtlPill.java ModShop.java \
             games/*/Theme.java games/*/SettingsWidgets.java games/*/SettingsPage.java
 
           echo "=== ПРОВЕРКА: новые классы скомпилированы ==="
-          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen ru/stalker/anomaly/ModArt ru/stalker/anomaly/ModUi ru/stalker/anomaly/CtlPill ru/stalker/anomaly/ModShop ru/stalker/soc/SettingsPage ru/stalker/cop/SettingsPage ru/stalker/cs/SettingsPage ru/stalker/ns/SettingsPage ru/stalker/ts/SettingsPage ru/stalker/soc/SettingsWidgets ru/stalker/cop/SettingsWidgets ru/stalker/cs/SettingsWidgets ru/stalker/ns/SettingsWidgets ru/stalker/ts/SettingsWidgets; do
+          for c in ru/stalker/anomaly/Theme ru/stalker/anomaly/CsHome ru/stalker/anomaly/SettingsPage ru/stalker/anomaly/SettingsWidgets ru/stalker/hub/HubTheme ru/stalker/hub/HubScreen ru/stalker/anomaly/ModArt ru/stalker/anomaly/ModUi ru/stalker/anomaly/CtlPill ru/stalker/anomaly/ModShop ru/stalker/hub/HubSkin ru/stalker/soc/SettingsPage ru/stalker/cop/SettingsPage ru/stalker/cs/SettingsPage ru/stalker/ns/SettingsPage ru/stalker/ts/SettingsPage ru/stalker/soc/SettingsWidgets ru/stalker/cop/SettingsWidgets ru/stalker/cs/SettingsWidgets ru/stalker/ns/SettingsWidgets ru/stalker/ts/SettingsWidgets; do
             test -f "newcls/$c.class" || { echo "ERROR: нет $c.class"; exit 1; }
           done
           find newcls -name '*.class' | wc -l
