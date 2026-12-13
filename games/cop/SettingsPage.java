@@ -157,7 +157,7 @@ final class SettingsPage {
         this.dirText = text("", 13.0f, Theme.ON_SURFACE, false);
         LinearLayout linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(1);
-        linearLayout.setBackgroundColor(0xF00C0E0D);
+        linearLayout.setBackground(ru.stalker.hub.HubSkin.page());
         linearLayout.setPadding(px(30.0f), 0, 0, 0);
 
         // тонкая акцентная полоса сверху с затуханием к правому краю
