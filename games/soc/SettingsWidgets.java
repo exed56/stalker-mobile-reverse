@@ -116,11 +116,11 @@ final class SettingsWidgets {
             RectF rectF = this.rect;
             float f = this.w;
             rectF.inset(f / 2.0f, f / 2.0f);
-            this.fill.setShader(null);
-            this.fill.setColor(SettingsWidgets.TILE_TOP);
             RectF rectF2 = this.rect;
             float f2 = this.r;
-            canvas.drawRoundRect(rectF2, f2, f2, this.fill);
+            ru.stalker.hub.HubSkin.drawBase(canvas, rectF2, f2, 0xF02A3429, 0xF00F0C0A);
+            ru.stalker.hub.HubSkin.drawGrain(canvas, rectF2, f2, 255);
+            ru.stalker.hub.HubSkin.drawSheen(canvas, rectF2, f2);
             this.edge.setColor(this.accent ? SettingsWidgets.alpha(SettingsWidgets.ACCENT, 0.75f) : Theme.OUTLINE);
             RectF rectF3 = this.rect;
             float f3 = this.r;
@@ -1020,6 +1020,8 @@ final class SettingsWidgets {
             this.rect.set(strokeWidth, strokeWidth, getWidth() - strokeWidth, getHeight() - strokeWidth);
             this.bg.setShader(new LinearGradient(0.0f, this.rect.top, 0.0f, this.rect.bottom, SettingsWidgets.mix(SettingsWidgets.alpha(SettingsWidgets.TILE_TOP, 0.94f), SettingsWidgets.ACCENT_HI, this.t), SettingsWidgets.mix(SettingsWidgets.alpha(SettingsWidgets.TILE_BOT, 0.94f), SettingsWidgets.ACCENT_LO, this.t), Shader.TileMode.CLAMP));
             canvas.drawRoundRect(this.rect, dp, dp, this.bg);
+            ru.stalker.hub.HubSkin.drawGrain(canvas, this.rect, dp, 220);
+            ru.stalker.hub.HubSkin.drawSheen(canvas, this.rect, dp);
             this.edge.setColor(SettingsWidgets.mix(Theme.OUTLINE, Theme.PRIMARY, this.t));
             canvas.drawRoundRect(this.rect, dp, dp, this.edge);
             float dp2 = SettingsWidgets.dp(context, 10.0f);
