@@ -228,6 +228,38 @@ final class HubPlayButton extends View {
             invalidate();
         }
 
+        /** Контур скруглённого прямоугольника с мелкой неровностью (детерминированной), как обгоревший край. */
+        private Path roughOutline(RectF r, float rad, float amp) {
+            Path base = new Path();
+            base.addRoundRect(r, rad, rad, Path.Direction.CW);
+            android.graphics.PathMeasure pm = new android.graphics.PathMeasure(base, true);
+            float length = pm.getLength();
+            float step = Math.max(2.0f, amp * 1.6f);
+            int count = Math.max(8, (int) (length / step));
+            float[] pos = new float[2];
+            float[] tan = new float[2];
+            float[] noise = new float[count];
+            java.util.Random rnd = new java.util.Random(77);
+            for (int i = 0; i < count; i++) {
+                noise[i] = rnd.nextFloat() * 2.0f - 1.0f;
+            }
+            Path out = new Path();
+            for (int i = 0; i <= count; i++) {
+                int k = i % count;
+                float n = (noise[k] + noise[(k + 1) % count] + noise[(k + count - 1) % count]) / 3.0f * 1.8f;
+                pm.getPosTan(length * k / count, pos, tan);
+                float x = pos[0] - tan[1] * n * amp;
+                float y = pos[1] + tan[0] * n * amp;
+                if (i == 0) {
+                    out.moveTo(x, y);
+                } else {
+                    out.lineTo(x, y);
+                }
+            }
+            out.close();
+            return out;
+        }
+
         @Override // android.view.View
         protected void onDraw(Canvas canvas) {
             float width = getWidth();
@@ -236,15 +268,29 @@ final class HubPlayButton extends View {
             float rad = HubBridge.u(hub, 14.0f);
             RectF r = new RectF(spread, spread, width - spread, height - spread);
             HubFx.glow(canvas, r, rad, this.accent, spread, 7, this.down ? 60 : 95);
-            int top = HubTheme.blend(this.accent, 0xFFFFFFFF, 0.08f);
-            int bottom = HubTheme.blend(this.accent, 0xFF000000, this.down ? 0.55f : 0.40f);
+            // тело кнопки: горячий центр, тёмные края, потёртое зерно
+            int top = HubTheme.blend(this.accent, 0xFFFFFFFF, 0.10f);
+            int bottom = HubTheme.blend(this.accent, 0xFF000000, this.down ? 0.58f : 0.45f);
             this.fill.setStyle(Paint.Style.FILL);
             this.fill.setShader(new LinearGradient(0.0f, r.top, 0.0f, r.bottom, top, bottom, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(r, rad, rad, this.fill);
+            this.fill.setShader(new android.graphics.RadialGradient(width / 2.0f, height / 2.0f, width * 0.55f,
+                    new int[]{HubTheme.blend(this.accent, 0xFFFFFFFF, 0.28f) & 0x00FFFFFF | 0x66000000, 0x00000000},
+                    new float[]{0.0f, 1.0f}, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(r, rad, rad, this.fill);
             this.fill.setShader(null);
-            this.line.setStrokeWidth(HubBridge.u(hub, 1.6f));
-            this.line.setColor(HubTheme.blend(this.accent, 0xFFFFFFFF, 0.30f));
-            canvas.drawRoundRect(r, rad, rad, this.line);
+            HubSkin.drawGrain(canvas, r, rad, 255);
+            HubSkin.drawGrain(canvas, r, rad, 150);
+            // неровная «обожжённая» кромка: контур с шумом по периметру
+            Path rough = roughOutline(r, rad, HubBridge.u(hub, 1.4f));
+            this.line.setStyle(Paint.Style.STROKE);
+            this.line.setStrokeJoin(Paint.Join.ROUND);
+            this.line.setStrokeWidth(HubBridge.u(hub, 4.2f));
+            this.line.setColor((HubTheme.blend(this.accent, 0xFFFFFFFF, 0.1f) & 0x00FFFFFF) | 0x55000000);
+            canvas.drawPath(rough, this.line);
+            this.line.setStrokeWidth(HubBridge.u(hub, 1.8f));
+            this.line.setColor(HubTheme.blend(this.accent, 0xFFFFFFFF, 0.38f));
+            canvas.drawPath(rough, this.line);
             String label = "Играть";
             this.txt.setTextSize(HubBridge.u(hub, 20.0f));
             this.txt.setColor(HubTheme.blend(this.accent, 0xFFFFFFFF, 0.88f));

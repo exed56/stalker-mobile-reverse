@@ -247,6 +247,11 @@ final class HubScreen {
         stage.setGravity(80);
         stage.setPadding(u(6), 0, 0, u(8));
         stage.setClipChildren(false);
+        // мягкая подложка под надписями: плотнее у левого края и плавно исчезает вправо
+        GradientDrawable fade = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xB00C0A08, 0x700C0A08, 0x00000000});
+        fade.setCornerRadius(u(22));
+        stage.setBackground(fade);
 
         // панель новостей на экран не ставим; сам вид создаём, потому что HubActivity обновляет его поля
         call("promoLineView", new Class<?>[0]);
@@ -308,8 +313,7 @@ final class HubScreen {
         log.setText("Подробнее  ›");
         log.setGravity(17);
         log.setPadding(u(18), 0, u(18), 0);
-        log.setBackground(outlined(0x990A0C0B, 16));
-        ((GradientDrawable) log.getBackground()).setStroke(Math.max(1, u(1.0f)), 0x59FFFFFF);
+        log.setBackground(HubSkin.panel(u(16), 0x66FFFFFF, Math.max(1, u(1.0f)), 0xF02B352B, 0xF00C0A08));
         log.setOnClickListener(v -> open("log"));
         HubGlyph sliders = new HubGlyph(HubGlyph.SLIDERS, HubTheme.ON_SURFACE, u(1.3f));
         sliders.setBounds(0, 0, u(17), u(17));
@@ -465,11 +469,9 @@ final class HubScreen {
         return background;
     }
 
-    /** Тёмная панель с тонкой светлой рамкой, как на макете. */
-    private GradientDrawable outlined(int color, float radius) {
-        GradientDrawable background = panel(color, radius);
-        background.setStroke(Math.max(1, u(1.0f)), 0x40FFFFFF);
-        return background;
+    /** Тёмная панель с фактурой, градиентом и тонкой светлой рамкой, как на макете. */
+    private Drawable outlined(int ignoredColor, float radius) {
+        return HubSkin.panel(u(radius), 0x47FFFFFF, Math.max(1, u(1.0f)));
     }
 
     private LinearLayout.LayoutParams margin(float left) {

@@ -2,6 +2,7 @@ package ru.stalker.anomaly;
 
 import android.content.Context;
 import android.graphics.Outline;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.View;
@@ -164,7 +165,7 @@ final class ModShop {
         boolean on = name.equals(category);
         TextView chip = text(box.getContext(), name + "  " + count, 13.5f, on ? ON_PRIMARY : ON_SURFACE, true);
         chip.setPadding((int) (15 * d), (int) (8 * d), (int) (15 * d), (int) (8 * d));
-        chip.setBackground(shape(on ? PRIMARY : SURFACE_HIGH, on ? 0 : OUTLINE, 100, d));
+        chip.setBackground(on ? shape(PRIMARY, 0, 100, d) : skin(SURFACE_HIGH, OUTLINE, 100, d));
         chip.setOnClickListener(v -> {
             category = name;
             chipScroll = scroll.getScrollX();
@@ -185,7 +186,7 @@ final class ModShop {
     private static View card(final Object page, Context ctx, final ModDownload.Mod mod, float d) {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(shape(SURFACE, OUTLINE, 18, d));
+        card.setBackground(skin(SURFACE, OUTLINE, 18, d));
         card.setClickable(true);
         card.setOnClickListener(v -> {
             try {
@@ -320,7 +321,7 @@ final class ModShop {
             LinearLayout segment = new LinearLayout(ctx);
             segment.setGravity(16);
             segment.setPadding((int) (4 * d), (int) (4 * d), (int) (4 * d), (int) (4 * d));
-            segment.setBackground(shape(SURFACE, OUTLINE, 100, d));
+            segment.setBackground(skin(SURFACE, OUTLINE, 100, d));
             for (TextView tab : tabs) {
                 segment.addView(tab, new LinearLayout.LayoutParams(-2, (int) (40 * d)));
             }
@@ -432,7 +433,7 @@ final class ModShop {
     private static View note(Context ctx, String s, float d) {
         TextView t = text(ctx, s, 14, ON_VAR, false);
         t.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
-        t.setBackground(shape(SURFACE, OUTLINE, 14, d));
+        t.setBackground(skin(SURFACE, OUTLINE, 14, d));
         return t;
     }
 
@@ -444,6 +445,11 @@ final class ModShop {
             g.setStroke(Math.max(1, (int) d), stroke);
         }
         return g;
+    }
+
+    /** Карточка с зерном и бликом поверх обычной заливки. */
+    private static Drawable skin(int fill, int stroke, float radius, float d) {
+        return ru.stalker.hub.HubSkin.textured(shape(fill, stroke, radius, d), radius * d);
     }
 
     private static LinearLayout.LayoutParams lp(int w, int h, int top, float d) {
